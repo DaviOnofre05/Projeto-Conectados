@@ -10,6 +10,7 @@ class ConfigPage extends StatefulWidget {
 class _ConfigPageState extends State<ConfigPage> {
   @override
   Widget build(BuildContext context) {
+    debugPrint("fechado");
     return const Center(child: Text("Config"));
   }
 }

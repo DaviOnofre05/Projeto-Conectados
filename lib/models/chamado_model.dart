@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 
 class ChamadoModel extends StatelessWidget {
-  double? borderSize;
-  Color? borderColor;
+  final double? borderSize;
+  final Color? borderColor;
   final BorderRadius borderRadius;
   final Color backgroudColor;
   final Widget child;
   final bool hasBorder;
 
-  ChamadoModel({
+  const ChamadoModel({
     super.key,
     this.borderSize,
     this.borderColor,
