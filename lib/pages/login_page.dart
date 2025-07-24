@@ -15,7 +15,7 @@ class _LoginPageState extends State<LoginPage> {
   TextEditingController usuario = TextEditingController();
   TextEditingController senha = TextEditingController();
   final auth = FirebaseAuth.instance;
-  bool mostraSenha = false;
+  bool ocultarSenha = true;
   late double widthButton = MediaQuery.of(context).size.width * 0.3;
 
   void login() async {
@@ -41,17 +41,17 @@ class _LoginPageState extends State<LoginPage> {
           CustomTextInput(
             label: "Senha",
             controller: senha,
-            obscureText: mostraSenha,
+            obscureText: ocultarSenha,
             onChanged: (_) {
               setState(() {
                 widthButton = senha.text.isEmpty ? MediaQuery.of(context).size.width * 0.3 : MediaQuery.of(context).size.width * 0.7;
               });
             },
             icon: IconButton(
-              icon: Icon(mostraSenha ? Icons.visibility : Icons.visibility_off),
+              icon: Icon(ocultarSenha ? Icons.visibility : Icons.visibility_off),
               onPressed: () {
                 setState(() {
-                  mostraSenha = !mostraSenha;
+                  ocultarSenha = !ocultarSenha;
                 });
               },
             ),
