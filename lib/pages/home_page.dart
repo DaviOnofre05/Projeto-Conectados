@@ -1,6 +1,6 @@
 import 'package:app_conectados/models/chamado_model.dart';
-import 'package:app_conectados/models/login_modal.dart';
 import 'package:app_conectados/models/tabs.dart';
+import 'package:app_conectados/pages/item_page.dart';
 import 'package:app_conectados/util/format_strings.dart';
 import 'package:flutter/material.dart';
 
@@ -13,13 +13,33 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   List<Map<String, String>>? listaChamadosAbertos = [
-    {"id": "1", "usuario": "Davi", "data_cadastro": "06/07/2025", "palavra_chave": "Banheiro"},
-    {"id": "2", "usuario": "Ana", "data_cadastro": "01/07/2025", "palavra_chave": "Fachada"},
-    {"id": "3", "usuario": "Suellen", "data_cadastro": "03/07/2025", "palavra_chave": "Pupito"},
+    {
+      "id": "1",
+      "usuario": "Davi",
+      "data_cadastro": "06/07/2025",
+      "palavra_chave": "Banheiro",
+    },
+    {
+      "id": "2",
+      "usuario": "Ana",
+      "data_cadastro": "01/07/2025",
+      "palavra_chave": "Fachada",
+    },
+    {
+      "id": "3",
+      "usuario": "Suellen",
+      "data_cadastro": "03/07/2025",
+      "palavra_chave": "Pupito",
+    },
   ];
 
   List<Map<String, String>>? listaChamadosFecahdo = [
-    {"id": "3", "usuario": "Suellen", "data_cadastro": "03/07/2025", "palavra_chave": "Pupito"},
+    {
+      "id": "3",
+      "usuario": "Suellen",
+      "data_cadastro": "03/07/2025",
+      "palavra_chave": "Pupito",
+    },
   ];
 
   List<Map<String, String>>? listaFiltradaEmAberto;
@@ -38,11 +58,16 @@ class _HomePageState extends State<HomePage> {
       if (id == "A") {
         setState(() {
           listaFiltradaEmAberto = listaChamadosAbertos!.where((item) {
-
             final String id = getValueOrDefault(item["id"]).toUpperCase();
-            final String usuario = getValueOrDefault(item["usuario"]).toUpperCase();
-            final String dataCadastro = getValueOrDefault(item["data_cadastro"]).toUpperCase();
-            final String palavraChave = getValueOrDefault(item["palavra_chave"]).toUpperCase();
+            final String usuario = getValueOrDefault(
+              item["usuario"],
+            ).toUpperCase();
+            final String dataCadastro = getValueOrDefault(
+              item["data_cadastro"],
+            ).toUpperCase();
+            final String palavraChave = getValueOrDefault(
+              item["palavra_chave"],
+            ).toUpperCase();
 
             return id.contains(upperCaseValue) ||
                 usuario.contains(upperCaseValue) ||
@@ -54,11 +79,16 @@ class _HomePageState extends State<HomePage> {
       if (id == "F") {
         setState(() {
           listaFiltradaFechado = listaChamadosFecahdo!.where((item) {
-
             final String id = getValueOrDefault(item["id"]).toUpperCase();
-            final String usuario = getValueOrDefault(item["usuario"]).toUpperCase();
-            final String dataCadastro = getValueOrDefault(item["data_cadastro"]).toUpperCase();
-            final String palavraChave = getValueOrDefault(item["palavra_chave"]).toUpperCase();
+            final String usuario = getValueOrDefault(
+              item["usuario"],
+            ).toUpperCase();
+            final String dataCadastro = getValueOrDefault(
+              item["data_cadastro"],
+            ).toUpperCase();
+            final String palavraChave = getValueOrDefault(
+              item["palavra_chave"],
+            ).toUpperCase();
 
             return id.contains(upperCaseValue) ||
                 usuario.contains(upperCaseValue) ||
@@ -69,25 +99,34 @@ class _HomePageState extends State<HomePage> {
       }
     } else {
       setState(() {
-        listaFiltradaEmAberto = [];
-        listaFiltradaFechado = [];
+        listaFiltradaEmAberto = null;
+        listaFiltradaFechado = null;
       });
     }
   }
 
+  void addChamado() {
+
+  }
+
   @override
   Widget build(BuildContext context) {
-    debugPrint("em aberto");
     return Tabs(
       indicatorColor: Color(0xFF002AFF),
       labelColor: Color(0xFF002AFF),
       tabsNumbers: 2,
       listTabs: [
         Tab(
-          child: Text("Em Aberto", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          child: Text(
+            "Em Aberto",
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
         ),
         Tab(
-          child: Text("Fechados", style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          child: Text(
+            "Fechados",
+            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+          ),
         ),
       ],
       listBody: [
@@ -101,7 +140,10 @@ class _HomePageState extends State<HomePage> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Icon(Icons.error_outline, size: 44),
-                        Text("Nenhum chamado aberto.", style: TextStyle(fontSize: 20, color: Colors.grey)),
+                        Text(
+                          "Nenhum chamado aberto.",
+                          style: TextStyle(fontSize: 20, color: Colors.grey),
+                        ),
                       ],
                     ),
                   ),
@@ -119,8 +161,14 @@ class _HomePageState extends State<HomePage> {
                           labelText: "Pesquisar",
                           border: const UnderlineInputBorder(),
                           filled: true,
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          suffixIcon: IconButton(onPressed: () {}, icon: const Icon(Icons.search)),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 8,
+                          ),
+                          suffixIcon: IconButton(
+                            onPressed: () {},
+                            icon: const Icon(Icons.search),
+                          ),
                         ),
                         textInputAction: TextInputAction.search,
                         onFieldSubmitted: (value) => {},
@@ -131,19 +179,24 @@ class _HomePageState extends State<HomePage> {
                       ),
                     ),
                     Expanded(
-                      child: (listaFiltradaEmAberto?.isNotEmpty ?? false)
+                      child: listaFiltradaEmAberto != null
                           ? ListView.builder(
                               itemCount: listaFiltradaEmAberto!.length,
                               itemBuilder: (context, index) {
-                                Map<String, String> item = listaFiltradaEmAberto![index];
+                                Map<String, String> item =
+                                    listaFiltradaEmAberto![index];
 
                                 return Padding(
-                                  padding: const EdgeInsets.all(8).copyWith(top: 16),
+                                  padding: const EdgeInsets.all(
+                                    8,
+                                  ).copyWith(top: 16),
                                   child: InkWell(
                                     onTap: () {},
                                     child: ChamadoModel(
                                       hasBorder: false,
-                                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(16),
+                                      ),
                                       backgroudColor: Color(0x27002AFF),
                                       child: SizedBox(
                                         height: 120,
@@ -153,26 +206,49 @@ class _HomePageState extends State<HomePage> {
                                             children: [
                                               Expanded(
                                                 child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
                                                       "Chamado #${getValueOrDefault(item["id"])}",
-                                                      style: TextStyle(fontSize: 20, color: Color(0xAE002AFF), fontWeight: FontWeight.bold),
+                                                      style: TextStyle(
+                                                        fontSize: 20,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
                                                     ),
                                                     Text(
                                                       "Autor: ${getValueOrDefault(item["usuario"])}",
-                                                      style: TextStyle(fontSize: 18, color: Color(0xAE002AFF)),
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
                                                     ),
                                                     Text(
                                                       "Data ${getValueOrDefault(item["data_cadastro"])}",
-                                                      style: TextStyle(fontSize: 18, color: Color(0xAE002AFF)),
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
                                               ),
                                               Text(
-                                                getValueOrDefault(item["palavra_chave"]),
-                                                style: TextStyle(fontSize: 18, color: Color(0xAE002AFF)),
+                                                getValueOrDefault(
+                                                  item["palavra_chave"],
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: 18,
+                                                  color: Color(0xAE002AFF),
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -186,15 +262,20 @@ class _HomePageState extends State<HomePage> {
                           : ListView.builder(
                               itemCount: listaChamadosAbertos!.length,
                               itemBuilder: (context, index) {
-                                Map<String, String> item = listaChamadosAbertos![index];
+                                Map<String, String> item =
+                                    listaChamadosAbertos![index];
 
                                 return Padding(
-                                  padding: const EdgeInsets.all(8).copyWith(top: 16),
+                                  padding: const EdgeInsets.all(
+                                    8,
+                                  ).copyWith(top: 16),
                                   child: InkWell(
                                     onTap: () {},
                                     child: ChamadoModel(
                                       hasBorder: false,
-                                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(16),
+                                      ),
                                       backgroudColor: Color(0x27002AFF),
                                       child: SizedBox(
                                         height: 120,
@@ -204,26 +285,49 @@ class _HomePageState extends State<HomePage> {
                                             children: [
                                               Expanded(
                                                 child: Column(
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
                                                       "Chamado #${getValueOrDefault(item["id"])}",
-                                                      style: TextStyle(fontSize: 20, color: Color(0xAE002AFF), fontWeight: FontWeight.bold),
+                                                      style: TextStyle(
+                                                        fontSize: 20,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
                                                     ),
                                                     Text(
                                                       "Autor: ${getValueOrDefault(item["usuario"])}",
-                                                      style: TextStyle(fontSize: 18, color: Color(0xAE002AFF)),
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
                                                     ),
                                                     Text(
                                                       "Data ${getValueOrDefault(item["data_cadastro"])}",
-                                                      style: TextStyle(fontSize: 18, color: Color(0xAE002AFF)),
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
                                                     ),
                                                   ],
                                                 ),
                                               ),
                                               Text(
-                                                getValueOrDefault(item["palavra_chave"]),
-                                                style: TextStyle(fontSize: 18, color: Color(0xAE002AFF)),
+                                                getValueOrDefault(
+                                                  item["palavra_chave"],
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: 18,
+                                                  color: Color(0xAE002AFF),
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -238,6 +342,7 @@ class _HomePageState extends State<HomePage> {
                   ],
                 ),
               ),
+
         //lista de fechados
         // listaChamadosFecahdo?.isEmpty ?? true
         //     ? RefreshIndicator(
@@ -385,10 +490,14 @@ class _HomePageState extends State<HomePage> {
         //     ],
         //   ),
         // ),
-
-        tetse(),
+        ItemPage()
       ],
-      floatingActionButton: FloatingActionButton(onPressed: () {}),
+      floatingActionButton: FloatingActionButton(
+        heroTag: "btnAddChamado",
+        backgroundColor: Color(0xFF002AFF),
+        onPressed: () {},
+        child: Icon(Icons.add, color: Colors.white, size: 32),
+      ),
     );
   }
 }
