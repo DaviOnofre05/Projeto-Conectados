@@ -17,16 +17,19 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
-        return android;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for android - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.iOS:
-        return ios;
+        throw UnsupportedError(
+          'DefaultFirebaseOptions have not been configured for ios - '
+          'you can reconfigure this by running the FlutterFire CLI again.',
+        );
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -49,20 +52,13 @@ class DefaultFirebaseOptions {
     }
   }
 
-  static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDJXpRNdw83hJOHL-z0NVDj_ZnNrqLKzWc',
-    appId: '1:988944741206:android:1f017c96c69b55c06edcf7',
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyDBXZWePPobBYhyFaqicFPBMZKd6bSPheE',
+    appId: '1:988944741206:web:fb0a9a650058491e6edcf7',
     messagingSenderId: '988944741206',
     projectId: 'conectados-ad74f',
+    authDomain: 'conectados-ad74f.firebaseapp.com',
     storageBucket: 'conectados-ad74f.firebasestorage.app',
-  );
-
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyASpIWHDEWALM57AgSZGgWR7Li0FSECWaY',
-    appId: '1:988944741206:ios:1d9c0f4f27daf5c96edcf7',
-    messagingSenderId: '988944741206',
-    projectId: 'conectados-ad74f',
-    storageBucket: 'conectados-ad74f.firebasestorage.app',
-    iosBundleId: 'com.example.appConectados',
+    measurementId: 'G-QGWLEVZY7N',
   );
 }

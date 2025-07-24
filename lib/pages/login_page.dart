@@ -60,7 +60,7 @@ class _LoginPageState extends State<LoginPage> {
           SizedBox(
             width: widthButton,
             child: ElevatedButton(
-              onPressed: senha.text.isEmpty ? null : () {},
+              onPressed: senha.text.isEmpty ? null : () => login(),
               style: ButtonStyle(
                 shape: WidgetStateProperty.all<RoundedRectangleBorder>(
                   RoundedRectangleBorder(

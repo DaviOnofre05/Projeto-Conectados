@@ -1,1 +1,1 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"conectados-ad74f","appId":"1:988944741206:android:1f017c96c69b55c06edcf7","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"conectados-ad74f","configurations":{"android":"1:988944741206:android:1f017c96c69b55c06edcf7","ios":"1:988944741206:ios:1d9c0f4f27daf5c96edcf7"}}}}}}
+{"flutter":{"platforms":{"dart":{"lib/firebase_options.dart":{"projectId":"conectados-ad74f","configurations":{"web":"1:988944741206:web:fb0a9a650058491e6edcf7"}}}}}}
