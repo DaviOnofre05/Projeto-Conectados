@@ -105,9 +105,11 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  void addChamado() {
+  void addChamado() {}
 
-  }
+  void _goTo(Widget widget) => Navigator.of(
+    context,
+  ).push(MaterialPageRoute(builder: (context) => widget));
 
   @override
   Widget build(BuildContext context) {
@@ -191,7 +193,7 @@ class _HomePageState extends State<HomePage> {
                                     8,
                                   ).copyWith(top: 16),
                                   child: InkWell(
-                                    onTap: () {},
+                                    onTap: () => _goTo(ItemPage()),
                                     child: ChamadoModel(
                                       hasBorder: false,
                                       borderRadius: BorderRadius.all(
@@ -270,7 +272,7 @@ class _HomePageState extends State<HomePage> {
                                     8,
                                   ).copyWith(top: 16),
                                   child: InkWell(
-                                    onTap: () {},
+                                    onTap: () => _goTo(ItemPage()),
                                     child: ChamadoModel(
                                       hasBorder: false,
                                       borderRadius: BorderRadius.all(
@@ -490,12 +492,12 @@ class _HomePageState extends State<HomePage> {
         //     ],
         //   ),
         // ),
-        ItemPage()
+        ItemPage(),
       ],
       floatingActionButton: FloatingActionButton(
         heroTag: "btnAddChamado",
         backgroundColor: Color(0xFF002AFF),
-        onPressed: () {},
+        onPressed: () => _goTo(ItemPage()),
         child: Icon(Icons.add, color: Colors.white, size: 32),
       ),
     );
