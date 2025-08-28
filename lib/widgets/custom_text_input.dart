@@ -100,9 +100,6 @@ class CustomTextInput extends StatelessWidget {
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          //border: const OutlineInputBorder(),
-          //fillColor: enabled ? Colors.white : Colors.white70,
-          //filled: true,
           contentPadding: contentPadding,
           prefix: prefix,
           suffixIcon: icon,

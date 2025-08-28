@@ -1,0 +1,66 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
+
+String getValueOrDefault(String? text, {String onError = ""}) {
+  if (text?.isNotEmpty ?? false) return text!;
+  if (onError.isNotEmpty) return onError;
+  return "";
+}
+
+DateTime? str2Date(String? date, {DateTime? onError}) {
+  if (date == null || date.trim().isEmpty) return onError;
+  final formats = ['dd/MM/yyyy', 'd/M/y', 'ddMMyyyy', 'yyyy-MM-dd', 'd-M-y'];
+
+  for (final format in formats) {
+    try {
+      return DateFormat(format).parseStrict(date);
+    } catch (e) {}
+  }
+  return onError;
+}
+
+String formatDate(DateTime? date, [String format = "dd/MM/yyyy HH:mm:ss"]) {
+  if (date == null) return '';
+  final formatter = DateFormat(format);
+  return formatter.format(date);
+}
+
+String? reformatDate(String? date, [String format = "dd/MM/yyyy"]) {
+  final dateTime = str2Date(date);
+  if (dateTime != null) {
+    return formatDate(dateTime, format);
+  }
+  return null;
+}
+
+String? cleanNumber(String? dirtNumber) {
+  if (dirtNumber == null) return null;
+  const stripRegex = r'[^\d]';
+  RegExp regExp = RegExp(stripRegex);
+  return dirtNumber.replaceAll(regExp, "");
+}
+
+TextInputFormatter createDateInputFormatter() {
+  return TextInputFormatter.withFunction((oldValue, newValue) {
+    String digitsOnly = newValue.text.replaceAll(RegExp(r'\D'), '');
+    if (digitsOnly.length > 8) {
+      digitsOnly = digitsOnly.substring(0, 8);
+    }
+
+    String formattedText = '';
+    if (digitsOnly.length > 4) {
+      formattedText =
+      '${digitsOnly.substring(0, 2)}/${digitsOnly.substring(2, 4)}/${digitsOnly.substring(4)}';
+    } else if (digitsOnly.length > 2) {
+      formattedText = '${digitsOnly.substring(0, 2)}/${digitsOnly.substring(2)}';
+    } else {
+      formattedText = digitsOnly;
+    }
+
+    return TextEditingValue(
+      text: formattedText,
+      selection: TextSelection.collapsed(offset: formattedText.length),
+    );
+  });
+}

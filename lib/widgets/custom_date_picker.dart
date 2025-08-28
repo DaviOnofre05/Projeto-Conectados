@@ -1,106 +1,139 @@
-import 'package:app_conectados/widgets/custom_text_input.dart';
+import 'package:app_conectados/util/format_things.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/services.dart';
+import 'package:app_conectados/widgets/custom_text_input.dart';
 
-class CustomDatePicker extends StatelessWidget {
+class CustomDatePicker extends StatefulWidget {
+  // ... (todas as suas propriedades permanecem as mesmas)
   final String? hint;
   final String? label;
   final ValueChanged<String>? onFieldSubmitted;
   final EdgeInsetsGeometry? padding;
   final bool required;
-  final TextInputType keyboardType;
-  final TextCapitalization textCapitalization;
-  final TextInputAction textInputAction;
   final bool autofocus;
   final bool readOnly;
   final bool enabled;
-  final int? maxLength;
   final ValueChanged<String>? onChanged;
   final String? suffixText;
   final TextAlign textAlign;
   final FormFieldValidator<String>? validator;
   final DateTime? firstDate;
   final DateTime? lastDate;
+  final TextEditingController controller;
 
-  late final TextEditingController controller;
-
-  CustomDatePicker({
+  const CustomDatePicker({
     super.key,
     this.hint,
     this.label,
     this.onFieldSubmitted,
     this.padding,
-    required this.required,
-    required this.keyboardType,
-    required this.textCapitalization,
-    required this.textInputAction,
-    required this.autofocus,
-    required this.readOnly,
-    required this.enabled,
-    this.maxLength,
+    this.required = false,
+    this.autofocus = false,
+    this.readOnly = false,
+    this.enabled = true,
     this.onChanged,
     this.suffixText,
-    required this.textAlign,
+    this.textAlign = TextAlign.start,
     this.validator,
     this.firstDate,
     this.lastDate,
     required this.controller,
   });
 
-  DateTime? str2Date(String? date) {
-    if (date?.isEmpty ?? true) return;
-    final DateFormat dateFormat = DateFormat("dd/MM/yyyy");
+
+  @override
+  State<CustomDatePicker> createState() => _CustomDatePickerState();
+}
+
+class _CustomDatePickerState extends State<CustomDatePicker> {
+  final FocusNode _focusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focusNode.addListener(_onFocusChange);
+  }
+
+  @override
+  void dispose() {
+    _focusNode.removeListener(_onFocusChange);
+    _focusNode.dispose();
+    super.dispose();
+  }
+
+  void _onFocusChange() {
+    if (!_focusNode.hasFocus) {
+      final date = str2Date(widget.controller.text);
+      if (date != null) {
+        _formatAndSetDate(date);
+      }
+    }
+  }
+
+  void _formatAndSetDate(DateTime date) {
+    final formattedDate = formatDate(date, "dd/MM/yyyy");
+    if (widget.controller.text != formattedDate) {
+      widget.controller.text = formattedDate;
+      widget.onChanged?.call(widget.controller.text);
+    }
+  }
+
+  Widget? _buildCalendarIcon() {
+    if (widget.readOnly) return null;
+    return IconButton(
+      icon: const Icon(Icons.calendar_today),
+      onPressed: () async {
+        FocusScope.of(context).unfocus();
+        final initialDate = str2Date(widget.controller.text);
+        final newDate = await showDatePicker(
+          context: context,
+          initialDate: initialDate ?? DateTime.now(),
+          firstDate: widget.firstDate ?? DateTime(1900),
+          lastDate: widget.lastDate ?? DateTime(2100),
+        );
+        if (newDate != null) {
+          _formatAndSetDate(newDate);
+        }
+      },
+    );
+  }
+
+  String? _validator(String? value) {
+    if (widget.validator != null) {
+      return widget.validator!(value);
+    }
+    if (!widget.enabled) return null;
+    if (!widget.required && (value == null || value.isEmpty)) return null;
+    if (value != null && (value.length < 10 || str2Date(value) == null)) {
+      return "Data inválida";
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
     return CustomTextInput(
-      hint: hint,
-      label: label,
-      onFieldSubmitted: onFieldSubmitted,
-      controller: controller,
-      keyboardType: keyboardType,
-      textCapitalization: textCapitalization,
-      textInputAction: textInputAction,
-      required: required,
-      padding: padding,
-      autofocus: autofocus,
-      readOnly: readOnly,
-      icon: readOnly
-          ? null
-          : Focus(
-        // Impede foco no botão (via teclado, foco somente no textinput)
-        canRequestFocus: false,
-        descendantsAreFocusable: false,
-        child: IconButton(
-          icon: const Icon(Icons.calendar_today),
-          splashRadius: 24,
-          onPressed: () async {
-            DateTime? oldDate = str2Date(controller.text);
-            var newDate = await showDatePicker(
-              context: context,
-              initialDate: oldDate ?? DateTime.now(),
-              firstDate: firstDate ?? DateTime(1900),
-              lastDate: lastDate ?? DateTime(2100),
-            );
-            if (newDate != null) {
-              reformat(newDate);
-            }
-          },
-        ),
-      ),
-      maxLength: maxLength,
-      onChanged: onChanged,
-      enabled: enabled,
-      suffixText: suffixText,
-      textAlign: textAlign,
-      validator: validator ??
-              (value) {
-            if (!enabled) return null; // Componente desabilitado não faz validação
-            if (!required && (value == null || value.isEmpty)) return null;
-            if (str2Date(value) == null) return "Inválido";
-            return null;
-          },
+      focusNode: _focusNode,
+      controller: widget.controller,
+      label: widget.label,
+      hint: widget.hint,
+      padding: widget.padding,
+      required: widget.required,
+      autofocus: widget.autofocus,
+      readOnly: widget.readOnly,
+      enabled: widget.enabled,
+      onChanged: widget.onChanged,
+      suffixText: widget.suffixText,
+      textAlign: widget.textAlign,
+      onFieldSubmitted: widget.onFieldSubmitted,
+      keyboardType: TextInputType.number,
+      maxLength: 10,
+      inputFormatters: [
+        FilteringTextInputFormatter.digitsOnly,
+        createDateInputFormatter(),
+      ],
+      icon: _buildCalendarIcon(),
+      validator: _validator,
     );
   }
 }

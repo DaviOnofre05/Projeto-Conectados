@@ -1,7 +1,7 @@
 import 'package:app_conectados/models/chamado_model.dart';
 import 'package:app_conectados/models/tabs.dart';
 import 'package:app_conectados/pages/item_page.dart';
-import 'package:app_conectados/util/format_strings.dart';
+import 'package:app_conectados/util/format_things.dart';
 import 'package:flutter/material.dart';
 
 class HomePage extends StatefulWidget {
