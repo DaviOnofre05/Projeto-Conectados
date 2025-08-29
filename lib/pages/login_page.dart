@@ -12,31 +12,81 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  TextEditingController usuario = TextEditingController();
-  TextEditingController senha = TextEditingController();
-  final auth = FirebaseAuth.instance;
-  bool ocultarSenha = true;
+  final TextEditingController user = TextEditingController();
+  final TextEditingController password = TextEditingController();
+  final FirebaseAuth auth = FirebaseAuth.instance;
 
-  void login() async {
+  bool hidePass = true;
+  bool _isLoading = false;
+
+  @override
+  void dispose() {
+    user.dispose();
+    password.dispose();
+    super.dispose();
+  }
+
+  Future<void> login() async {
+    // Esconde o teclado
+    FocusScope.of(context).unfocus();
+
+    setState(() {
+      _isLoading = true;
+    });
+
     try {
       await auth.signInWithEmailAndPassword(
-        email: usuario.text,
-        password: senha.text,
+        email: user.text.trim(), // Use .trim() para remover espaços
+        password: password.text,
       );
       if (!mounted) return;
       context.go(AppRoutes.home);
-    } catch (_) {
-      //
+
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      String errorMessage = "Ocorreu um erro. Tente novamente.";
+      if (e.code == 'user-not-found' || e.code == 'wrong-password' || e.code == 'invalid-credential') {
+        errorMessage = "Usuário ou senha inválidos.";
+      } else if (e.code == 'invalid-email') {
+        errorMessage = "O formato do e-mail é inválido.";
+      } else if (e.code == 'too-many-requests') {
+        errorMessage = "Acesso bloqueado temporariamente. Tente mais tarde.";
+      }
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(errorMessage),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
     }
+  }
+
+  void togglePasswordVisibility() {
+    setState(() {
+      hidePass = !hidePass;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return LoginModel(
-      onLogin: () => login(),
-      ocultarSenha: ocultarSenha,
-      usuario: usuario,
-      senha: senha,
+    return Scaffold(
+      body: LoginModel(
+        // Desabilita a função de login durante o carregamento
+        onLogin: _isLoading ? null : login,
+        isLoading: _isLoading, // Para mostrar um CircularProgressIndicator
+        hidePass: hidePass,
+        onTogglePassword: togglePasswordVisibility,
+        user: user,
+        password: password,
+      ),
     );
   }
 }

@@ -32,6 +32,14 @@ class CustomTextInput extends StatelessWidget {
   final FormFieldSetter<String>? onSaved;
   final int? minLines;
   final int? maxLines;
+  final bool hasBorder;
+  final OutlineInputBorder? enabledBorder;
+  final OutlineInputBorder? focusedBorder;
+  final OutlineInputBorder? errorBorder;
+  final OutlineInputBorder? focusedErrorBordererrorBorder;
+  final TextStyle? labelStyle;
+  final TextStyle? floatingLabelStyle;
+  final TextStyle? style;
 
   const CustomTextInput({
     super.key,
@@ -63,6 +71,14 @@ class CustomTextInput extends StatelessWidget {
     this.minLines,
     this.maxLines,
     this.contentPadding,
+    this.hasBorder = false,
+    this.enabledBorder,
+    this.focusedBorder,
+    this.errorBorder,
+    this.focusedErrorBordererrorBorder,
+    this.labelStyle,
+    this.floatingLabelStyle,
+    this.style,
   });
 
   List<TextInputFormatter>? defaultInputFormatters() {
@@ -84,9 +100,9 @@ class CustomTextInput extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding:
-      padding ??
-          const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+          padding ?? const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
       child: TextFormField(
+        style: style,
         controller: controller,
         initialValue: initialValue,
         focusNode: focusNode,
@@ -99,16 +115,21 @@ class CustomTextInput extends StatelessWidget {
         obscureText: obscureText,
         decoration: InputDecoration(
           labelText: label,
+          labelStyle: labelStyle,
+          floatingLabelStyle: floatingLabelStyle,
           hintText: hint,
           contentPadding: contentPadding,
           prefix: prefix,
           suffixIcon: icon,
           suffixText: suffixText,
           prefixText: prefixText,
+          enabledBorder: hasBorder ? enabledBorder : null,
+          focusedBorder: hasBorder ? focusedBorder : null,
+          errorBorder: hasBorder ? errorBorder : null,
+          focusedErrorBorder: hasBorder ? focusedErrorBordererrorBorder : null,
         ),
         autofocus: autofocus,
-        autovalidateMode:
-        validator != null
+        autovalidateMode: validator != null
             ? AutovalidateMode.onUserInteraction
             : AutovalidateMode.disabled,
         keyboardType: keyboardType,
@@ -117,9 +138,7 @@ class CustomTextInput extends StatelessWidget {
         onSaved: onSaved,
         validator: validator ?? _internalValidator,
         onFieldSubmitted: onFieldSubmitted,
-        minLines:
-        minLines ??
-            1,
+        minLines: minLines ?? 1,
         // Padrão é 1 se não informado (para não expandir no enter)
         maxLines: max(minLines ?? 1, maxLines ?? 1),
       ),
@@ -129,8 +148,10 @@ class CustomTextInput extends StatelessWidget {
 
 class LowerCaseTextFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue,
-      TextEditingValue newValue,) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     var loText = newValue.text.toLowerCase();
     var loNewValue = newValue.copyWith(text: loText);
     return loNewValue;
@@ -139,8 +160,10 @@ class LowerCaseTextFormatter extends TextInputFormatter {
 
 class UpperCaseTextFormatter extends TextInputFormatter {
   @override
-  TextEditingValue formatEditUpdate(TextEditingValue oldValue,
-      TextEditingValue newValue,) {
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
     var loText = newValue.text.toUpperCase();
     var loNewValue = newValue.copyWith(text: loText);
     return loNewValue;
