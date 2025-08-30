@@ -1,15 +1,15 @@
-import 'package:app_conectados/firebase_options.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-void main() async{
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
+  await Supabase.initialize(
+    url: 'https://vaonmkfwfocmewbkizuv.supabase.co',
+    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhb25ta2Z3Zm9jbWV3YmtpenV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY1MTkzODksImV4cCI6MjA3MjA5NTM4OX0._i842j3VLakO45oQDfk1Nt02zKXVUD4YcDIF9I4bnK8',
   );
-  runApp(const MyApp());
+  runApp(MyApp());
 }
 
 class MyApp extends StatelessWidget {

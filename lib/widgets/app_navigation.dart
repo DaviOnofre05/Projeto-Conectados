@@ -1,17 +1,23 @@
+import 'package:app_conectados/pages/forgot_password_page.dart';
+import 'package:app_conectados/pages/register_page.dart';
 import 'package:app_conectados/pages/config_page.dart';
 import 'package:app_conectados/pages/home_page.dart';
 import 'package:app_conectados/pages/login_page.dart';
 import 'package:app_conectados/pages/splash_page.dart';
+import 'package:app_conectados/pages/update_password_page.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 abstract class AppRoutes {
-  static const login = "/pages/login_page";
-  static const splash = "/pages/splash_page";
-  static const home = "/pages/home_page";
-  static const config = "/pages/config_page";
+  static const login = "/login";
+  static const splash = "/";
+  static const home = "/home";
+  static const config = "/config";
+  static const register = "/register";
+  static const forgotPass = "/forgot_pass";
+  static const updatePass = "/update_pass";
 }
 
 class AppNavigation {
@@ -28,10 +34,21 @@ class AppNavigation {
     initialLocation: AppRoutes.splash,
     navigatorKey: _rootNavigatorKey,
     redirect: (context, redirect) async {
-      if (redirect.matchedLocation == AppRoutes.login) return null;
-      final auth = FirebaseAuth.instance;
-      if (auth.currentUser == null) {
+      final supabase = Supabase.instance.client;
+      final session = supabase.auth.currentSession;
+      final unauthenticatedRoutes = [
+        AppRoutes.login,
+        AppRoutes.register,
+        AppRoutes.splash,
+        AppRoutes.forgotPass,
+      ];
+
+      final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(redirect.matchedLocation);
+      if (session == null && !isGoingToUnauthenticatedRoute) {
         return AppRoutes.login;
+      }
+      if (session != null && (redirect.matchedLocation == AppRoutes.login || redirect.matchedLocation == AppRoutes.register)) {
+        return AppRoutes.home;
       }
       return null;
     },
@@ -39,13 +56,31 @@ class AppNavigation {
       GoRoute(
         path: AppRoutes.splash,
         builder: (context, state) {
-          return SplashPage();
+          return const SplashPage();
         },
       ),
       GoRoute(
         path: AppRoutes.login,
         builder: (context, state) {
-          return LoginPage();
+          return const LoginPage();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.register,
+        builder: (context, state) {
+          return const RegisterPage();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.forgotPass,
+        builder: (context, state) {
+          return const ForgotPasswordPage();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.updatePass,
+        builder: (context, state) {
+          return const UpdatePasswordPage();
         },
       ),
       StatefulShellRoute.indexedStack(

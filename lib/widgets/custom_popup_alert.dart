@@ -62,4 +62,37 @@ class CustomPopupAlert {
     // HardwareKeyboard.instance.removeHandler(keyHandler);
     return result;
   }
+
+  static void snackBar(
+    String message, {
+    Color? backgroundColor,
+    BuildContext? context,
+    IconData? icon,
+    int duration = 3000,
+  }) {
+    context ??= getAlertContext();
+    if (context == null) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: backgroundColor,
+        content: icon == null
+            ? Text(message)
+            : Row(
+                children: <Widget>[
+                  Icon(
+                    icon, //?? Icons.check,
+                    color:
+                        Theme.of(
+                          context,
+                        ).snackBarTheme.contentTextStyle?.color ??
+                        Colors.white,
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(message)),
+                ],
+              ),
+        duration: Duration(milliseconds: duration),
+      ),
+    );
+  }
 }

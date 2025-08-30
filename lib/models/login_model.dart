@@ -1,11 +1,14 @@
 import 'package:app_conectados/util/color_extensions.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class LoginModel extends StatelessWidget {
   final void Function()? onLogin;
   final VoidCallback onTogglePassword;
+  final VoidCallback onForgotPassword;
+  final TapGestureRecognizer registerRecognizer;
   final bool hidePass;
   final bool isLoading;
   final TextEditingController user;
@@ -19,6 +22,8 @@ class LoginModel extends StatelessWidget {
     required this.onTogglePassword,
     required this.user,
     required this.password,
+    required this.onForgotPassword,
+    required this.registerRecognizer,
   });
 
   @override
@@ -50,7 +55,7 @@ class LoginModel extends StatelessWidget {
                     height: 120,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: Color(0xFF25285A),
+                      color: const Color(0xFF25285A),
                       borderRadius: BorderRadius.circular(32),
                     ),
                     child: Text(
@@ -75,29 +80,38 @@ class LoginModel extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
+                      borderSide: const BorderSide(
                         color: Colors.white,
                         width: 2.0,
                       ),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 1.0),
+                      borderSide: const BorderSide(
+                        color: Colors.red,
+                        width: 1.0,
+                      ),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     focusedErrorBordererrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 2.0),
+                      borderSide: const BorderSide(
+                        color: Colors.red,
+                        width: 2.0,
+                      ),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     labelStyle: TextStyle(
                       color: Colors.white.withOpacityValue(0.7),
                       fontWeight: FontWeight.w500,
                     ),
-                    floatingLabelStyle: TextStyle(color: Colors.white),
+                    floatingLabelStyle: const TextStyle(color: Colors.white),
                     controller: user,
                     label: "Usuário",
-                    icon: Icon(Icons.email_outlined, color: Colors.white70),
-                    style: TextStyle(color: Colors.white),
+                    icon: const Icon(
+                      Icons.email_outlined,
+                      color: Colors.white70,
+                    ),
+                    style: const TextStyle(color: Colors.white),
                   ),
                   const SizedBox(height: 16),
                   CustomTextInput(
@@ -110,27 +124,33 @@ class LoginModel extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
+                      borderSide: const BorderSide(
                         color: Colors.white,
                         width: 2.0,
                       ),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 1.0),
+                      borderSide: const BorderSide(
+                        color: Colors.red,
+                        width: 1.0,
+                      ),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     focusedErrorBordererrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 2.0),
+                      borderSide: const BorderSide(
+                        color: Colors.red,
+                        width: 2.0,
+                      ),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
                     labelStyle: TextStyle(
                       color: Colors.white.withOpacityValue(0.7),
                       fontWeight: FontWeight.w500,
                     ),
-                    floatingLabelStyle: TextStyle(color: Colors.white),
+                    floatingLabelStyle: const TextStyle(color: Colors.white),
                     label: "Senha",
-                    style: TextStyle(color: Colors.white),
+                    style: const TextStyle(color: Colors.white),
                     controller: password,
                     obscureText: hidePass,
                     icon: IconButton(
@@ -141,7 +161,25 @@ class LoginModel extends StatelessWidget {
                       onPressed: onTogglePassword,
                     ),
                   ),
-                  const SizedBox(height: 30),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8.0, right: 32),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: onForgotPassword,
+                          child: Text(
+                            "Esqueceu a senha?",
+                            style: TextStyle(
+                              color: Colors.white.withOpacityValue(0.9),
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
                   AnimatedContainer(
                     duration: const Duration(milliseconds: 300),
                     curve: Curves.easeOut,
@@ -174,6 +212,27 @@ class LoginModel extends StatelessWidget {
                                 color: Color(0xFF2148C0),
                               ),
                             ),
+                    ),
+                  ),
+                  const SizedBox(height: 40),
+                  RichText(
+                    text: TextSpan(
+                      style: TextStyle(
+                        color: Colors.white.withOpacityValue(0.8),
+                        fontSize: 14,
+                      ),
+                      children: [
+                        const TextSpan(text: "Não tem uma conta? "),
+                        TextSpan(
+                          text: "Cadastre-se",
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            decoration: TextDecoration.underline,
+                          ),
+                          recognizer: registerRecognizer,
+                        ),
+                      ],
                     ),
                   ),
                 ],

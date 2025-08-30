@@ -1,8 +1,9 @@
 import 'package:app_conectados/models/login_model.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -14,49 +15,69 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController user = TextEditingController();
   final TextEditingController password = TextEditingController();
-  final FirebaseAuth auth = FirebaseAuth.instance;
+  final supabase = Supabase.instance.client;
+
+  // Gerenciador de gestos para o botão de registro
+  late TapGestureRecognizer _registerRecognizer;
 
   bool hidePass = true;
   bool _isLoading = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Inicializa o gerenciador e define sua ação de toque
+    _registerRecognizer = TapGestureRecognizer()..onTap = register;
+  }
+
+  @override
   void dispose() {
     user.dispose();
     password.dispose();
+    // Descarta o gerenciador para evitar vazamentos de memória
+    _registerRecognizer.dispose();
     super.dispose();
   }
 
   Future<void> login() async {
-    // Esconde o teclado
     FocusScope.of(context).unfocus();
+
+    if (user.text.isEmpty || password.text.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text("Por favor, preencha e-mail e senha."),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+      return;
+    }
 
     setState(() {
       _isLoading = true;
     });
 
     try {
-      await auth.signInWithEmailAndPassword(
-        email: user.text.trim(), // Use .trim() para remover espaços
-        password: password.text,
+      final response = await supabase.auth.signInWithPassword(
+        email: user.text.trim(),
+        password: password.text.trim(),
       );
-      if (!mounted) return;
-      context.go(AppRoutes.home);
 
-    } on FirebaseAuthException catch (e) {
-      if (!mounted) return;
-
-      String errorMessage = "Ocorreu um erro. Tente novamente.";
-      if (e.code == 'user-not-found' || e.code == 'wrong-password' || e.code == 'invalid-credential') {
-        errorMessage = "Usuário ou senha inválidos.";
-      } else if (e.code == 'invalid-email') {
-        errorMessage = "O formato do e-mail é inválido.";
-      } else if (e.code == 'too-many-requests') {
-        errorMessage = "Acesso bloqueado temporariamente. Tente mais tarde.";
+      if (mounted && response.user != null) {
+        context.go(AppRoutes.home);
       }
-
+    } on AuthException catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(errorMessage),
+          content: Text(e.message),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text("Ocorreu um erro inesperado. Tente novamente."),
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
@@ -69,6 +90,14 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  void forgotPassword() {
+    context.go(AppRoutes.forgotPass);
+  }
+
+  void register() {
+    context.go(AppRoutes.register);
+  }
+
   void togglePasswordVisibility() {
     setState(() {
       hidePass = !hidePass;
@@ -79,14 +108,16 @@ class _LoginPageState extends State<LoginPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: LoginModel(
-        // Desabilita a função de login durante o carregamento
         onLogin: _isLoading ? null : login,
-        isLoading: _isLoading, // Para mostrar um CircularProgressIndicator
+        isLoading: _isLoading,
         hidePass: hidePass,
         onTogglePassword: togglePasswordVisibility,
         user: user,
         password: password,
+        onForgotPassword: forgotPassword,
+        registerRecognizer: _registerRecognizer,
       ),
     );
   }
 }
+
