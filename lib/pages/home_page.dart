@@ -1,6 +1,7 @@
 import 'package:app_conectados/models/chamado_model.dart';
 import 'package:app_conectados/models/tabs.dart';
 import 'package:app_conectados/pages/item_page.dart';
+import 'package:app_conectados/supabaseCall.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:flutter/material.dart';
 
@@ -44,6 +45,19 @@ class _HomePageState extends State<HomePage> {
 
   List<Map<String, String>>? listaFiltradaEmAberto;
   List<Map<String, String>>? listaFiltradaFechado;
+
+  void selectMultiTables(
+    String mainTable,
+    List<Map<String, dynamic>> tables, [
+    List<String>? mainColumns,
+  ]) async {
+    final response = await SupabaseCall.selectMultiTables(
+      mainTable,
+      tables,
+      mainColumns,
+    );
+    debugPrint(response.toString());
+  }
 
   Future<void> _onRefresh() async {
     await Future.delayed(const Duration(milliseconds: 500));
@@ -110,6 +124,12 @@ class _HomePageState extends State<HomePage> {
   void _goTo(Widget widget) => Navigator.of(
     context,
   ).push(MaterialPageRoute(builder: (context) => widget));
+
+  @override
+  void initState() {
+    super.initState();
+    _onRefresh();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -494,10 +514,24 @@ class _HomePageState extends State<HomePage> {
         // ),
         ItemPage(),
       ],
+      // floatingActionButton: FloatingActionButton(
+      //   heroTag: "btnAddChamado",
+      //   backgroundColor: Color(0xFF002AFF),
+      //   onPressed: () => _goTo(ItemPage()),
+      //   child: Icon(Icons.add, color: Colors.white, size: 32),
+      // ),
       floatingActionButton: FloatingActionButton(
         heroTag: "btnAddChamado",
         backgroundColor: Color(0xFF002AFF),
-        onPressed: () => _goTo(ItemPage()),
+        onPressed: () => selectMultiTables(
+          "chamados",
+          [
+            {"table": "lugares", "columns": "nome"},
+            {"table": "nivel_ocorrencia", "columns": "nome"},
+            {"table": "authu.users", "columns": "email"},
+          ],
+          ["id", "status", "data_ocorrido"],
+        ),
         child: Icon(Icons.add, color: Colors.white, size: 32),
       ),
     );
