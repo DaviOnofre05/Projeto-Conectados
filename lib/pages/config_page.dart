@@ -1,5 +1,6 @@
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ConfigPage extends StatefulWidget {
@@ -19,15 +20,16 @@ class _ConfigPageState extends State<ConfigPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(e.message),
-          backgroundColor: Theme
-              .of(context)
-              .colorScheme
-              .error,
+          backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
     } finally {
-      AppNavigation.router.go(AppRoutes.login);
+     context.go(AppRoutes.login);
     }
+  }
+
+  Future<void> lugar() async {
+    context.go(AppRoutes.places);
   }
 
   @override
@@ -37,6 +39,7 @@ class _ConfigPageState extends State<ConfigPage> {
         children: [
           Text("Config"),
           TextButton(child: Text("Logout"), onPressed: () => logout()),
+          TextButton(child: Text("lugar"), onPressed: () => lugar()),
         ],
       ),
     );

@@ -10,14 +10,11 @@ String getValueOrDefault(String? text, {String onError = ""}) {
 
 DateTime? str2Date(String? date, {DateTime? onError}) {
   if (date == null || date.trim().isEmpty) return onError;
-  final formats = ['dd/MM/yyyy', 'd/M/y', 'ddMMyyyy', 'yyyy-MM-dd', 'd-M-y'];
-
-  for (final format in formats) {
-    try {
-      return DateFormat(format).parseStrict(date);
-    } catch (e) {}
+  try {
+    return DateTime.tryParse(date);
+  } catch (e) {
+    return onError;
   }
-  return onError;
 }
 
 String formatDate(DateTime? date, [String format = "dd/MM/yyyy HH:mm:ss"]) {
@@ -51,9 +48,10 @@ TextInputFormatter createDateInputFormatter() {
     String formattedText = '';
     if (digitsOnly.length > 4) {
       formattedText =
-      '${digitsOnly.substring(0, 2)}/${digitsOnly.substring(2, 4)}/${digitsOnly.substring(4)}';
+          '${digitsOnly.substring(0, 2)}/${digitsOnly.substring(2, 4)}/${digitsOnly.substring(4)}';
     } else if (digitsOnly.length > 2) {
-      formattedText = '${digitsOnly.substring(0, 2)}/${digitsOnly.substring(2)}';
+      formattedText =
+          '${digitsOnly.substring(0, 2)}/${digitsOnly.substring(2)}';
     } else {
       formattedText = digitsOnly;
     }

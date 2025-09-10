@@ -76,7 +76,7 @@ class ForgotPasswordModel extends StatelessWidget {
                       borderSide: BorderSide(color: Colors.red, width: 1.0),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
-                    focusedErrorBordererrorBorder: OutlineInputBorder(
+                    focusedErrorBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.red, width: 2.0),
                       borderRadius: BorderRadius.circular(8.0),
                     ),

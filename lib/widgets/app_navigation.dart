@@ -1,4 +1,5 @@
 import 'package:app_conectados/pages/forgot_password_page.dart';
+import 'package:app_conectados/pages/place_page.dart';
 import 'package:app_conectados/pages/register_page.dart';
 import 'package:app_conectados/pages/config_page.dart';
 import 'package:app_conectados/pages/home_page.dart';
@@ -6,7 +7,7 @@ import 'package:app_conectados/pages/login_page.dart';
 import 'package:app_conectados/pages/splash_page.dart';
 import 'package:app_conectados/pages/update_password_page.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -15,13 +16,15 @@ abstract class AppRoutes {
   static const splash = "/";
   static const home = "/home";
   static const config = "/config";
-  static const register = "/register";
-  static const forgotPass = "/forgot_pass";
-  static const updatePass = "/update_pass";
+  static const register = "/login/register";
+  static const forgotPass = "/login/forgot_pass";
+  static const updatePass = "/login/forgot_pass/update_pass";
+  static const places = "/places";
 }
 
 class AppNavigation {
   AppNavigation._();
+
   static final _rootNavigatorKey = GlobalKey<NavigatorState>();
   static final _rootNavigatorHome = GlobalKey<NavigatorState>(
     debugLabel: "ShellHome",
@@ -43,11 +46,15 @@ class AppNavigation {
         AppRoutes.forgotPass,
       ];
 
-      final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(redirect.matchedLocation);
+      final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(
+        redirect.matchedLocation,
+      );
       if (session == null && !isGoingToUnauthenticatedRoute) {
         return AppRoutes.login;
       }
-      if (session != null && (redirect.matchedLocation == AppRoutes.login || redirect.matchedLocation == AppRoutes.register)) {
+      if (session != null &&
+          (redirect.matchedLocation == AppRoutes.login ||
+              redirect.matchedLocation == AppRoutes.register)) {
         return AppRoutes.home;
       }
       return null;
@@ -64,24 +71,28 @@ class AppNavigation {
         builder: (context, state) {
           return const LoginPage();
         },
-      ),
-      GoRoute(
-        path: AppRoutes.register,
-        builder: (context, state) {
-          return const RegisterPage();
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.forgotPass,
-        builder: (context, state) {
-          return const ForgotPasswordPage();
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.updatePass,
-        builder: (context, state) {
-          return const UpdatePasswordPage();
-        },
+        routes: [
+          GoRoute(
+            path: AppRoutes.forgotPass,
+            builder: (context, state) {
+              return const ForgotPasswordPage();
+            },
+            routes: [
+              GoRoute(
+                path: AppRoutes.updatePass,
+                builder: (context, state) {
+                  return const UpdatePasswordPage();
+                },
+              ),
+            ],
+          ),
+          GoRoute(
+            path: AppRoutes.register,
+            builder: (context, state) {
+              return const RegisterPage();
+            },
+          ),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
@@ -97,6 +108,9 @@ class AppNavigation {
                 builder: (context, state) {
                   return HomePage(key: state.pageKey);
                 },
+                routes: [
+
+                ],
               ),
             ],
           ),
@@ -109,6 +123,14 @@ class AppNavigation {
                 builder: (context, state) {
                   return ConfigPage(key: state.pageKey);
                 },
+                routes: [
+                  GoRoute(
+                    path: AppRoutes.places,
+                    builder: (context, state) {
+                      return const PlacePage();
+                    },
+                  ),
+                ],
               ),
             ],
           ),

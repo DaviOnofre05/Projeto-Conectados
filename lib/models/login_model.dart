@@ -93,7 +93,7 @@ class LoginModel extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
-                    focusedErrorBordererrorBorder: OutlineInputBorder(
+                    focusedErrorBorder: OutlineInputBorder(
                       borderSide: const BorderSide(
                         color: Colors.red,
                         width: 2.0,
@@ -137,7 +137,7 @@ class LoginModel extends StatelessWidget {
                       ),
                       borderRadius: BorderRadius.circular(8.0),
                     ),
-                    focusedErrorBordererrorBorder: OutlineInputBorder(
+                    focusedErrorBorder: OutlineInputBorder(
                       borderSide: const BorderSide(
                         color: Colors.red,
                         width: 2.0,

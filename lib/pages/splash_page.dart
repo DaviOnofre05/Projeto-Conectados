@@ -18,8 +18,6 @@ class _SplashPageState extends State<SplashPage> {
     _redirect();
   }
 
-  /// Ouve os eventos de autenticação do Supabase.
-  /// Se detectar um evento de recuperação de senha, navega para a tela de atualização.
   void _setupAuthListener() {
     Supabase.instance.client.auth.onAuthStateChange.listen((data) {
       final event = data.event;

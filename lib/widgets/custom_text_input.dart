@@ -36,7 +36,7 @@ class CustomTextInput extends StatelessWidget {
   final OutlineInputBorder? enabledBorder;
   final OutlineInputBorder? focusedBorder;
   final OutlineInputBorder? errorBorder;
-  final OutlineInputBorder? focusedErrorBordererrorBorder;
+  final OutlineInputBorder? focusedErrorBorder;
   final TextStyle? labelStyle;
   final TextStyle? floatingLabelStyle;
   final TextStyle? style;
@@ -75,7 +75,7 @@ class CustomTextInput extends StatelessWidget {
     this.enabledBorder,
     this.focusedBorder,
     this.errorBorder,
-    this.focusedErrorBordererrorBorder,
+    this.focusedErrorBorder,
     this.labelStyle,
     this.floatingLabelStyle,
     this.style,
@@ -126,7 +126,7 @@ class CustomTextInput extends StatelessWidget {
           enabledBorder: hasBorder ? enabledBorder : null,
           focusedBorder: hasBorder ? focusedBorder : null,
           errorBorder: hasBorder ? errorBorder : null,
-          focusedErrorBorder: hasBorder ? focusedErrorBordererrorBorder : null,
+          focusedErrorBorder: hasBorder ? focusedErrorBorder : null,
         ),
         autofocus: autofocus,
         autovalidateMode: validator != null

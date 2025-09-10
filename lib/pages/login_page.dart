@@ -1,5 +1,6 @@
 import 'package:app_conectados/models/login_model.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
+import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -67,19 +68,15 @@ class _LoginPageState extends State<LoginPage> {
       }
     } on AuthException catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
+      CustomPopupAlert.snackBar(
+        e.message,
+        backgroundColor: Theme.of(context).colorScheme.error,
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("Ocorreu um erro inesperado. Tente novamente."),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
+      CustomPopupAlert.snackBar(
+        "Ocorreu um erro inesperado. Tente novamente.",
+        backgroundColor: Theme.of(context).colorScheme.error,
       );
     } finally {
       if (mounted) {
@@ -120,4 +117,3 @@ class _LoginPageState extends State<LoginPage> {
     );
   }
 }
-
