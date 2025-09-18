@@ -16,11 +16,11 @@ class CustomSelectorInput extends StatelessWidget {
   final BorderRadius? borderRadius;
   final Widget? underline;
   final EdgeInsets? padding;
-  final int? value;
+  final String? value;
   final Widget? hint;
   final bool? isExpanded;
-  final List<DropdownMenuItem<int>> items;
-  final Function(int?) onChanged;
+  final List<DropdownMenuItem<String>> items;
+  final Function(String?) onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class CustomSelectorInput extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 32),
       child: SizedBox(
         height: 50,
-        child: DropdownButton<int>(
+        child: DropdownButton<String>(
           borderRadius: borderRadius,
           underline: underline,
           padding: padding,

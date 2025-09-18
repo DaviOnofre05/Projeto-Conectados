@@ -95,4 +95,37 @@ class CustomPopupAlert {
       ),
     );
   }
+
+  static Future<bool> yesOrNo({
+    required BuildContext context,
+    required String title,
+    required String content,
+    String confirmButtonText = 'Confirmar',
+    String cancelButtonText = 'Cancelar',
+    bool isDestructive = false,
+  }) async {
+    final bool? result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        actionsAlignment: MainAxisAlignment.spaceBetween,
+        title: Text(title),
+        content: Text(content),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(cancelButtonText),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(
+              confirmButtonText,
+              style: TextStyle(color: isDestructive ? Colors.red : null),
+            ),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
 }

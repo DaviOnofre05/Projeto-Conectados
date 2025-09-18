@@ -98,18 +98,6 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
     );
   }
 
-  String? _validator(String? value) {
-    if (widget.validator != null) {
-      return widget.validator!(value);
-    }
-    if (!widget.enabled) return null;
-    if (!widget.required && (value == null || value.isEmpty)) return null;
-    if (value != null && (value.length < 10 || str2Date(value) == null)) {
-      return "Data inválida";
-    }
-    return null;
-  }
-
   @override
   Widget build(BuildContext context) {
     return CustomTextInput(
@@ -133,7 +121,13 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
         createDateInputFormatter(),
       ],
       icon: _buildCalendarIcon(),
-      validator: _validator,
+      validator:  widget.validator ??
+              (value) {
+            if (!widget.enabled) return null; // Componente desabilitado não faz validação
+            if (!widget.required && (value == null || value.isEmpty)) return null;
+            if (str2Date(value) == null) return "Data inválida";
+            return null;
+          },
     );
   }
 }

@@ -1,141 +1,121 @@
-import 'package:app_conectados/pages/forgot_password_page.dart';
-import 'package:app_conectados/pages/place_page.dart';
-import 'package:app_conectados/pages/register_page.dart';
 import 'package:app_conectados/pages/config_page.dart';
+import 'package:app_conectados/pages/forgot_password_page.dart';
 import 'package:app_conectados/pages/home_page.dart';
+import 'package:app_conectados/pages/item_page.dart';
 import 'package:app_conectados/pages/login_page.dart';
+import 'package:app_conectados/pages/place_page.dart';
 import 'package:app_conectados/pages/splash_page.dart';
-import 'package:app_conectados/pages/update_password_page.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-abstract class AppRoutes {
-  static const login = "/login";
-  static const splash = "/";
-  static const home = "/home";
-  static const config = "/config";
-  static const register = "/login/register";
-  static const forgotPass = "/login/forgot_pass";
-  static const updatePass = "/login/forgot_pass/update_pass";
-  static const places = "/places";
+final _rootNavigatorKey = GlobalKey<NavigatorState>();
+
+abstract final class Routes {
+  static const splash = '/';
+  static const login = '/login';
+  static const forgetPass = '/forget-password';
+  static const register = '/register';
+
+  // Rotas internas (autenticadas)
+  static const home = '/home';
+  static const config = '/config';
+  static const places = 'places';
+  static String placesPath() => '$config/$places';
+  static const item = '/item/:id';
+  static String itemPath(int id) => '$home/item/$id';
+
+
 }
 
-class AppNavigation {
-  AppNavigation._();
+final router = GoRouter(
+  navigatorKey: _rootNavigatorKey,
+  initialLocation: Routes.splash,
+  debugLogDiagnostics: true,
 
-  static final _rootNavigatorKey = GlobalKey<NavigatorState>();
-  static final _rootNavigatorHome = GlobalKey<NavigatorState>(
-    debugLabel: "ShellHome",
-  );
-  static final _rootNavigatorConfig = GlobalKey<NavigatorState>(
-    debugLabel: "ShellConfig",
-  );
+  redirect: (BuildContext context, GoRouterState state) async {
+    final session = Supabase.instance.client.auth.currentSession;
 
-  static final GoRouter router = GoRouter(
-    initialLocation: AppRoutes.splash,
-    navigatorKey: _rootNavigatorKey,
-    redirect: (context, redirect) async {
-      final supabase = Supabase.instance.client;
-      final session = supabase.auth.currentSession;
-      final unauthenticatedRoutes = [
-        AppRoutes.login,
-        AppRoutes.register,
-        AppRoutes.splash,
-        AppRoutes.forgotPass,
-      ];
+    final unauthenticatedRoutes = [
+      Routes.login,
+      Routes.splash,
+      Routes.forgetPass,
+      Routes.register,
+    ];
 
-      final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(
-        redirect.matchedLocation,
-      );
-      if (session == null && !isGoingToUnauthenticatedRoute) {
-        return AppRoutes.login;
-      }
-      if (session != null &&
-          (redirect.matchedLocation == AppRoutes.login ||
-              redirect.matchedLocation == AppRoutes.register)) {
-        return AppRoutes.home;
-      }
-      return null;
-    },
-    routes: <RouteBase>[
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (context, state) {
-          return const SplashPage();
-        },
-      ),
-      GoRoute(
-        path: AppRoutes.login,
-        builder: (context, state) {
-          return const LoginPage();
-        },
-        routes: [
-          GoRoute(
-            path: AppRoutes.forgotPass,
-            builder: (context, state) {
-              return const ForgotPasswordPage();
-            },
-            routes: [
-              GoRoute(
-                path: AppRoutes.updatePass,
-                builder: (context, state) {
-                  return const UpdatePasswordPage();
-                },
-              ),
-            ],
-          ),
-          GoRoute(
-            path: AppRoutes.register,
-            builder: (context, state) {
-              return const RegisterPage();
-            },
-          ),
-        ],
-      ),
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, navigationShell) {
-          return NavBar(navigationShell: navigationShell);
-        },
-        branches: <StatefulShellBranch>[
-          StatefulShellBranch(
-            navigatorKey: _rootNavigatorHome,
-            routes: [
-              GoRoute(
-                path: AppRoutes.home,
-                name: "Home",
-                builder: (context, state) {
-                  return HomePage(key: state.pageKey);
-                },
-                routes: [
+    final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(
+      state.matchedLocation,
+    );
 
-                ],
-              ),
-            ],
-          ),
-          StatefulShellBranch(
-            navigatorKey: _rootNavigatorConfig,
-            routes: [
-              GoRoute(
-                path: AppRoutes.config,
-                name: "Configs",
-                builder: (context, state) {
-                  return ConfigPage(key: state.pageKey);
-                },
-                routes: [
-                  GoRoute(
-                    path: AppRoutes.places,
-                    builder: (context, state) {
-                      return const PlacePage();
-                    },
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ],
-      ),
-    ],
-  );
-}
+    if (session == null && !isGoingToUnauthenticatedRoute) {
+      return Routes.login;
+    }
+
+    if (session != null && isGoingToUnauthenticatedRoute) {
+      return Routes.home;
+    }
+
+    return null;
+  },
+
+  routes: <RouteBase>[
+    GoRoute(
+      path: Routes.splash,
+      builder: (context, state) => const SplashPage(),
+    ),
+    GoRoute(path: Routes.login, builder: (context, state) => const LoginPage()),
+    GoRoute(
+      path: Routes.forgetPass,
+      builder: (context, state) => const ForgotPasswordPage(),
+    ),
+
+    // --- ROTAS INTERNAS (com BottomNavBar) ---
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, navigationShell) {
+        // Este é o widget que desenha o Scaffold e a BottomNavBar
+        return NavBar(navigationShell: navigationShell);
+      },
+      branches: <StatefulShellBranch>[
+        // --- Aba HOME ---
+        StatefulShellBranch(
+          routes: <RouteBase>[
+            GoRoute(
+              path: Routes.home,
+              builder: (context, state) => const HomePage(),
+              // Sua tela principal
+              routes: <RouteBase>[
+                GoRoute(
+                  path: Routes.item,
+                  builder: (BuildContext context, GoRouterState state) {
+                    final String id = state.pathParameters['id']!;
+                    return ItemPage(id: id);
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+
+        // --- Aba CONFIG ---
+        StatefulShellBranch(
+          routes: <RouteBase>[
+            GoRoute(
+              path: Routes.config,
+              builder: (context, state) => const ConfigPage(),
+              // Sua tela de configurações
+              routes: [
+                GoRoute(
+                  path: Routes.places,
+                  builder: (BuildContext context, GoRouterState state) {
+                    return PlacePage();
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
+    ),
+  ],
+);

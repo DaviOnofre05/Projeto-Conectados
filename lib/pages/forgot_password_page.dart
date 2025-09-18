@@ -51,7 +51,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         backgroundColor: Theme.of(context).colorScheme.primary,
         context: context,
       );
-      context.go(AppRoutes.login);
+      context.go(Routes.login);
     } on AuthException catch (e) {
       if (!mounted) return;
       CustomPopupAlert.snackBar(

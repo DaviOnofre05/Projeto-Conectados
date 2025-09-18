@@ -24,12 +24,12 @@ class _ConfigPageState extends State<ConfigPage> {
         ),
       );
     } finally {
-     context.go(AppRoutes.login);
+     context.go(Routes.login);
     }
   }
 
   Future<void> lugar() async {
-    context.go(AppRoutes.places);
+    context.go(Routes.placesPath());
   }
 
   @override

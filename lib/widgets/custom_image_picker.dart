@@ -3,7 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 class CustomImagePicker extends StatefulWidget {
-  const CustomImagePicker({super.key});
+  const CustomImagePicker({super.key, this.height = 200});
+
+  final double height;
 
   @override
   State<CustomImagePicker> createState() => _CustomImagePickerState();
@@ -35,7 +37,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
         child: Container(
           decoration: BoxDecoration(border: Border.all(color: Colors.grey)),
           width: MediaQuery.of(context).size.width,
-          height: MediaQuery.of(context).size.height,
+          height: widget.height,
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: ClipRRect(

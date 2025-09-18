@@ -27,7 +27,6 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    // Inicializa o gerenciador e define sua ação de toque
     _registerRecognizer = TapGestureRecognizer()..onTap = register;
   }
 
@@ -35,7 +34,6 @@ class _LoginPageState extends State<LoginPage> {
   void dispose() {
     user.dispose();
     password.dispose();
-    // Descarta o gerenciador para evitar vazamentos de memória
     _registerRecognizer.dispose();
     super.dispose();
   }
@@ -64,7 +62,7 @@ class _LoginPageState extends State<LoginPage> {
       );
 
       if (mounted && response.user != null) {
-        context.go(AppRoutes.home);
+        context.go(Routes.home);
       }
     } on AuthException catch (e) {
       if (!mounted) return;
@@ -88,11 +86,11 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void forgotPassword() {
-    context.go(AppRoutes.forgotPass);
+    // context.go(Routes.forgotPass);
   }
 
   void register() {
-    context.go(AppRoutes.register);
+    context.go(Routes.register);
   }
 
   void togglePasswordVisibility() {

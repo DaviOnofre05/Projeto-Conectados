@@ -1,9 +1,9 @@
 import 'package:app_conectados/models/chamado_model.dart';
 import 'package:app_conectados/models/tabs.dart';
 import 'package:app_conectados/pages/item_page.dart';
-import 'package:app_conectados/supabaseCall.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -17,6 +17,7 @@ class _HomePageState extends State<HomePage> {
   List<Map<String, dynamic>>? listaChamadosFechados;
   List<Map<String, dynamic>>? listaFiltradaEmAberto;
   List<Map<String, dynamic>>? listaFiltradaFechado;
+  final supabase = Supabase.instance.client;
 
   Future<void> _onRefresh() async {
     setState(() {
@@ -25,15 +26,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _selectChamados() async {
-    final response = await SupabaseCall.selectMultiTables(
-      mainTable: "chamados",
-      mainColumns: ["id", "resolvido", "data_ocorrido", "nr_chamado"],
-      tables: [
-        {"table": "lugares", "columns": "nome"},
-        {"table": "nivel_ocorrencia", "columns": "nome"},
-        {"table": "pessoas", "columns": "nome"},
-      ],
-    );
+    final response = await supabase
+        .from("chamados")
+        .select(
+          "id"
+          ", resolvido"
+          ", data_ocorrido"
+          ", nr_chamado"
+          ", lugares(nome)"
+          ", pessoas(nome)"
+          ", nivel_ocorrencia(nome)",
+        );
     if (response.isEmpty) return;
     setState(() {
       listaChamadosAbertos = response
@@ -98,11 +101,12 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  void addChamado() {}
-
-  void _goTo(Widget widget) => Navigator.of(
-    context,
-  ).push(MaterialPageRoute(builder: (context) => widget));
+  void _onEdit(String id) async {
+    await Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => ItemPage(id: id)));
+    _onRefresh();
+  }
 
   String formataData(String date) {
     final dateTime = str2Date(date);
@@ -139,11 +143,11 @@ class _HomePageState extends State<HomePage> {
         ),
       ],
       listBody: [
-        listaChamadosAbertos?.isEmpty ?? true
-            ? _onListEmpty(message: "Nenhum chamado aberto")
-            : RefreshIndicator(
-                onRefresh: _onRefresh,
-                child: Column(
+        RefreshIndicator(
+          onRefresh: _onRefresh,
+          child: listaChamadosAbertos?.isEmpty ?? true
+              ? _onListEmpty(message: "Nenhum chamado aberto")
+              : Column(
                   children: [
                     Container(
                       margin: const EdgeInsets.all(8).copyWith(top: 16),
@@ -182,7 +186,7 @@ class _HomePageState extends State<HomePage> {
                                     8,
                                   ).copyWith(top: 16),
                                   child: InkWell(
-                                    onTap: () => _goTo(ItemPage()),
+                                    onTap: () => _onEdit(item["id"]),
                                     child: ChamadoModel(
                                       hasBorder: false,
                                       borderRadius: BorderRadius.all(
@@ -261,7 +265,7 @@ class _HomePageState extends State<HomePage> {
                                     8,
                                   ).copyWith(top: 16),
                                   child: InkWell(
-                                    onTap: () => _goTo(ItemPage()),
+                                    onTap: () => _onEdit(item["id"]),
                                     child: ChamadoModel(
                                       hasBorder: false,
                                       borderRadius: BorderRadius.all(
@@ -332,12 +336,12 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
-              ),
-        listaChamadosFechados?.isEmpty ?? true
-            ? _onListEmpty(message: "Nenhum chamado fechado")
-            : RefreshIndicator(
-                onRefresh: _onRefresh,
-                child: Column(
+        ),
+        RefreshIndicator(
+          onRefresh: _onRefresh,
+          child: listaChamadosFechados?.isEmpty ?? true
+              ? _onListEmpty(message: "Nenhum chamado fechado")
+              : Column(
                   children: [
                     Container(
                       margin: const EdgeInsets.all(8).copyWith(top: 16),
@@ -527,28 +531,30 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ],
                 ),
-              ),
+        ),
       ],
       floatingActionButton: FloatingActionButton(
         heroTag: "btnAddChamado",
         backgroundColor: Color(0xFF002AFF),
-        onPressed: () => _goTo(ItemPage()),
+        onPressed: () async {
+          await Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (context) => ItemPage()));
+          _onRefresh();
+        },
         child: Icon(Icons.add, color: Colors.white, size: 32),
       ),
     );
   }
 
   Widget _onListEmpty({String message = "Nenhum resultado encontrado."}) {
-    return RefreshIndicator(
-      onRefresh: _onRefresh,
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline, size: 44),
-            Text(message, style: TextStyle(fontSize: 20, color: Colors.grey)),
-          ],
-        ),
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 44),
+          Text(message, style: TextStyle(fontSize: 20, color: Colors.grey)),
+        ],
       ),
     );
   }

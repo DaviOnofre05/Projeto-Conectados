@@ -24,7 +24,7 @@ class _SplashPageState extends State<SplashPage> {
 
       if (event == AuthChangeEvent.passwordRecovery) {
         if (mounted) {
-          context.go(AppRoutes.updatePass);
+          // context.go(Routes.updatePass);
         }
       }
     });
@@ -36,9 +36,9 @@ class _SplashPageState extends State<SplashPage> {
 
     final session = Supabase.instance.client.auth.currentSession;
     if (session != null) {
-      context.go(AppRoutes.home);
+      context.go(Routes.home);
     } else {
-      context.go(AppRoutes.login);
+      context.go(Routes.login);
     }
   }
 

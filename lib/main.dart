@@ -19,7 +19,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       title: "App Conectados",
-      routerConfig: AppNavigation.router,
+      routerConfig: router,
       theme: ThemeData(
         textTheme: GoogleFonts.rubikTextTheme(Theme.of(context).textTheme),
         colorScheme: ColorScheme.fromSeed(

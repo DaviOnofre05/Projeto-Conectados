@@ -63,7 +63,7 @@ class _RegisterPageState extends State<RegisterPage> {
       );
 
       if (mounted && response.user != null) {
-        context.go(AppRoutes.home);
+        context.go(Routes.home);
       }
     } on AuthException catch (e) {
       if (!mounted) return;

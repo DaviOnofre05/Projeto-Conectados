@@ -8,13 +8,17 @@ String getValueOrDefault(String? text, {String onError = ""}) {
   return "";
 }
 
-DateTime? str2Date(String? date, {DateTime? onError}) {
-  if (date == null || date.trim().isEmpty) return onError;
-  try {
-    return DateTime.tryParse(date);
-  } catch (e) {
+DateTime? str2Date(
+    String? date, {
+      String format = "dd/MM/yyyy",
+      DateTime? onError,
+    }) {
+  if (date == null || date.trim().isEmpty) {
     return onError;
   }
+  DateTime? result = DateFormat(format).tryParse(date);
+  result ??= DateTime.tryParse(date);
+  return result ?? onError;
 }
 
 String formatDate(DateTime? date, [String format = "dd/MM/yyyy HH:mm:ss"]) {
@@ -67,4 +71,19 @@ extension StringExtensions on String? {
   bool isNullOrEmpty() {
     return this == null || this!.isEmpty;
   }
+}
+
+String formatDateToBD(String? dateString, {String onError = ''}) {
+  if (dateString == null) {
+    return onError;
+  }
+  DateTime date = str2Date(dateString)!;
+
+  final hoursNow = "${date.hour}:${date.minute}:${date.second}";
+
+  final utcDate = date.toUtc();
+
+  final formatter = DateFormat('yyyy-MM-dd $hoursNow');
+
+  return '${formatter.format(utcDate)}+00';
 }
