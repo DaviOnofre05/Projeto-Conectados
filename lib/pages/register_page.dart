@@ -16,7 +16,7 @@ class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController user = TextEditingController();
   final TextEditingController password = TextEditingController();
   final TextEditingController passwordCopy = TextEditingController();
-  final supabase = Supabase.instance.client;
+  final _supabase = Supabase.instance.client;
 
   bool hidePass = true;
   bool _isLoading = false;
@@ -57,7 +57,7 @@ class _RegisterPageState extends State<RegisterPage> {
     });
 
     try {
-      final response = await supabase.auth.signUp(
+      final response = await _supabase.auth.signUp(
         email: user.text.trim(),
         password: password.text.trim(),
       );

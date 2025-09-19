@@ -20,6 +20,7 @@ class CustomDatePicker extends StatefulWidget {
   final DateTime? firstDate;
   final DateTime? lastDate;
   final TextEditingController controller;
+  final Color? cursorColor;
 
   const CustomDatePicker({
     super.key,
@@ -38,8 +39,8 @@ class CustomDatePicker extends StatefulWidget {
     this.firstDate,
     this.lastDate,
     required this.controller,
+    this.cursorColor,
   });
-
 
   @override
   State<CustomDatePicker> createState() => _CustomDatePickerState();
@@ -101,6 +102,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
   @override
   Widget build(BuildContext context) {
     return CustomTextInput(
+      cursorColor: widget.cursorColor,
       focusNode: _focusNode,
       controller: widget.controller,
       label: widget.label,
@@ -121,10 +123,12 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
         createDateInputFormatter(),
       ],
       icon: _buildCalendarIcon(),
-      validator:  widget.validator ??
-              (value) {
-            if (!widget.enabled) return null; // Componente desabilitado não faz validação
-            if (!widget.required && (value == null || value.isEmpty)) return null;
+      validator:
+          widget.validator ??
+          (value) {
+            if (!widget.enabled) return null;
+            if (!widget.required && (value == null || value.isEmpty))
+              return null;
             if (str2Date(value) == null) return "Data inválida";
             return null;
           },

@@ -16,6 +16,8 @@ class _ConfigPageState extends State<ConfigPage> {
   Future<void> logout() async {
     try {
       await _supabase.auth.signOut();
+      if (!mounted) return;
+      context.go(Routes.login);
     } on AuthException catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -23,13 +25,15 @@ class _ConfigPageState extends State<ConfigPage> {
           backgroundColor: Theme.of(context).colorScheme.error,
         ),
       );
-    } finally {
-     context.go(Routes.login);
     }
   }
 
   Future<void> lugar() async {
     context.go(Routes.placesPath());
+  }
+
+  Future<void> nivelOcorrencia() async {
+    context.go(Routes.urgencyPath());
   }
 
   @override
@@ -40,6 +44,7 @@ class _ConfigPageState extends State<ConfigPage> {
           Text("Config"),
           TextButton(child: Text("Logout"), onPressed: () => logout()),
           TextButton(child: Text("lugar"), onPressed: () => lugar()),
+          TextButton(child: Text("Nivel de urgencia"), onPressed: () => nivelOcorrencia()),
         ],
       ),
     );

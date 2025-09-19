@@ -73,9 +73,9 @@ extension StringExtensions on String? {
   }
 }
 
-String formatDateToBD(String? dateString, {String onError = ''}) {
+String formatDateToBD(String? dateString, {String? onError}) {
   if (dateString == null) {
-    return onError;
+    return onError ?? '';
   }
   DateTime date = str2Date(dateString)!;
 

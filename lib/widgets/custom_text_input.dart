@@ -40,6 +40,7 @@ class CustomTextInput extends StatelessWidget {
   final TextStyle? labelStyle;
   final TextStyle? floatingLabelStyle;
   final TextStyle? style;
+  final Color? cursorColor;
 
   const CustomTextInput({
     super.key,
@@ -79,6 +80,7 @@ class CustomTextInput extends StatelessWidget {
     this.labelStyle,
     this.floatingLabelStyle,
     this.style,
+    this.cursorColor,
   });
 
   List<TextInputFormatter>? defaultInputFormatters() {
@@ -113,6 +115,7 @@ class CustomTextInput extends StatelessWidget {
         onChanged: onChanged,
         textAlign: textAlign ?? TextAlign.start,
         obscureText: obscureText,
+        cursorColor: cursorColor,
         decoration: InputDecoration(
           labelText: label,
           labelStyle: labelStyle,

@@ -13,8 +13,9 @@ class PlacePage extends StatefulWidget {
 }
 
 class _PlacePageState extends State<PlacePage> {
-  final supabase = Supabase.instance.client;
+  final _supabase = Supabase.instance.client;
   List<Map<String, dynamic>> places = [];
+  List<Map<String, dynamic>>? filteredPlaces;
   bool _isLoading = true;
 
   Future<void> _selectPlaces() async {
@@ -24,7 +25,7 @@ class _PlacePageState extends State<PlacePage> {
       });
     }
     try {
-      final response = await supabase
+      final response = await _supabase
           .from("lugares")
           .select("id, nome, status")
           .isFilter("status", true);
@@ -112,7 +113,7 @@ class _PlacePageState extends State<PlacePage> {
     });
 
     try {
-      await supabase.from("lugares").delete().eq("id", idPlace);
+      await _supabase.from("lugares").delete().eq("id", idPlace);
       if (!mounted) return;
 
       CustomPopupAlert.snackBar(
@@ -146,6 +147,21 @@ class _PlacePageState extends State<PlacePage> {
     }
   }
 
+  void _onSearch(String value) async {
+    if (value.isEmpty) {
+      setState(() {
+        filteredPlaces = null;
+      });
+      return;
+    }
+    setState(() {
+      filteredPlaces = places.where((item) {
+        final nome = getValueOrDefault(item["nome"]?.toString());
+        return nome.toLowerCase().contains(value.toLowerCase());
+      }).toList();
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -163,74 +179,209 @@ class _PlacePageState extends State<PlacePage> {
           ? const Center(child: CircularProgressIndicator())
           : places.isEmpty
           ? const Center(child: Text("Nenhum local ativo encontrado."))
-          : ListView.builder(
-              itemCount: places.length,
-              itemBuilder: (context, index) {
-                Map<String, dynamic> item = places[index];
+          : Column(
+              children: [
+                Container(
+                  margin: const EdgeInsets.all(8).copyWith(top: 16),
+                  child: TextFormField(
+                    cursorColor: Colors.black,
+                    decoration: InputDecoration(
+                      labelText: "Pesquisar",
+                      border: const UnderlineInputBorder(),
+                      filled: true,
+                      contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      suffixIcon: IconButton(
+                        onPressed: () {},
+                        icon: const Icon(Icons.search),
+                      ),
+                    ),
+                    textInputAction: TextInputAction.search,
+                    onFieldSubmitted: (value) => {},
+                    onChanged: (value) {
+                      _onSearch(value);
+                    },
+                    autofocus: false,
+                  ),
+                ),
+                Expanded(
+                  child: filteredPlaces == null
+                      ? ListView.builder(
+                          itemCount: places.length,
+                          itemBuilder: (context, index) {
+                            Map<String, dynamic> item = places[index];
 
-                return Padding(
-                  padding: const EdgeInsets.all(8).copyWith(top: 16),
-                  child: InkWell(
-                    onTap: () => _onEditPlace(item["id"]),
-                    child: ChamadoModel(
-                      hasBorder: false,
-                      borderRadius: BorderRadius.all(Radius.circular(16)),
-                      backgroudColor: Color(0x27002AFF),
-                      child: SizedBox(
-                        height: 50,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              Expanded(
-                                child: ListTile(
-                                  title: Text(
-                                    getValueOrDefault(item["nome"].toString()),
-                                    style: TextStyle(
-                                      fontSize: 20,
-                                      color: Color(0xAE002AFF),
-                                      fontWeight: FontWeight.bold,
-                                    ),
+                            return Padding(
+                              padding: const EdgeInsets.all(
+                                8,
+                              ).copyWith(top: 16),
+                              child: InkWell(
+                                onTap: () => _onEditPlace(item["id"]),
+                                child: ChamadoModel(
+                                  hasBorder: false,
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(16),
                                   ),
-                                  trailing: PopupMenuButton(
-                                    itemBuilder: (context) => [
-                                      PopupMenuItem(
-                                        value: "edit",
-                                        onTap: () {
-                                          Future.microtask(
-                                            () => _onEditPlace(item["id"]),
-                                          );
-                                        },
-                                        child: Text("Editar"),
+                                  backgroudColor: Color(0x27002AFF),
+                                  child: SizedBox(
+                                    height: 50,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
                                       ),
-                                      PopupMenuItem(
-                                        value: "delete",
-                                        onTap: () {
-                                          Future.microtask(
-                                            () => _onDeletePlace(item["id"]),
-                                          );
-                                        },
-                                        child: Text("Deletar"),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Expanded(
+                                            child: ListTile(
+                                              title: Text(
+                                                getValueOrDefault(
+                                                  item["nome"].toString(),
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: 20,
+                                                  color: Color(0xAE002AFF),
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              trailing: PopupMenuButton(
+                                                itemBuilder: (context) => [
+                                                  PopupMenuItem(
+                                                    value: "edit",
+                                                    onTap: () {
+                                                      Future.microtask(
+                                                        () => _onEditPlace(
+                                                          item["id"],
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text("Editar"),
+                                                  ),
+                                                  PopupMenuItem(
+                                                    value: "delete",
+                                                    onTap: () {
+                                                      Future.microtask(
+                                                        () => _onDeletePlace(
+                                                          item["id"],
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text("Deletar"),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                );
-              },
+                            );
+                          },
+                        )
+                      : filteredPlaces?.isNotEmpty == true
+                      ? ListView.builder(
+                          itemCount: filteredPlaces!.length,
+                          itemBuilder: (context, index) {
+                            Map<String, dynamic> item = filteredPlaces![index];
+
+                            return Padding(
+                              padding: const EdgeInsets.all(
+                                8,
+                              ).copyWith(top: 16),
+                              child: InkWell(
+                                onTap: () => _onEditPlace(item["id"]),
+                                child: ChamadoModel(
+                                  hasBorder: false,
+                                  borderRadius: BorderRadius.all(
+                                    Radius.circular(16),
+                                  ),
+                                  backgroudColor: Color(0x27002AFF),
+                                  child: SizedBox(
+                                    height: 50,
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 8,
+                                      ),
+                                      child: Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.center,
+                                        children: [
+                                          Expanded(
+                                            child: ListTile(
+                                              title: Text(
+                                                getValueOrDefault(
+                                                  item["nome"].toString(),
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: 20,
+                                                  color: Color(0xAE002AFF),
+                                                  fontWeight: FontWeight.bold,
+                                                ),
+                                              ),
+                                              trailing: PopupMenuButton(
+                                                itemBuilder: (context) => [
+                                                  PopupMenuItem(
+                                                    value: "edit",
+                                                    onTap: () {
+                                                      Future.microtask(
+                                                        () => _onEditPlace(
+                                                          item["id"],
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text("Editar"),
+                                                  ),
+                                                  PopupMenuItem(
+                                                    value: "delete",
+                                                    onTap: () {
+                                                      Future.microtask(
+                                                        () => _onDeletePlace(
+                                                          item["id"],
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text("Deletar"),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        )
+                      : _onListEmpty(message: "Nenhum local encontrado."),
+                ),
+              ],
             ),
       floatingActionButton: FloatingActionButton(
         heroTag: "btnAddLugar",
         backgroundColor: Color(0xFF002AFF),
         onPressed: _addPlace,
         child: Icon(Icons.add, color: Colors.white, size: 32),
+      ),
+    );
+  }
+
+  Widget _onListEmpty({String message = "Nenhum resultado encontrado."}) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 44),
+          Text(message, style: TextStyle(fontSize: 20, color: Colors.grey)),
+        ],
       ),
     );
   }

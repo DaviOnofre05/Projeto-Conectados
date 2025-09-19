@@ -22,6 +22,11 @@ class MyApp extends StatelessWidget {
       routerConfig: router,
       theme: ThemeData(
         textTheme: GoogleFonts.rubikTextTheme(Theme.of(context).textTheme),
+        textSelectionTheme: TextSelectionThemeData(
+          cursorColor: const Color.fromARGB(255, 255, 255, 255),
+          selectionColor: Colors.blue.shade200,
+          selectionHandleColor: const Color.fromARGB(255, 255, 255, 255),
+        ),
         colorScheme: ColorScheme.fromSeed(
           seedColor: Colors.blue,
         ).copyWith(surface: Colors.white),

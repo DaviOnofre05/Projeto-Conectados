@@ -16,7 +16,7 @@ class NewPlacePage extends StatefulWidget {
 class _NewPlacePageState extends State<NewPlacePage> {
   TextEditingController name = TextEditingController();
   bool isLoading = false;
-  final supabase = Supabase.instance.client;
+  final _supabase = Supabase.instance.client;
 
   Future<void> _buGravar(String? name) async {
     if (name?.isEmpty ?? true) return;
@@ -25,13 +25,13 @@ class _NewPlacePageState extends State<NewPlacePage> {
     });
     try {
       if (!widget.isEdit) {
-        final response = await supabase.from("lugares").insert([
+        final response = await _supabase.from("lugares").insert([
           {"nome": name},
         ]);
         if (response.status != 201) return Navigator.pop(context, false);
         return Navigator.pop(context, true);
       } else {
-        final response = await supabase
+        final response = await _supabase
             .from("lugares")
             .update({"nome": name})
             .eq("id", widget.idPlace!);
@@ -52,7 +52,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
   Future<void> _selectPlace() async {
     if (widget.idPlace?.isEmpty ?? true) return;
     try {
-      final response = await supabase
+      final response = await _supabase
           .from('lugares')
           .select()
           .eq('id', widget.idPlace!)
@@ -98,6 +98,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           CustomTextInput(
+            cursorColor: Colors.black,
             hasBorder: true,
             enabledBorder: OutlineInputBorder(
               borderSide: BorderSide(color: Colors.grey.shade400, width: 1.0),

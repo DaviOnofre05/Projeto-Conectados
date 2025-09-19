@@ -10,6 +10,7 @@ class CustomSelectorInput extends StatelessWidget {
     required this.value,
     this.hint,
     this.isExpanded,
+    this.enabled = true,
     required this.onChanged,
   });
 
@@ -20,6 +21,7 @@ class CustomSelectorInput extends StatelessWidget {
   final Widget? hint;
   final bool? isExpanded;
   final List<DropdownMenuItem<String>> items;
+  final bool enabled;
   final Function(String?) onChanged;
 
   @override
@@ -36,7 +38,7 @@ class CustomSelectorInput extends StatelessWidget {
           hint: hint,
           isExpanded: isExpanded ?? false,
           items: items,
-          onChanged: onChanged,
+          onChanged: enabled ? onChanged : null,
         ),
       ),
     );

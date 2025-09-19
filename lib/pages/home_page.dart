@@ -13,11 +13,11 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  List<Map<String, dynamic>>? listaChamadosAbertos;
-  List<Map<String, dynamic>>? listaChamadosFechados;
-  List<Map<String, dynamic>>? listaFiltradaEmAberto;
-  List<Map<String, dynamic>>? listaFiltradaFechado;
-  final supabase = Supabase.instance.client;
+  List<Map<String, dynamic>>? _listaChamadosAbertos;
+  List<Map<String, dynamic>>? _listaChamadosFechados;
+  List<Map<String, dynamic>>? _listaFiltradaEmAberto;
+  List<Map<String, dynamic>>? _listaFiltradaFechado;
+  final _supabase = Supabase.instance.client;
 
   Future<void> _onRefresh() async {
     setState(() {
@@ -26,7 +26,7 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _selectChamados() async {
-    final response = await supabase
+    final response = await _supabase
         .from("chamados")
         .select(
           "id"
@@ -39,72 +39,59 @@ class _HomePageState extends State<HomePage> {
         );
     if (response.isEmpty) return;
     setState(() {
-      listaChamadosAbertos = response
+      _listaChamadosAbertos = response
           .where((e) => e["resolvido"] == false)
           .toList();
-      listaChamadosFechados = response
+      _listaChamadosFechados = response
           .where((e) => e["resolvido"] == true)
           .toList();
     });
   }
 
-  void _onSearch(String value, String id) {
-    if (value.isNotEmpty) {
-      final String upperCaseValue = value.toUpperCase();
-      if (id == "A") {
-        setState(() {
-          listaFiltradaEmAberto = listaChamadosAbertos!.where((item) {
-            final String id = getValueOrDefault(item["id"]).toUpperCase();
-            final String usuario = getValueOrDefault(
-              item["usuario"],
-            ).toUpperCase();
-            final String dataCadastro = getValueOrDefault(
-              item["data_cadastro"],
-            ).toUpperCase();
-            final String palavraChave = getValueOrDefault(
-              item["palavra_chave"],
-            ).toUpperCase();
-
-            return id.contains(upperCaseValue) ||
-                usuario.contains(upperCaseValue) ||
-                dataCadastro.contains(upperCaseValue) ||
-                palavraChave.contains(upperCaseValue);
-          }).toList();
-        });
-      }
-      if (id == "F") {
-        setState(() {
-          listaFiltradaFechado = listaChamadosFechados!.where((item) {
-            final String id = getValueOrDefault(item["id"]).toUpperCase();
-            final String usuario = getValueOrDefault(
-              item["usuario"],
-            ).toUpperCase();
-            final String dataCadastro = getValueOrDefault(
-              item["data_cadastro"],
-            ).toUpperCase();
-            final String palavraChave = getValueOrDefault(
-              item["palavra_chave"],
-            ).toUpperCase();
-
-            return id.contains(upperCaseValue) ||
-                usuario.contains(upperCaseValue) ||
-                dataCadastro.contains(upperCaseValue) ||
-                palavraChave.contains(upperCaseValue);
-          }).toList();
-        });
-      }
+  void _onSearch(bool isOpen, String value) async {
+    if (value.isEmpty) {
+      setState(() {
+        _listaFiltradaEmAberto = null;
+        _listaFiltradaFechado = null;
+      });
+      return;
+    }
+    if (isOpen) {
+      setState(() {
+        _listaFiltradaEmAberto = _listaChamadosAbertos!.where((item) {
+          final nrChamado = getValueOrDefault(item["nr_chamado"]?.toString());
+          final lugar = getValueOrDefault(item["lugares"]?["nome"]);
+          final pessoa = getValueOrDefault(item["pessoas"]?["nome"]);
+          final nivel = getValueOrDefault(item["nivel_ocorrencia"]?["nome"]);
+          final dataOcorrido = getValueOrDefault(item["data_ocorrido"]);
+          final palavraChave = "$nrChamado $lugar $pessoa $dataOcorrido $nivel"
+              .toLowerCase();
+          return palavraChave.contains(value.toLowerCase());
+        }).toList();
+      });
     } else {
       setState(() {
-        listaFiltradaEmAberto = null;
-        listaFiltradaFechado = null;
+        _listaFiltradaFechado = _listaChamadosFechados!.where((item) {
+          final nrChamado = getValueOrDefault(item["nr_chamado"]?.toString());
+          final lugar = getValueOrDefault(item["lugares"]?["nome"]);
+          final pessoa = getValueOrDefault(item["pessoas"]?["nome"]);
+          final nivel = getValueOrDefault(item["nivel_ocorrencia"]?["nome"]);
+          final dataOcorrido = getValueOrDefault(item["data_ocorrido"]);
+          final palavraChave = "$nrChamado $lugar $pessoa $dataOcorrido $nivel"
+              .toLowerCase();
+          return palavraChave.contains(value.toLowerCase());
+        }).toList();
       });
     }
   }
 
-  void _onEdit(String id) async {
-    await Navigator.of(
-      context,
-    ).push(MaterialPageRoute(builder: (context) => ItemPage(id: id)));
+  void _onEdit(String id, {bool? isClosed}) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) =>
+            ItemPage(id: id, isClosed: isClosed == null ? false : true),
+      ),
+    );
     _onRefresh();
   }
 
@@ -145,13 +132,14 @@ class _HomePageState extends State<HomePage> {
       listBody: [
         RefreshIndicator(
           onRefresh: _onRefresh,
-          child: listaChamadosAbertos?.isEmpty ?? true
+          child: _listaChamadosAbertos?.isEmpty ?? true
               ? _onListEmpty(message: "Nenhum chamado aberto")
               : Column(
                   children: [
                     Container(
                       margin: const EdgeInsets.all(8).copyWith(top: 16),
                       child: TextFormField(
+                        cursorColor: Colors.black,
                         decoration: InputDecoration(
                           labelText: "Pesquisar",
                           border: const UnderlineInputBorder(),
@@ -168,18 +156,18 @@ class _HomePageState extends State<HomePage> {
                         textInputAction: TextInputAction.search,
                         onFieldSubmitted: (value) => {},
                         onChanged: (value) {
-                          _onSearch(value, "A");
+                          _onSearch(true, value);
                         },
                         autofocus: false,
                       ),
                     ),
                     Expanded(
-                      child: listaFiltradaEmAberto != null
+                      child: _listaFiltradaEmAberto == null
                           ? ListView.builder(
-                              itemCount: listaFiltradaEmAberto!.length,
+                              itemCount: _listaChamadosAbertos!.length,
                               itemBuilder: (context, index) {
                                 Map<String, dynamic> item =
-                                    listaFiltradaEmAberto![index];
+                                    _listaChamadosAbertos![index];
 
                                 return Padding(
                                   padding: const EdgeInsets.all(
@@ -194,7 +182,7 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                       backgroudColor: Color(0x27002AFF),
                                       child: SizedBox(
-                                        height: 120,
+                                        height: 150,
                                         child: Padding(
                                           padding: const EdgeInsets.all(8.0),
                                           child: Row(
@@ -225,77 +213,7 @@ class _HomePageState extends State<HomePage> {
                                                       ),
                                                     ),
                                                     Text(
-                                                      "Data ${getValueOrDefault(item["data_cadastro"])}",
-                                                      style: TextStyle(
-                                                        fontSize: 18,
-                                                        color: Color(
-                                                          0xAE002AFF,
-                                                        ),
-                                                      ),
-                                                    ),
-                                                  ],
-                                                ),
-                                              ),
-                                              Text(
-                                                getValueOrDefault(
-                                                  item["palavra_chave"],
-                                                ),
-                                                style: TextStyle(
-                                                  fontSize: 18,
-                                                  color: Color(0xAE002AFF),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
-                          : ListView.builder(
-                              itemCount: listaChamadosAbertos!.length,
-                              itemBuilder: (context, index) {
-                                Map<String, dynamic> item =
-                                    listaChamadosAbertos![index];
-
-                                return Padding(
-                                  padding: const EdgeInsets.all(
-                                    8,
-                                  ).copyWith(top: 16),
-                                  child: InkWell(
-                                    onTap: () => _onEdit(item["id"]),
-                                    child: ChamadoModel(
-                                      hasBorder: false,
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(16),
-                                      ),
-                                      backgroudColor: Color(0x27002AFF),
-                                      child: SizedBox(
-                                        height: 120,
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(8.0),
-                                          child: Row(
-                                            children: [
-                                              Expanded(
-                                                child: Column(
-                                                  crossAxisAlignment:
-                                                      CrossAxisAlignment.start,
-                                                  children: [
-                                                    Text(
-                                                      "Chamado #${getValueOrDefault(item["nr_chamado"].toString())}",
-                                                      style: TextStyle(
-                                                        fontSize: 20,
-                                                        color: Color(
-                                                          0xAE002AFF,
-                                                        ),
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                      ),
-                                                    ),
-                                                    Text(
-                                                      "Autor: ${getValueOrDefault(item["pessoas"]?["nome"])}",
+                                                      "Nível: ${getValueOrDefault(item["nivel_ocorrencia"]?["nome"])}",
                                                       style: TextStyle(
                                                         fontSize: 18,
                                                         color: Color(
@@ -332,21 +250,111 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                 );
                               },
-                            ),
+                            )
+                          : _listaFiltradaEmAberto?.isNotEmpty == true
+                          ? ListView.builder(
+                              itemCount: _listaFiltradaEmAberto!.length,
+                              itemBuilder: (context, index) {
+                                Map<String, dynamic> item =
+                                    _listaFiltradaEmAberto![index];
+
+                                return Padding(
+                                  padding: const EdgeInsets.all(
+                                    8,
+                                  ).copyWith(top: 16),
+                                  child: InkWell(
+                                    onTap: () => _onEdit(item["id"]),
+                                    child: ChamadoModel(
+                                      hasBorder: false,
+                                      borderRadius: BorderRadius.all(
+                                        Radius.circular(16),
+                                      ),
+                                      backgroudColor: Color(0x27002AFF),
+                                      child: SizedBox(
+                                        height: 150,
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(8.0),
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      "Chamado #${getValueOrDefault(item["nr_chamado"].toString())}",
+                                                      style: TextStyle(
+                                                        fontSize: 20,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "Autor: ${getValueOrDefault(item["pessoas"]?["nome"])}",
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "Nível: ${getValueOrDefault(item["nivel_ocorrencia"]?["nome"])}",
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "Data ${getValueOrDefault(formataData(item["data_ocorrido"]))}",
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ],
+                                                ),
+                                              ),
+                                              Text(
+                                                getValueOrDefault(
+                                                  item["lugares"]?["nome"],
+                                                ),
+                                                style: TextStyle(
+                                                  fontSize: 18,
+                                                  color: Color(0xAE002AFF),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            )
+                          : _onListEmpty(message: "Nenhum chamado aberto"),
                     ),
                   ],
                 ),
         ),
         RefreshIndicator(
           onRefresh: _onRefresh,
-          child: listaChamadosFechados?.isEmpty ?? true
+          child: _listaChamadosFechados?.isEmpty ?? true
               ? _onListEmpty(message: "Nenhum chamado fechado")
               : Column(
                   children: [
                     Container(
                       margin: const EdgeInsets.all(8).copyWith(top: 16),
-                      // width: 350,
                       child: TextFormField(
+                        cursorColor: Colors.black,
                         decoration: InputDecoration(
                           labelText: "Pesquisar",
                           border: const UnderlineInputBorder(),
@@ -363,25 +371,26 @@ class _HomePageState extends State<HomePage> {
                         textInputAction: TextInputAction.search,
                         onFieldSubmitted: (value) => {},
                         onChanged: (value) {
-                          _onSearch(value, "F");
+                          _onSearch(false, value);
                         },
                         autofocus: false,
                       ),
                     ),
                     Expanded(
-                      child: (listaFiltradaFechado?.isNotEmpty ?? false)
+                      child: _listaFiltradaFechado == null
                           ? ListView.builder(
-                              itemCount: listaFiltradaFechado!.length,
+                              itemCount: _listaChamadosFechados!.length,
                               itemBuilder: (context, index) {
                                 Map<String, dynamic> item =
-                                    listaFiltradaFechado![index];
+                                    _listaChamadosFechados![index];
 
                                 return Padding(
                                   padding: const EdgeInsets.all(
                                     8,
                                   ).copyWith(top: 16),
                                   child: InkWell(
-                                    onTap: () {},
+                                    onTap: () =>
+                                        _onEdit(item["id"], isClosed: true),
                                     child: ChamadoModel(
                                       hasBorder: false,
                                       borderRadius: BorderRadius.all(
@@ -389,7 +398,7 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                       backgroudColor: Color(0x27002AFF),
                                       child: SizedBox(
-                                        height: 120,
+                                        height: 150,
                                         child: Padding(
                                           padding: const EdgeInsets.all(8.0),
                                           child: Row(
@@ -400,7 +409,7 @@ class _HomePageState extends State<HomePage> {
                                                       CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
-                                                      "Chamado #${getValueOrDefault(item["nr_chamado"])}",
+                                                      "Chamado #${getValueOrDefault(item["nr_chamado"].toString())}",
                                                       style: TextStyle(
                                                         fontSize: 20,
                                                         color: Color(
@@ -412,6 +421,15 @@ class _HomePageState extends State<HomePage> {
                                                     ),
                                                     Text(
                                                       "Autor: ${getValueOrDefault(item["pessoas"]?["nome"])}",
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "Nível: ${getValueOrDefault(item["nivel_ocorrencia"]?["nome"])}",
                                                       style: TextStyle(
                                                         fontSize: 18,
                                                         color: Color(
@@ -449,18 +467,20 @@ class _HomePageState extends State<HomePage> {
                                 );
                               },
                             )
-                          : ListView.builder(
-                              itemCount: listaChamadosFechados!.length,
+                          : _listaFiltradaFechado?.isNotEmpty == true
+                          ? ListView.builder(
+                              itemCount: _listaFiltradaFechado!.length,
                               itemBuilder: (context, index) {
                                 Map<String, dynamic> item =
-                                    listaChamadosFechados![index];
+                                    _listaFiltradaFechado![index];
 
                                 return Padding(
                                   padding: const EdgeInsets.all(
                                     8,
                                   ).copyWith(top: 16),
                                   child: InkWell(
-                                    onTap: () {},
+                                    onTap: () =>
+                                        _onEdit(item["id"], isClosed: true),
                                     child: ChamadoModel(
                                       hasBorder: false,
                                       borderRadius: BorderRadius.all(
@@ -468,7 +488,7 @@ class _HomePageState extends State<HomePage> {
                                       ),
                                       backgroudColor: Color(0x27002AFF),
                                       child: SizedBox(
-                                        height: 120,
+                                        height: 150,
                                         child: Padding(
                                           padding: const EdgeInsets.all(8.0),
                                           child: Row(
@@ -491,6 +511,15 @@ class _HomePageState extends State<HomePage> {
                                                     ),
                                                     Text(
                                                       "Autor: ${getValueOrDefault(item["pessoas"]?["nome"])}",
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "Nível: ${getValueOrDefault(item["nivel_ocorrencia"]?["nome"])}",
                                                       style: TextStyle(
                                                         fontSize: 18,
                                                         color: Color(
@@ -527,7 +556,8 @@ class _HomePageState extends State<HomePage> {
                                   ),
                                 );
                               },
-                            ),
+                            )
+                          : _onListEmpty(message: "Nenhum chamado fechado"),
                     ),
                   ],
                 ),

@@ -16,7 +16,7 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController user = TextEditingController();
   final TextEditingController password = TextEditingController();
-  final supabase = Supabase.instance.client;
+  final _supabase = Supabase.instance.client;
 
   // Gerenciador de gestos para o botão de registro
   late TapGestureRecognizer _registerRecognizer;
@@ -56,7 +56,7 @@ class _LoginPageState extends State<LoginPage> {
     });
 
     try {
-      final response = await supabase.auth.signInWithPassword(
+      final response = await _supabase.auth.signInWithPassword(
         email: user.text.trim(),
         password: password.text.trim(),
       );
