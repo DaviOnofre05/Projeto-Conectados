@@ -4,6 +4,7 @@ import 'package:app_conectados/pages/home_page.dart';
 import 'package:app_conectados/pages/item_page.dart';
 import 'package:app_conectados/pages/login_page.dart';
 import 'package:app_conectados/pages/place_page.dart';
+import 'package:app_conectados/pages/register_page.dart';
 import 'package:app_conectados/pages/splash_page.dart';
 import 'package:app_conectados/pages/urgency_levels_page.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
@@ -23,13 +24,14 @@ abstract final class Routes {
   static const home = '/home';
   static const config = '/config';
   static const places = 'places';
+
   static String placesPath() => '$config/$places';
   static const urgency = 'urgency-levels';
+
   static String urgencyPath() => '$config/$urgency';
   static const item = '/item/:id';
+
   static String itemPath(int id) => '$home/item/$id';
-
-
 }
 
 final router = GoRouter(
@@ -72,10 +74,12 @@ final router = GoRouter(
       path: Routes.forgetPass,
       builder: (context, state) => const ForgotPasswordPage(),
     ),
-
+    GoRoute(
+      path: Routes.register,
+      builder: (context, state) => const RegisterPage(),
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
-        // Este é o widget que desenha o Scaffold e a BottomNavBar
         return NavBar(navigationShell: navigationShell);
       },
       branches: <StatefulShellBranch>[

@@ -9,6 +9,7 @@ class RegisterModel extends StatelessWidget {
   final bool hidePass;
   final bool isLoading;
   final TextEditingController user;
+  final TextEditingController name;
   final TextEditingController password;
   final TextEditingController passwordCopy;
 
@@ -21,6 +22,7 @@ class RegisterModel extends StatelessWidget {
     required this.user,
     required this.password,
     required this.passwordCopy,
+    required this.name,
   });
 
   @override
@@ -67,6 +69,38 @@ class RegisterModel extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 40),
+                  CustomTextInput(
+                    hasBorder: true,
+                    enabledBorder: OutlineInputBorder(
+                      borderSide: BorderSide(
+                        color: Colors.grey.shade400,
+                        width: 1.0,
+                      ),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.white, width: 2.0),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    errorBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.red, width: 1.0),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    focusedErrorBorder: OutlineInputBorder(
+                      borderSide: BorderSide(color: Colors.red, width: 2.0),
+                      borderRadius: BorderRadius.circular(8.0),
+                    ),
+                    labelStyle: TextStyle(
+                      color: Colors.white.withOpacityValue(0.7),
+                      fontWeight: FontWeight.w500,
+                    ),
+                    floatingLabelStyle: TextStyle(color: Colors.white),
+                    controller: name,
+                    label: "Nome",
+                    icon: Icon(Icons.person_outlined, color: Colors.white70),
+                    style: TextStyle(color: Colors.white),
+                  ),
+                  const SizedBox(height: 16),
                   CustomTextInput(
                     hasBorder: true,
                     enabledBorder: OutlineInputBorder(

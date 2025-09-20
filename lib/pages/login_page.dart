@@ -18,7 +18,6 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController password = TextEditingController();
   final _supabase = Supabase.instance.client;
 
-  // Gerenciador de gestos para o botão de registro
   late TapGestureRecognizer _registerRecognizer;
 
   bool hidePass = true;
@@ -27,7 +26,7 @@ class _LoginPageState extends State<LoginPage> {
   @override
   void initState() {
     super.initState();
-    _registerRecognizer = TapGestureRecognizer()..onTap = register;
+    _registerRecognizer = TapGestureRecognizer()..onTap = _register;
   }
 
   @override
@@ -42,11 +41,10 @@ class _LoginPageState extends State<LoginPage> {
     FocusScope.of(context).unfocus();
 
     if (user.text.isEmpty || password.text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text("Por favor, preencha e-mail e senha."),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
+      CustomPopupAlert.snackBar(
+        "Por favor, preencha e-mail e senha.",
+        backgroundColor: Theme.of(context).colorScheme.error,
+        context: context,
       );
       return;
     }
@@ -69,12 +67,14 @@ class _LoginPageState extends State<LoginPage> {
       CustomPopupAlert.snackBar(
         e.message,
         backgroundColor: Theme.of(context).colorScheme.error,
+        context: context,
       );
     } catch (e) {
       if (!mounted) return;
       CustomPopupAlert.snackBar(
         "Ocorreu um erro inesperado. Tente novamente.",
         backgroundColor: Theme.of(context).colorScheme.error,
+        context: context,
       );
     } finally {
       if (mounted) {
@@ -89,7 +89,7 @@ class _LoginPageState extends State<LoginPage> {
     // context.go(Routes.forgotPass);
   }
 
-  void register() {
+  void _register() {
     context.go(Routes.register);
   }
 

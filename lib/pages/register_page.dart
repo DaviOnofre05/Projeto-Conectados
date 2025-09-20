@@ -14,6 +14,7 @@ class RegisterPage extends StatefulWidget {
 
 class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController user = TextEditingController();
+  final TextEditingController name = TextEditingController();
   final TextEditingController password = TextEditingController();
   final TextEditingController passwordCopy = TextEditingController();
   final _supabase = Supabase.instance.client;
@@ -63,7 +64,20 @@ class _RegisterPageState extends State<RegisterPage> {
       );
 
       if (mounted && response.user != null) {
-        context.go(Routes.home);
+        String? id = response.user?.id;
+        await _supabase.from('pessoas').insert({
+          'nome': name.text.trim(),
+          'id_auth': id,
+          'email': user.text.trim(),
+        });
+        if (mounted) {
+          context.go(Routes.home);
+          CustomPopupAlert.snackBar(
+            "Usuário cadastrado com sucesso!",
+            backgroundColor: Colors.green,
+            context: context,
+          );
+        }
       }
     } on AuthException catch (e) {
       if (!mounted) return;
@@ -103,6 +117,7 @@ class _RegisterPageState extends State<RegisterPage> {
         hidePass: hidePass,
         onTogglePassword: togglePasswordVisibility,
         user: user,
+        name: name,
         password: password,
         passwordCopy: passwordCopy,
       ),

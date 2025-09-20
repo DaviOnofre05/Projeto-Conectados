@@ -1,3 +1,4 @@
+import 'package:app_conectados/models/list_option_items.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -11,9 +12,8 @@ class ConfigPage extends StatefulWidget {
 }
 
 class _ConfigPageState extends State<ConfigPage> {
-  final _supabase = Supabase.instance.client;
-
-  Future<void> logout() async {
+  Future<void> _logout() async {
+    final _supabase = Supabase.instance.client;
     try {
       await _supabase.auth.signOut();
       if (!mounted) return;
@@ -28,25 +28,32 @@ class _ConfigPageState extends State<ConfigPage> {
     }
   }
 
-  Future<void> lugar() async {
-    context.go(Routes.placesPath());
-  }
-
-  Future<void> nivelOcorrencia() async {
-    context.go(Routes.urgencyPath());
-  }
-
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        children: [
-          Text("Config"),
-          TextButton(child: Text("Logout"), onPressed: () => logout()),
-          TextButton(child: Text("lugar"), onPressed: () => lugar()),
-          TextButton(child: Text("Nivel de urgencia"), onPressed: () => nivelOcorrencia()),
-        ],
+    final List<OptionItem> _myOptions = [
+      OptionItem(
+        icon: Icons.logout_outlined,
+        title: 'Sair da conta',
+        onTap: _logout,
       ),
+      OptionItem(
+        icon: Icons.warning_amber_rounded,
+        title: 'Nível de Ocorrência',
+        onTap: () => context.go(Routes.urgencyPath()),
+      ),
+      OptionItem(
+        icon: Icons.place_outlined,
+        title: 'Lugares',
+        onTap: () => context.go(Routes.placesPath()),
+      ),
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Configurações'),
+        backgroundColor: const Color(0x27002AFF),
+      ),
+      body: ListOptionItems(options: _myOptions),
     );
   }
 }

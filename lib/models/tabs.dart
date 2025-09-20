@@ -7,6 +7,7 @@ final class Tabs extends StatefulWidget {
   final Widget? floatingActionButton;
   final Color labelColor;
   final Color indicatorColor;
+  final Function(int)? onTabChanged;
 
   const Tabs({
     super.key,
@@ -16,6 +17,7 @@ final class Tabs extends StatefulWidget {
     this.floatingActionButton,
     required this.labelColor,
     required this.indicatorColor,
+    this.onTabChanged,
   });
 
   @override
@@ -23,21 +25,43 @@ final class Tabs extends StatefulWidget {
 }
 
 class _TabsState extends State<Tabs> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: widget.tabsNumbers, vsync: this);
+    _tabController.addListener(() {
+      if (!_tabController.indexIsChanging) {
+        if (widget.onTabChanged != null) {
+          widget.onTabChanged!(_tabController.index);
+        }
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: widget.tabsNumbers,
-      child: SafeArea(
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          appBar: TabBar(
-            tabs: widget.listTabs,
-            labelColor: widget.labelColor,
-            indicatorColor: widget.indicatorColor,
-          ),
-          body: TabBarView(children: widget.listBody),
-          floatingActionButton: widget.floatingActionButton,
+    return SafeArea(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: TabBar(
+          controller: _tabController,
+          tabs: widget.listTabs,
+          labelColor: widget.labelColor,
+          indicatorColor: widget.indicatorColor,
         ),
+        body: TabBarView(
+          controller: _tabController,
+          children: widget.listBody,
+        ),
+        floatingActionButton: widget.floatingActionButton,
       ),
     );
   }

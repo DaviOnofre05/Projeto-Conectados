@@ -29,7 +29,6 @@ class _NavBarState extends State<NavBar> {
         height: double.infinity,
         child: widget.navigationShell,
       ),
-      //      floatingActionButton: FloatingActionButton(onPressed: () {}),
       bottomNavigationBar: SlidingClippedNavBar(
         barItems: [
           BarItem(title: "Manutenções", icon: Icons.build),
