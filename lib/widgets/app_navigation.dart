@@ -1,3 +1,5 @@
+import 'dart:async'; // ADIÇÃO 1: Import necessário para o Stream
+
 import 'package:app_conectados/pages/config_page.dart';
 import 'package:app_conectados/pages/forgot_password_page.dart';
 import 'package:app_conectados/pages/home_page.dart';
@@ -12,6 +14,22 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+// ADIÇÃO 2: A classe auxiliar que converte o Stream em um Listenable
+class GoRouterRefreshStream extends ChangeNotifier {
+  late final StreamSubscription<dynamic> _subscription;
+
+  GoRouterRefreshStream(Stream<dynamic> stream) {
+    notifyListeners();
+    _subscription = stream.listen((_) => notifyListeners());
+  }
+
+  @override
+  void dispose() {
+    _subscription.cancel();
+    super.dispose();
+  }
+}
+
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
 abstract final class Routes {
@@ -19,18 +37,13 @@ abstract final class Routes {
   static const login = '/login';
   static const forgetPass = '/forget-password';
   static const register = '/register';
-
-  // Rotas internas (autenticadas)
   static const home = '/home';
   static const config = '/config';
   static const places = 'places';
-
   static String placesPath() => '$config/$places';
   static const urgency = 'urgency-levels';
-
   static String urgencyPath() => '$config/$urgency';
-  static const item = '/item/:id';
-
+  static const item = 'item/:id';
   static String itemPath(int id) => '$home/item/$id';
 }
 
@@ -38,29 +51,27 @@ final router = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: Routes.splash,
   debugLogDiagnostics: true,
+  refreshListenable: GoRouterRefreshStream(
+    Supabase.instance.client.auth.onAuthStateChange,
+  ),
 
   redirect: (BuildContext context, GoRouterState state) async {
     final session = Supabase.instance.client.auth.currentSession;
-
     final unauthenticatedRoutes = [
       Routes.login,
       Routes.splash,
       Routes.forgetPass,
       Routes.register,
     ];
-
     final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(
       state.matchedLocation,
     );
-
     if (session == null && !isGoingToUnauthenticatedRoute) {
       return Routes.login;
     }
-
     if (session != null && isGoingToUnauthenticatedRoute) {
       return Routes.home;
     }
-
     return null;
   },
 
@@ -83,13 +94,11 @@ final router = GoRouter(
         return NavBar(navigationShell: navigationShell);
       },
       branches: <StatefulShellBranch>[
-        // --- Aba HOME ---
         StatefulShellBranch(
           routes: <RouteBase>[
             GoRoute(
               path: Routes.home,
               builder: (context, state) => const HomePage(),
-              // Sua tela principal
               routes: <RouteBase>[
                 GoRoute(
                   path: Routes.item,
@@ -102,14 +111,11 @@ final router = GoRouter(
             ),
           ],
         ),
-
-        // --- Aba CONFIG ---
         StatefulShellBranch(
           routes: <RouteBase>[
             GoRoute(
               path: Routes.config,
               builder: (context, state) => const ConfigPage(),
-              // Sua tela de configurações
               routes: [
                 GoRoute(
                   path: Routes.places,
