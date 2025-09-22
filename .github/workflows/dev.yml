@@ -27,4 +27,5 @@ jobs:
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CONECTADOS_AD74F }}
+          channelId: live
           projectId: conectados-ad74f
