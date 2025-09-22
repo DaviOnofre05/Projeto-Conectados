@@ -1,10 +1,10 @@
 import 'package:app_conectados/models/login_model.dart';
+import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -16,7 +16,6 @@ class LoginPage extends StatefulWidget {
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController user = TextEditingController();
   final TextEditingController password = TextEditingController();
-  final _supabase = Supabase.instance.client;
 
   late TapGestureRecognizer _registerRecognizer;
 
@@ -48,41 +47,24 @@ class _LoginPageState extends State<LoginPage> {
       );
       return;
     }
-
     setState(() {
       _isLoading = true;
     });
-
-    try {
-      final response = await _supabase.auth.signInWithPassword(
-        email: user.text.trim(),
-        password: password.text.trim(),
-      );
-
-      if (mounted && response.user != null) {
-        context.go(Routes.home);
-      }
-    } on AuthException catch (e) {
-      if (!mounted) return;
-      CustomPopupAlert.snackBar(
-        e.message,
-        backgroundColor: Theme.of(context).colorScheme.error,
-        context: context,
-      );
-    } catch (e) {
-      if (!mounted) return;
-      CustomPopupAlert.snackBar(
-        "Ocorreu um erro inesperado. Tente novamente.",
-        backgroundColor: Theme.of(context).colorScheme.error,
-        context: context,
-      );
-    } finally {
-      if (mounted) {
-        setState(() {
-          _isLoading = false;
-        });
-      }
+    final response = await AuthProvider.instance.login(
+      context,
+      user.text,
+      password.text,
+    );
+    if (!mounted || !response) {
+      setState(() {
+        _isLoading = false;
+      });
+      return;
     }
+    context.go(Routes.home);
+    setState(() {
+      _isLoading = false;
+    });
   }
 
   void forgotPassword() {

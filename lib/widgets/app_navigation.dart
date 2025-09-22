@@ -1,5 +1,3 @@
-import 'dart:async'; // ADIÇÃO 1: Import necessário para o Stream
-
 import 'package:app_conectados/pages/config_page.dart';
 import 'package:app_conectados/pages/forgot_password_page.dart';
 import 'package:app_conectados/pages/home_page.dart';
@@ -9,25 +7,11 @@ import 'package:app_conectados/pages/place_page.dart';
 import 'package:app_conectados/pages/register_page.dart';
 import 'package:app_conectados/pages/splash_page.dart';
 import 'package:app_conectados/pages/urgency_levels_page.dart';
+import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
-class GoRouterRefreshStream extends ChangeNotifier {
-  late final StreamSubscription<dynamic> _subscription;
-
-  GoRouterRefreshStream(Stream<dynamic> stream) {
-    notifyListeners();
-    _subscription = stream.listen((_) => notifyListeners());
-  }
-
-  @override
-  void dispose() {
-    _subscription.cancel();
-    super.dispose();
-  }
-}
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>();
 
@@ -50,12 +34,10 @@ final router = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: Routes.splash,
   debugLogDiagnostics: true,
-  refreshListenable: GoRouterRefreshStream(
-    Supabase.instance.client.auth.onAuthStateChange,
-  ),
-
+  refreshListenable: AuthProvider.instance,
   redirect: (BuildContext context, GoRouterState state) async {
-    final session = Supabase.instance.client.auth.currentSession;
+    final authProvider = AuthProvider.instance;
+    debugPrint('Authenticated: ${authProvider.isAuthenticated}');
     final unauthenticatedRoutes = [
       Routes.login,
       Routes.splash,
@@ -65,12 +47,12 @@ final router = GoRouter(
     final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(
       state.matchedLocation,
     );
-    if (session == null && !isGoingToUnauthenticatedRoute) {
+    if (!authProvider.isAuthenticated && !isGoingToUnauthenticatedRoute) {
       return Routes.login;
     }
-    if (session != null && isGoingToUnauthenticatedRoute) {
-      return Routes.home;
-    }
+    // if (authProvider.isAuthenticated && isGoingToUnauthenticatedRoute) {
+    //   return Routes.home;
+    // }
     return null;
   },
 

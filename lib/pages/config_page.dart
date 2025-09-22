@@ -2,7 +2,8 @@ import 'package:app_conectados/models/list_option_items.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../util/auth_provider.dart';
 
 class ConfigPage extends StatefulWidget {
   const ConfigPage({super.key});
@@ -13,19 +14,8 @@ class ConfigPage extends StatefulWidget {
 
 class _ConfigPageState extends State<ConfigPage> {
   Future<void> _logout() async {
-    final _supabase = Supabase.instance.client;
-    try {
-      await _supabase.auth.signOut();
-      if (!mounted) return;
-      context.go(Routes.login);
-    } on AuthException catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.message),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
-    }
+    context.go(Routes.login);
+    await AuthProvider.instance.logout();
   }
 
   @override

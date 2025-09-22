@@ -5,10 +5,10 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await Supabase.initialize(
-    url: 'https://vaonmkfwfocmewbkizuv.supabase.co',
-    anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhb25ta2Z3Zm9jbWV3YmtpenV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY1MTkzODksImV4cCI6MjA3MjA5NTM4OX0._i842j3VLakO45oQDfk1Nt02zKXVUD4YcDIF9I4bnK8',
-  );
+  const ANONKEY = String.fromEnvironment('ANONKEY');
+  const URL = String.fromEnvironment('URL');
+
+  await Supabase.initialize(url: URL, anonKey: ANONKEY);
   runApp(MyApp());
 }
 

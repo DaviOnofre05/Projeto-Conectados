@@ -33,6 +33,7 @@ class _NavBarState extends State<NavBar> {
         barItems: [
           BarItem(title: "Manutenções", icon: Icons.build),
           BarItem(title: "Configurações", icon: Icons.settings),
+          BarItem(title: "Logout", icon: Icons.logout),
         ],
         selectedIndex: selectedIndex,
         onButtonPressed: (index) {
