@@ -4,8 +4,7 @@
 name: Deploy to Firebase Hosting on Merge dev
 on:
   push:
-    branches:
-      - dev
+    branches: [ dev ]
 permissions:
   checks: write
   contents: read
