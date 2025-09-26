@@ -1,3 +1,5 @@
+import 'package:app_conectados/config.dart';
+import 'package:app_conectados/repository/chamado_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/custom_date_picker.dart';
 import 'package:app_conectados/widgets/custom_image_picker.dart';
@@ -5,13 +7,15 @@ import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:app_conectados/widgets/custom_selector_input.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../widgets/app_navigation.dart';
+
 class ItemPage extends StatefulWidget {
-  const ItemPage({super.key, this.id, this.isClosed = false});
+  const ItemPage({super.key, this.id});
 
   final String? id;
-  final bool isClosed;
 
   @override
   State<ItemPage> createState() => _ItemPageState();
@@ -21,6 +25,7 @@ class _ItemPageState extends State<ItemPage> {
   final _supabase = Supabase.instance.client;
   String? selectedPlace;
   String? selectedUrgency;
+  bool isClosed = false;
   final TextEditingController date = TextEditingController();
   final TextEditingController observation = TextEditingController();
   final TextEditingController nrChamado = TextEditingController();
@@ -29,6 +34,7 @@ class _ItemPageState extends State<ItemPage> {
   List<Map<String, dynamic>> urgencyLevel = [];
 
   bool _isLoading = true;
+  final ChamadoRepository repository = getIt.get();
 
   @override
   void initState() {
@@ -74,7 +80,9 @@ class _ItemPageState extends State<ItemPage> {
   Future<void> _selectItem(String id) async {
     final response = await _supabase
         .from('chamados')
-        .select('id_lugar, id_nivel, data_ocorrido, observacao, nr_chamado')
+        .select(
+          'id_lugar, id_nivel, data_ocorrido, observacao, nr_chamado, resolvido',
+        )
         .eq('id', id)
         .single();
 
@@ -85,6 +93,7 @@ class _ItemPageState extends State<ItemPage> {
     observation.text = data['observacao'] ?? '';
     date.text = formatDate(str2Date(data['data_ocorrido']), "dd/MM/yyyy");
     nrChamado.text = data['nr_chamado'].toString();
+    isClosed = data["resolvido"];
   }
 
   Future<void> _addChamado() async {
@@ -96,27 +105,19 @@ class _ItemPageState extends State<ItemPage> {
 
     if (widget.id?.isEmpty ?? true) {
       try {
-        final id_autor = await _supabase
-            .from('pessoas')
-            .select('id')
-            .eq('id_auth', _supabase.auth.currentUser!.id)
-            .single();
-
-        await _supabase.from('chamados').insert({
-          'id_autor': id_autor['id'],
-          'id_lugar': selectedPlace,
-          'id_nivel': selectedUrgency,
-          'observacao': observation.text,
-          'data_ocorrido': formatDateToBD(date.text),
+        await repository.addChamado({
+          "id_lugar": selectedPlace,
+          "id_nivel": selectedUrgency,
+          "observacao": observation.text,
+          "data_ocorrido": formatDateToBD(date.text),
         });
-
         if (!mounted) return;
         CustomPopupAlert.snackBar(
           "Chamado salvo com sucesso!",
           backgroundColor: Colors.green,
           context: context,
         );
-        Navigator.pop(context, true);
+        context.go(Routes.home);
       } on PostgrestException catch (e) {
         if (!mounted) return;
         CustomPopupAlert.snackBar(
@@ -140,23 +141,19 @@ class _ItemPageState extends State<ItemPage> {
       }
     } else {
       try {
-        await _supabase
-            .from('chamados')
-            .update({
-              'id_lugar': selectedPlace,
-              'id_nivel': selectedUrgency,
-              'observacao': observation.text,
-              'data_ocorrido': formatDateToBD(date.text),
-            })
-            .eq("id", widget.id!);
-
+        await repository.updateChamado(widget.id!, {
+          "id_lugar": selectedPlace,
+          "id_nivel": selectedUrgency,
+          "observacao": observation.text,
+          "data_ocorrido": formatDateToBD(date.text),
+        });
         if (!mounted) return;
         CustomPopupAlert.snackBar(
           "Chamado salvo com sucesso!",
           backgroundColor: Colors.green,
           context: context,
         );
-        Navigator.pop(context, true);
+        context.go(Routes.home);
       } on PostgrestException catch (e) {
         if (!mounted) return;
         CustomPopupAlert.snackBar(
@@ -189,18 +186,14 @@ class _ItemPageState extends State<ItemPage> {
     });
 
     try {
-      await _supabase
-          .from('chamados')
-          .update({'resolvido': true})
-          .eq("id", widget.id!);
-
+      await repository.closeChamado(widget.id!);
       if (!mounted) return;
       CustomPopupAlert.snackBar(
         "Chamado fechado com sucesso!",
         backgroundColor: Colors.green,
         context: context,
       );
-      Navigator.pop(context, true);
+      context.go(Routes.home);
     } on PostgrestException catch (e) {
       if (!mounted) return;
       CustomPopupAlert.snackBar(
@@ -232,7 +225,7 @@ class _ItemPageState extends State<ItemPage> {
         title: Text(
           widget.id == null
               ? "Novo Chamado"
-              : widget.isClosed == true
+              : isClosed
               ? "Chamado #${nrChamado.text} Fechado"
               : "Editar Chamado #${nrChamado.text}",
         ),
@@ -243,7 +236,7 @@ class _ItemPageState extends State<ItemPage> {
               child: Column(
                 children: [
                   CustomSelectorInput(
-                    enabled: widget.isClosed == false,
+                    enabled: !isClosed,
                     borderRadius: BorderRadius.all(Radius.circular(16)),
                     underline: SizedBox(),
                     padding: EdgeInsets.all(8),
@@ -262,9 +255,12 @@ class _ItemPageState extends State<ItemPage> {
                       });
                     },
                   ),
-                  Divider(),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32),
+                    child: Divider(),
+                  ),
                   CustomSelectorInput(
-                    enabled: widget.isClosed == false,
+                    enabled: !isClosed,
                     borderRadius: BorderRadius.all(Radius.circular(16)),
                     underline: SizedBox(),
                     padding: EdgeInsets.all(8),
@@ -283,9 +279,12 @@ class _ItemPageState extends State<ItemPage> {
                       });
                     },
                   ),
-                  const Divider(),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 32),
+                    child: Divider(),
+                  ),
                   CustomTextInput(
-                    enabled: widget.isClosed == false,
+                    enabled: !isClosed,
                     cursorColor: Colors.black,
                     label: "Observação",
                     minLines: 3,
@@ -293,23 +292,20 @@ class _ItemPageState extends State<ItemPage> {
                     maxLength: 500,
                     controller: observation,
                   ),
-                  const SizedBox(height: 16), // Melhor espaçamento
+                  const SizedBox(height: 16),
                   CustomDatePicker(
-                    enabled: widget.isClosed == false,
+                    enabled: !isClosed,
                     cursorColor: Colors.black,
                     textAlign: TextAlign.left,
                     label: "Quando aconteceu",
                     controller: date,
                   ),
                   const SizedBox(height: 16),
-                  CustomImagePicker(
-                    enabled: widget.isClosed == false,
-                    height: 300,
-                  ),
+                  CustomImagePicker(enabled: !isClosed, height: 300),
                 ],
               ),
             ),
-      bottomNavigationBar: widget.isClosed == false
+      bottomNavigationBar: !isClosed
           ? Padding(
               padding: const EdgeInsets.all(8.0),
               child: widget.id == null
@@ -327,9 +323,7 @@ class _ItemPageState extends State<ItemPage> {
                           const Size(double.infinity, 50),
                         ),
                       ),
-                      onPressed: (widget.isClosed == true || _isLoading)
-                          ? null
-                          : _addChamado,
+                      onPressed: (isClosed || _isLoading) ? null : _addChamado,
                       child: _isLoading
                           ? const CircularProgressIndicator(color: Colors.black)
                           : const Text(
@@ -358,7 +352,7 @@ class _ItemPageState extends State<ItemPage> {
                                 const Size(double.infinity, 50),
                               ),
                             ),
-                            onPressed: (widget.isClosed == true || _isLoading)
+                            onPressed: (isClosed || _isLoading)
                                 ? null
                                 : _addChamado,
                             child: _isLoading
@@ -389,7 +383,7 @@ class _ItemPageState extends State<ItemPage> {
                                 const Size(double.infinity, 50),
                               ),
                             ),
-                            onPressed: (widget.isClosed == true || _isLoading)
+                            onPressed: (isClosed || _isLoading)
                                 ? null
                                 : _closeChamado,
                             child: _isLoading

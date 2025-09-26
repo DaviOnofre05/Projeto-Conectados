@@ -3,6 +3,7 @@ import 'package:app_conectados/pages/forgot_password_page.dart';
 import 'package:app_conectados/pages/home_page.dart';
 import 'package:app_conectados/pages/item_page.dart';
 import 'package:app_conectados/pages/login_page.dart';
+import 'package:app_conectados/pages/people_page.dart';
 import 'package:app_conectados/pages/place_page.dart';
 import 'package:app_conectados/pages/register_page.dart';
 import 'package:app_conectados/pages/splash_page.dart';
@@ -21,13 +22,26 @@ abstract final class Routes {
   static const forgetPass = '/forget-password';
   static const register = '/register';
   static const home = '/home';
+  static const item = 'item/:id';
+  static String itemPath(String id) => '$home/item/$id';
   static const config = '/config';
+  //Places
   static const places = 'places';
   static String placesPath() => '$config/$places';
+  static const place = 'place/:id';
+  static String placePath(String id) => '$config/place/$id';
+
+  //Urgency
   static const urgency = 'urgency-levels';
   static String urgencyPath() => '$config/$urgency';
-  static const item = 'item/:id';
-  static String itemPath(int id) => '$home/item/$id';
+  static const urgencyLevel = 'urgency-level/:id';
+  static String urgencyLevelPath(String id) => '$config/urgency-level/$id';
+
+  //People
+  static const peoples = 'peoples';
+  static String peoplesPath() => '$config/$peoples';
+  static const people = 'people/:id';
+  static String peoplePath(String id) => '$config/people/$id';
 }
 
 final router = GoRouter(
@@ -37,7 +51,6 @@ final router = GoRouter(
   refreshListenable: AuthProvider.instance,
   redirect: (BuildContext context, GoRouterState state) async {
     final authProvider = AuthProvider.instance;
-    debugPrint('Authenticated: ${authProvider.isAuthenticated}');
     final unauthenticatedRoutes = [
       Routes.login,
       Routes.splash,
@@ -103,11 +116,25 @@ final router = GoRouter(
                   builder: (BuildContext context, GoRouterState state) {
                     return PlacePage();
                   },
+                  routes: [
+                    GoRoute(
+                        path: Routes.places,
+                        builder: (BuildContext context, GoRouterState state) {
+                          return PlacePage();
+                        },
+                    ),
+                  ]
                 ),
                 GoRoute(
                   path: Routes.urgency,
                   builder: (BuildContext context, GoRouterState state) {
                     return UrgencyLevelsPage();
+                  },
+                ),
+                GoRoute(
+                  path: Routes.peoples,
+                  builder: (BuildContext context, GoRouterState state) {
+                    return PeoplePage();
                   },
                 ),
               ],

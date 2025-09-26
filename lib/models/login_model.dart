@@ -160,6 +160,7 @@ class LoginModel extends StatelessWidget {
                       ),
                       onPressed: onTogglePassword,
                     ),
+                    onFieldSubmitted: (value) => onLogin!(),
                   ),
                   Padding(
                     padding: const EdgeInsets.only(top: 8.0, right: 32),

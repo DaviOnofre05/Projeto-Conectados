@@ -13,9 +13,21 @@ class ConfigPage extends StatefulWidget {
 }
 
 class _ConfigPageState extends State<ConfigPage> {
+  bool admin = false;
+
   Future<void> _logout() async {
     context.go(Routes.login);
     await AuthProvider.instance.logout();
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    AuthProvider.instance.adminPerson.then(
+      (value) => setState(() {
+        admin = value;
+      }),
+    );
   }
 
   @override
@@ -36,6 +48,12 @@ class _ConfigPageState extends State<ConfigPage> {
         title: 'Lugares',
         onTap: () => context.go(Routes.placesPath()),
       ),
+      if (admin)
+        OptionItem(
+          icon: Icons.place_outlined,
+          title: 'Pessoas Admins',
+          onTap: () => context.go(Routes.peoplesPath()),
+        ),
     ];
 
     return Scaffold(

@@ -18,6 +18,15 @@ class AuthProvider extends ChangeNotifier {
     return session != null;
   }
 
+  Future<bool> get adminPerson async {
+    final admin = await _supabase
+        .from('pessoas')
+        .select('admin')
+        .eq('id_auth', _supabase.auth.currentUser!.id)
+        .single();
+    return admin["admin"];
+  }
+
   Future<bool> login(
     BuildContext context,
     String email,

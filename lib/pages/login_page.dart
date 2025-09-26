@@ -1,3 +1,4 @@
+import 'package:app_conectados/main.dart';
 import 'package:app_conectados/models/login_model.dart';
 import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
@@ -26,6 +27,8 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     super.initState();
     _registerRecognizer = TapGestureRecognizer()..onTap = _register;
+    user.text = defaultSettings.defaultUser;
+    password.text = defaultSettings.defaultPassword;
   }
 
   @override
