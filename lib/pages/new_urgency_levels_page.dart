@@ -1,61 +1,107 @@
+import 'package:app_conectados/config.dart';
+import 'package:app_conectados/repository/urgency_levels_repository.dart';
 import 'package:app_conectados/util/color_extensions.dart';
+import 'package:app_conectados/widgets/app_navigation.dart';
+import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class NewUrgencyLevels extends StatefulWidget {
-  const NewUrgencyLevels({super.key, required this.isEdit, this.idPlace});
+  const NewUrgencyLevels({super.key, this.idUrgencyLevel});
 
-  final bool isEdit;
-  final String? idPlace;
+  final String? idUrgencyLevel;
 
   @override
   State<NewUrgencyLevels> createState() => _NewUrgencyLevelsState();
 }
 
 class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
+  final _supabase = Supabase.instance.client;
   TextEditingController name = TextEditingController();
   bool isLoading = false;
-  final _supabase = Supabase.instance.client;
 
-  Future<void> _buGravar(String? name) async {
+  final UrgencyLevelsRepository repository = getIt.get();
+
+  Future<void> _add(String? name) async {
     if (name?.isEmpty ?? true) return;
     setState(() {
       isLoading = true;
     });
-    try {
-      if (!widget.isEdit) {
-        final response = await _supabase.from("nivel_ocorrencia").insert([
-          {"nome": name},
-        ]);
-        if (response.status != 201) return Navigator.pop(context, false);
-        return Navigator.pop(context, true);
-      } else {
-        final response = await _supabase
-            .from("nivel_ocorrencia")
-            .update({"nome": name})
-            .eq("id", widget.idPlace!);
-        setState(() {
-          isLoading = false;
-        });
-        if (response.status != 201) return Navigator.pop(context, false);
-        return Navigator.pop(context, true);
+    if (widget.idUrgencyLevel?.isEmpty ??
+        true && widget.idUrgencyLevel == "Novo Nível") {
+      try {
+        await repository.add(name!);
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Nível salvo com sucesso!",
+          backgroundColor: Colors.green,
+          context: context,
+        );
+        context.go(Routes.urgencyPath());
+      } on PostgrestException catch (e) {
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Erro ao salvar: ${e.message}",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } catch (e) {
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Ocorreu um erro inesperado: ${e.toString()}",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } finally {
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+          });
+        }
       }
-    } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
-      return Navigator.pop(context, true);
+    } else {
+      try {
+        await repository.update(widget.idUrgencyLevel!, name!);
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Nível salvo com sucesso!",
+          backgroundColor: Colors.green,
+          context: context,
+        );
+        context.go(Routes.urgencyPath());
+      } on PostgrestException catch (e) {
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Erro ao salvar: ${e.message}",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } catch (e) {
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Ocorreu um erro inesperado: ${e.toString()}",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } finally {
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+          });
+        }
+      }
     }
   }
 
-  Future<void> _selectPlace() async {
-    if (widget.idPlace?.isEmpty ?? true) return;
+  Future<void> _select() async {
+    if (widget.idUrgencyLevel?.isEmpty ?? true) return;
     try {
       final response = await _supabase
           .from('nivel_ocorrencia')
           .select()
-          .eq('id', widget.idPlace!)
+          .eq('id', widget.idUrgencyLevel!)
           .single();
       if (response.isEmpty) return;
       final data = response;
@@ -77,8 +123,8 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
   @override
   void initState() {
     super.initState();
-    if (widget.isEdit) {
-      _selectPlace();
+    if (widget.idUrgencyLevel != "Novo Nível") {
+      _select();
     }
   }
 
@@ -132,7 +178,7 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
             width: buttonWidth,
             height: 48,
             child: ElevatedButton(
-              onPressed: isLoading ? null : () => _buGravar(name.text),
+              onPressed: isLoading ? null : () => _add(name.text),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),

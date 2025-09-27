@@ -1,6 +1,5 @@
 import 'package:app_conectados/config.dart';
 import 'package:app_conectados/models/tabs.dart';
-import 'package:app_conectados/pages/item_page.dart';
 import 'package:app_conectados/repository/chamado_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
@@ -73,7 +72,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    repository.loadChamados();
+    repository.select();
   }
 
   @override
@@ -106,7 +105,7 @@ class _HomePageState extends State<HomePage> {
           ],
           listBody: [
             ChamadosList(
-              onRefresh: repository.loadChamados,
+              onRefresh: repository.select,
               listaPrincipal: repository.listaChamadosAbertos,
               listaFiltrada: _listaFiltradaEmAberto,
               mensagemListaVazia: "Nenhum chamado aberto",
@@ -115,7 +114,7 @@ class _HomePageState extends State<HomePage> {
               dateFormatter: _dateFormatter,
             ),
             ChamadosList(
-              onRefresh: repository.loadChamados,
+              onRefresh: repository.select,
               listaPrincipal: repository.listaChamadosFechados,
               listaFiltrada: _listaFiltradaFechado,
               mensagemListaVazia: "Nenhum chamado fechado",
@@ -129,10 +128,7 @@ class _HomePageState extends State<HomePage> {
                   heroTag: "btnAddChamado",
                   backgroundColor: Color(0xFF002AFF),
                   onPressed: () async {
-                    await Navigator.of(
-                      context,
-                    ).push(MaterialPageRoute(builder: (context) => ItemPage()));
-                    repository.loadChamados();
+                   context.go(Routes.itemPath());
                   },
                   child: Icon(Icons.add, color: Colors.white, size: 32),
                 )

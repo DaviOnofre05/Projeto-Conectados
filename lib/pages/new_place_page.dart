@@ -4,9 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class NewPlacePage extends StatefulWidget {
-  const NewPlacePage({super.key, required this.isEdit, this.idPlace});
+  const NewPlacePage({super.key, this.idPlace});
 
-  final bool isEdit;
   final String? idPlace;
 
   @override
@@ -24,7 +23,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
       isLoading = true;
     });
     try {
-      if (!widget.isEdit) {
+      if (widget.idPlace?.isEmpty ?? true) {
         final response = await _supabase.from("lugares").insert([
           {"nome": name},
         ]);
@@ -77,7 +76,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
   @override
   void initState() {
     super.initState();
-    if (widget.isEdit) {
+    if (widget.idPlace?.isNotEmpty == true) {
       _selectPlace();
     }
   }

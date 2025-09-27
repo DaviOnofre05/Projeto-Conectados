@@ -1,8 +1,10 @@
 import 'package:app_conectados/models/chamado_model.dart';
 import 'package:app_conectados/pages/new_place_page.dart';
 import 'package:app_conectados/util/format_things.dart';
+import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PlacePage extends StatefulWidget {
@@ -52,32 +54,10 @@ class _PlacePageState extends State<PlacePage> {
     }
   }
 
-  void _addPlace() async {
-    final response = await Navigator.of(context).push(
-      MaterialPageRoute(builder: (context) => NewPlacePage(isEdit: false)),
-    );
-    if (response == null || !mounted) return;
-
-    if (response == true) {
-      CustomPopupAlert.snackBar(
-        "Local adicionado com sucesso",
-        backgroundColor: Colors.green,
-        context: context,
-      );
-      _selectPlaces(); // Recarrega a lista
-    } else {
-      CustomPopupAlert.snackBar(
-        "Erro ao gravar local",
-        backgroundColor: Colors.red,
-        context: context,
-      );
-    }
-  }
-
   void _onEditPlace(String idPlace) async {
     final response = await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => NewPlacePage(isEdit: true, idPlace: idPlace),
+        builder: (context) => NewPlacePage(idPlace: idPlace),
       ),
     );
     if (response == null || !mounted) return;
@@ -368,7 +348,9 @@ class _PlacePageState extends State<PlacePage> {
       floatingActionButton: FloatingActionButton(
         heroTag: "btnAddLugar",
         backgroundColor: Color(0xFF002AFF),
-        onPressed: _addPlace,
+        onPressed: () async {
+          context.go(Routes.placePath());
+        },
         child: Icon(Icons.add, color: Colors.white, size: 32),
       ),
     );

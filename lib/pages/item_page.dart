@@ -45,7 +45,7 @@ class _ItemPageState extends State<ItemPage> {
   Future<void> _loadInitialData() async {
     try {
       await Future.wait([_loadPlaces(), _loadUrgencyLevels()]);
-      if (widget.id?.isNotEmpty == true) {
+      if (widget.id?.isNotEmpty == true && widget.id != "Novo Item") {
         await _selectItem(widget.id!);
       }
     } catch (e) {
@@ -103,9 +103,9 @@ class _ItemPageState extends State<ItemPage> {
       _isLoading = true;
     });
 
-    if (widget.id?.isEmpty ?? true) {
+    if (widget.id == "Novo Item") {
       try {
-        await repository.addChamado({
+        await repository.add({
           "id_lugar": selectedPlace,
           "id_nivel": selectedUrgency,
           "observacao": observation.text,
@@ -141,7 +141,7 @@ class _ItemPageState extends State<ItemPage> {
       }
     } else {
       try {
-        await repository.updateChamado(widget.id!, {
+        await repository.update(widget.id!, {
           "id_lugar": selectedPlace,
           "id_nivel": selectedUrgency,
           "observacao": observation.text,
@@ -186,7 +186,7 @@ class _ItemPageState extends State<ItemPage> {
     });
 
     try {
-      await repository.closeChamado(widget.id!);
+      await repository.close(widget.id!);
       if (!mounted) return;
       CustomPopupAlert.snackBar(
         "Chamado fechado com sucesso!",
@@ -223,7 +223,7 @@ class _ItemPageState extends State<ItemPage> {
       appBar: AppBar(
         backgroundColor: const Color(0x27002AFF),
         title: Text(
-          widget.id == null
+          widget.id == "Novo Item"
               ? "Novo Chamado"
               : isClosed
               ? "Chamado #${nrChamado.text} Fechado"
@@ -308,7 +308,7 @@ class _ItemPageState extends State<ItemPage> {
       bottomNavigationBar: !isClosed
           ? Padding(
               padding: const EdgeInsets.all(8.0),
-              child: widget.id == null
+              child: widget.id == "Novo Item"
                   ? ElevatedButton(
                       style: ButtonStyle(
                         backgroundColor: WidgetStateProperty.all(

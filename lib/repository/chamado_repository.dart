@@ -7,7 +7,7 @@ class ChamadoRepository extends ChangeNotifier {
 
   final _supabase = Supabase.instance.client;
 
-  Future<void> loadChamados() async {
+  Future<void> select() async {
     final response = await _supabase
         .from("chamados")
         .select(
@@ -31,12 +31,12 @@ class ChamadoRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> closeChamado(String id) async {
+  Future<void> close(String id) async {
     await _supabase.from('chamados').update({'resolvido': true}).eq("id", id);
-    await loadChamados();
+    await select();
   }
 
-  Future<void> addChamado(Map<String, dynamic> data) async {
+  Future<void> add(Map<String, dynamic> data) async {
     final id_autor = await _supabase
         .from('pessoas')
         .select('id')
@@ -50,9 +50,10 @@ class ChamadoRepository extends ChangeNotifier {
       'observacao': data["observacao"],
       'data_ocorrido': data["data_ocorrido"],
     });
+    await select();
   }
 
-  Future<void> updateChamado(String id, Map<String, dynamic> data) async {
+  Future<void> update(String id, Map<String, dynamic> data) async {
     await _supabase
         .from('chamados')
         .update({
