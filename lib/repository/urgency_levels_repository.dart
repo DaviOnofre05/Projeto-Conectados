@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class UrgencyLevelsRepository extends ChangeNotifier {
   List<Map<String, dynamic>> urgencyLevels = [];
+  TextEditingController name = TextEditingController();
 
   final _supabase = Supabase.instance.client;
 
@@ -35,5 +36,14 @@ class UrgencyLevelsRepository extends ChangeNotifier {
         .update({"nome": name})
         .eq("id", id);
     await select();
+  }
+
+  Future<void> selectId(String id) async {
+    final data = await _supabase
+        .from('nivel_ocorrencia')
+        .select()
+        .eq('id',id)
+        .single();
+    name.text = data["nome"];
   }
 }

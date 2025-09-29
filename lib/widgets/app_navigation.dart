@@ -7,7 +7,7 @@ import 'package:app_conectados/pages/new_place_page.dart';
 import 'package:app_conectados/pages/new_urgency_levels_page.dart';
 import 'package:app_conectados/pages/people_page.dart';
 import 'package:app_conectados/pages/person_page.dart';
-import 'package:app_conectados/pages/place_page.dart';
+import 'package:app_conectados/pages/places_page.dart';
 import 'package:app_conectados/pages/register_page.dart';
 import 'package:app_conectados/pages/splash_page.dart';
 import 'package:app_conectados/pages/urgency_levels_page.dart';
@@ -34,20 +34,20 @@ abstract final class Routes {
   static const places = 'places';
   static String placesPath() => '$config/$places';
   static const place = 'place/:id';
-  static String placePath([String? id = "Novo Lugar"]) => '$config/place/$id';
+  static String placePath([String? id = "Novo Lugar"]) => '$config/$places/place/$id';
 
   //Urgency
   static const urgency = 'urgency-levels';
   static String urgencyPath() => '$config/$urgency';
-  static const urgencyLevel = 'urgency-level/:id';
-  static String urgencyLevelPath([String? id = "Novo Nivel"]) =>
-      '$config/urgency-level/$id';
+  static const urgencyLevel = 'level/:id';
+  static String urgencyLevelPath([String? id = "Novo Nível"]) =>
+      '$config/$urgency/level/$id';
 
   //People
-  static const peoples = 'peoples';
-  static String peoplesPath() => '$config/$peoples';
-  static const people = 'people/:id';
-  static String peoplePath([String? id]) => '$config/people/$id';
+  static const people = 'people';
+  static String peoplePath() => '$config/$people';
+  static const person = 'person/:id';
+  static String personPath([String? id]) => '$config/$people/person/$id';
 }
 
 final router = GoRouter(
@@ -148,13 +148,13 @@ final router = GoRouter(
                   ],
                 ),
                 GoRoute(
-                  path: Routes.peoples,
+                  path: Routes.people,
                   builder: (BuildContext context, GoRouterState state) {
                     return PeoplePage();
                   },
                   routes: [
                     GoRoute(
-                      path: Routes.people,
+                      path: Routes.person,
                       builder: (BuildContext context, GoRouterState state) {
                         final String id = state.pathParameters['id']!;
                         return PersonPage(idPerson: id);

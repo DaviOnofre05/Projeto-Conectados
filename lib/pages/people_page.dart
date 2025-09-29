@@ -1,10 +1,11 @@
+import 'package:app_conectados/config.dart';
 import 'package:app_conectados/models/chamado_model.dart';
+import 'package:app_conectados/repository/people_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PeoplePage extends StatefulWidget {
   const PeoplePage({super.key});
@@ -14,28 +15,20 @@ class PeoplePage extends StatefulWidget {
 }
 
 class _PeoplePageState extends State<PeoplePage> {
-  final _supabase = Supabase.instance.client;
-  List<Map<String, dynamic>> people = [];
   List<Map<String, dynamic>>? filteredPeople;
   bool _isLoading = true;
 
-  Future<void> _selectPeople() async {
+  final PeopleRepository repository = getIt.get();
+
+  Future<void> _select() async {
     if (mounted) {
       setState(() {
         _isLoading = true;
       });
     }
     try {
-      final response = await _supabase
-          .from("pessoas")
-          .select("id, nome, admin, email");
-      if (mounted) {
-        setState(() {
-          people = response;
-        });
-      }
+     await repository.select();
     } catch (e) {
-      print("Erro ao buscar lugares: $e");
       if (mounted) {
         CustomPopupAlert.snackBar(
           "Erro ao carregar as pessoas",
@@ -60,7 +53,7 @@ class _PeoplePageState extends State<PeoplePage> {
       return;
     }
     setState(() {
-      filteredPeople = people.where((item) {
+      filteredPeople = repository.people.where((item) {
         final nome = getValueOrDefault(item["nome"]?.toString());
         return nome.toLowerCase().contains(value.toLowerCase());
       }).toList();
@@ -72,7 +65,7 @@ class _PeoplePageState extends State<PeoplePage> {
   @override
   void initState() {
     super.initState();
-    _selectPeople();
+    _select();
   }
 
   @override
@@ -84,7 +77,7 @@ class _PeoplePageState extends State<PeoplePage> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : people.isEmpty
+          : repository.people.isEmpty
           ? const Center(child: Text("Nenhuma pessoa encontrada."))
           : Column(
               children: [
@@ -116,16 +109,16 @@ class _PeoplePageState extends State<PeoplePage> {
                 Expanded(
                   child: filteredPeople == null
                       ? ListView.builder(
-                          itemCount: people.length,
+                          itemCount: repository.people.length,
                           itemBuilder: (context, index) {
-                            Map<String, dynamic> item = people[index];
+                            Map<String, dynamic> item = repository.people[index];
 
                             return Padding(
                               padding: const EdgeInsets.all(
                                 8,
                               ).copyWith(top: 16),
                               child: InkWell(
-                                onTap: () => _goTo(Routes.peoplePath(item["id"])),
+                                onTap: () => _goTo(Routes.personPath(item["id"])),
                                 child: ChamadoModel(
                                   hasBorder: false,
                                   borderRadius: BorderRadius.all(
@@ -176,7 +169,7 @@ class _PeoplePageState extends State<PeoplePage> {
                                 8,
                               ).copyWith(top: 16),
                               child: InkWell(
-                                onTap: () => _goTo(Routes.peoplePath(item["id"])),
+                                onTap: () => _goTo(Routes.personPath(item["id"])),
                                 child: ChamadoModel(
                                   hasBorder: false,
                                   borderRadius: BorderRadius.all(

@@ -1,9 +1,10 @@
+import 'package:app_conectados/config.dart';
+import 'package:app_conectados/repository/people_repository.dart';
 import 'package:app_conectados/util/color_extensions.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PersonPage extends StatefulWidget {
   const PersonPage({super.key, this.idPerson});
@@ -15,25 +16,14 @@ class PersonPage extends StatefulWidget {
 }
 
 class _Persontate extends State<PersonPage> {
-  TextEditingController name = TextEditingController();
-  TextEditingController email = TextEditingController();
   bool isLoading = false;
-  final _supabase = Supabase.instance.client;
 
-  Future<void> _selectPlace() async {
+  final PeopleRepository repository = getIt.get();
+
+  Future<void> _select() async {
     if (widget.idPerson?.isEmpty ?? true) return;
     try {
-      final response = await _supabase
-          .from('pessoas')
-          .select('email, nome')
-          .eq('id', widget.idPerson!)
-          .single();
-      if (response.isEmpty) return;
-      final data = response;
-      setState(() {
-        name.text = data['nome'];
-        email.text = data['email'];
-      });
+      await repository.selectId(widget.idPerson!);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -49,35 +39,32 @@ class _Persontate extends State<PersonPage> {
   @override
   void initState() {
     super.initState();
-    _selectPlace();
+    _select();
   }
 
-  Future<void> _buGravar(String? name) async {
+  Future<void> _update(String? name) async {
     if (name?.isEmpty ?? true) return;
     setState(() {
       isLoading = true;
     });
     try {
-        final response = await _supabase
-            .from("pessoas")
-            .update({"nome": name})
-            .eq("id", widget.idPerson!);
-        setState(() {
-          isLoading = false;
-        });
-        if (response.status != 201 && mounted) return context.go(Routes.peoplesPath());
+      await repository.update(widget.idPerson!, name!);
+      setState(() {
+        isLoading = false;
+      });
+      if (!mounted) return;
+      context.go(Routes.peoplePath());
     } catch (e) {
       setState(() {
         isLoading = false;
       });
-      return Navigator.pop(context, true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final buttonWidth = name.text.isNotEmpty
+    final buttonWidth = repository.name.text.isNotEmpty
         ? screenWidth * 0.7
         : screenWidth * 0.3;
 
@@ -109,13 +96,12 @@ class _Persontate extends State<PersonPage> {
               borderRadius: BorderRadius.circular(8.0),
             ),
             labelStyle: TextStyle(
-              color: Colors.white.withOpacityValue(0.7),
+              color: Colors.black,
               fontWeight: FontWeight.w500,
             ),
             floatingLabelStyle: const TextStyle(color: Colors.black),
-            controller: name,
+            controller: repository.name,
             label: "Nome",
-            icon: const Icon(Icons.email_outlined, color: Colors.white70),
             style: const TextStyle(color: Colors.black),
           ),
           CustomTextInput(
@@ -139,13 +125,12 @@ class _Persontate extends State<PersonPage> {
               borderRadius: BorderRadius.circular(8.0),
             ),
             labelStyle: TextStyle(
-              color: Colors.white.withOpacityValue(0.7),
+              color: Colors.black,
               fontWeight: FontWeight.w500,
             ),
             floatingLabelStyle: const TextStyle(color: Colors.black),
-            controller: email,
+            controller: repository.email,
             label: "Email",
-            icon: const Icon(Icons.email_outlined, color: Colors.white70),
             style: const TextStyle(color: Colors.black),
           ),
           AnimatedContainer(
@@ -154,7 +139,7 @@ class _Persontate extends State<PersonPage> {
             width: buttonWidth,
             height: 48,
             child: ElevatedButton(
-              onPressed: isLoading ? null : () => _buGravar(name.text),
+              onPressed: isLoading ? null : () => _update(repository.name.text),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),

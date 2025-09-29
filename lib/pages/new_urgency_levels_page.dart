@@ -18,9 +18,8 @@ class NewUrgencyLevels extends StatefulWidget {
 }
 
 class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
-  final _supabase = Supabase.instance.client;
-  TextEditingController name = TextEditingController();
   bool isLoading = false;
+  bool _isNew = false;
 
   final UrgencyLevelsRepository repository = getIt.get();
 
@@ -29,8 +28,7 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
     setState(() {
       isLoading = true;
     });
-    if (widget.idUrgencyLevel?.isEmpty ??
-        true && widget.idUrgencyLevel == "Novo Nível") {
+    if (_isNew) {
       try {
         await repository.add(name!);
         if (!mounted) return;
@@ -96,23 +94,14 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
   }
 
   Future<void> _select() async {
-    if (widget.idUrgencyLevel?.isEmpty ?? true) return;
+    if (_isNew) return;
     try {
-      final response = await _supabase
-          .from('nivel_ocorrencia')
-          .select()
-          .eq('id', widget.idUrgencyLevel!)
-          .single();
-      if (response.isEmpty) return;
-      final data = response;
-      setState(() {
-        name.text = data['nome'];
-      });
+     await repository.selectId(widget.idUrgencyLevel!);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Erro ao carregar o local"),
+            content: Text("Erro ao carregar o nível"),
             backgroundColor: Colors.red,
           ),
         );
@@ -123,15 +112,20 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
   @override
   void initState() {
     super.initState();
-    if (widget.idUrgencyLevel != "Novo Nível") {
-      _select();
-    }
+    _isNew = widget.idUrgencyLevel == "Novo Nível";
+    _select();
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    repository.name.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final buttonWidth = name.text.isNotEmpty
+    final buttonWidth = repository.name.text.isNotEmpty
         ? screenWidth * 0.7
         : screenWidth * 0.3;
 
@@ -163,13 +157,12 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
               borderRadius: BorderRadius.circular(8.0),
             ),
             labelStyle: TextStyle(
-              color: Colors.white.withOpacityValue(0.7),
+              color: Colors.black,
               fontWeight: FontWeight.w500,
             ),
             floatingLabelStyle: const TextStyle(color: Colors.black),
-            controller: name,
-            label: "Nome do local",
-            icon: const Icon(Icons.email_outlined, color: Colors.white70),
+            controller: repository.name,
+            label: "Nome do nível",
             style: const TextStyle(color: Colors.black),
           ),
           AnimatedContainer(
@@ -178,7 +171,7 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
             width: buttonWidth,
             height: 48,
             child: ElevatedButton(
-              onPressed: isLoading ? null : () => _add(name.text),
+              onPressed: isLoading ? null : () => _add(repository.name.text),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),

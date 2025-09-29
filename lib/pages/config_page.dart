@@ -52,7 +52,7 @@ class _ConfigPageState extends State<ConfigPage> {
         OptionItem(
           icon: Icons.place_outlined,
           title: 'Pessoas Admins',
-          onTap: () => context.go(Routes.peoplesPath()),
+          onTap: () => context.go(Routes.peoplePath()),
         ),
     ];
 

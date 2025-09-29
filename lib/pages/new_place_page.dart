@@ -1,6 +1,11 @@
+import 'package:app_conectados/config.dart';
+import 'package:app_conectados/repository/places_repository.dart';
 import 'package:app_conectados/util/color_extensions.dart';
+import 'package:app_conectados/widgets/app_navigation.dart';
+import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class NewPlacePage extends StatefulWidget {
@@ -13,54 +18,85 @@ class NewPlacePage extends StatefulWidget {
 }
 
 class _NewPlacePageState extends State<NewPlacePage> {
-  TextEditingController name = TextEditingController();
   bool isLoading = false;
-  final _supabase = Supabase.instance.client;
+  bool _isNew = false;
 
-  Future<void> _buGravar(String? name) async {
+  final PlacesRepository repository = getIt.get();
+
+  Future<void> _add(String? name) async {
     if (name?.isEmpty ?? true) return;
     setState(() {
       isLoading = true;
     });
-    try {
-      if (widget.idPlace?.isEmpty ?? true) {
-        final response = await _supabase.from("lugares").insert([
-          {"nome": name},
-        ]);
-        if (response.status != 201) return Navigator.pop(context, false);
-        return Navigator.pop(context, true);
-      } else {
-        final response = await _supabase
-            .from("lugares")
-            .update({"nome": name})
-            .eq("id", widget.idPlace!);
-        setState(() {
-          isLoading = false;
-        });
-        if (response.status != 201) return Navigator.pop(context, false);
-        return Navigator.pop(context, true);
+    if (_isNew) {
+      try {
+        await repository.add(name!);
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Lugar salvo com sucesso!",
+          backgroundColor: Colors.green,
+          context: context,
+        );
+        context.go(Routes.placesPath());
+      } on PostgrestException catch (e) {
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Erro ao salvar: ${e.message}",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } catch (e) {
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Ocorreu um erro inesperado: ${e.toString()}",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } finally {
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+          });
+        }
       }
-    } catch (e) {
-      setState(() {
-        isLoading = false;
-      });
-      return Navigator.pop(context, true);
+    } else {
+      try {
+        await repository.update(widget.idPlace!, name!);
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Lugar salvo com sucesso!",
+          backgroundColor: Colors.green,
+          context: context,
+        );
+        context.go(Routes.placesPath());
+      } on PostgrestException catch (e) {
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Erro ao salvar: ${e.message}",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } catch (e) {
+        if (!mounted) return;
+        CustomPopupAlert.snackBar(
+          "Ocorreu um erro inesperado: ${e.toString()}",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } finally {
+        if (mounted) {
+          setState(() {
+            isLoading = false;
+          });
+        }
+      }
     }
   }
 
-  Future<void> _selectPlace() async {
-    if (widget.idPlace?.isEmpty ?? true) return;
+  Future<void> _select() async {
+    if (_isNew) return;
     try {
-      final response = await _supabase
-          .from('lugares')
-          .select()
-          .eq('id', widget.idPlace!)
-          .single();
-      if (response.isEmpty) return;
-      final data = response;
-      setState(() {
-        name.text = data['nome'];
-      });
+      await repository.selectId(widget.idPlace!);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -76,15 +112,20 @@ class _NewPlacePageState extends State<NewPlacePage> {
   @override
   void initState() {
     super.initState();
-    if (widget.idPlace?.isNotEmpty == true) {
-      _selectPlace();
-    }
+    _isNew = widget.idPlace == "Novo Lugar";
+    _select();
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    repository.name.clear();
   }
 
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final buttonWidth = name.text.isNotEmpty
+    final buttonWidth = repository.name.text.isNotEmpty
         ? screenWidth * 0.7
         : screenWidth * 0.3;
 
@@ -116,13 +157,12 @@ class _NewPlacePageState extends State<NewPlacePage> {
               borderRadius: BorderRadius.circular(8.0),
             ),
             labelStyle: TextStyle(
-              color: Colors.white.withOpacityValue(0.7),
+              color: Colors.black,
               fontWeight: FontWeight.w500,
             ),
             floatingLabelStyle: const TextStyle(color: Colors.black),
-            controller: name,
+            controller: repository.name,
             label: "Nome do local",
-            icon: const Icon(Icons.email_outlined, color: Colors.white70),
             style: const TextStyle(color: Colors.black),
           ),
           AnimatedContainer(
@@ -131,7 +171,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
             width: buttonWidth,
             height: 48,
             child: ElevatedButton(
-              onPressed: isLoading ? null : () => _buGravar(name.text),
+              onPressed: isLoading ? null : () => _add(repository.name.text),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),

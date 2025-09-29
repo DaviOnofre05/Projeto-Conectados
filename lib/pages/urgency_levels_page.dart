@@ -1,6 +1,5 @@
 import 'package:app_conectados/config.dart';
 import 'package:app_conectados/models/chamado_model.dart';
-import 'package:app_conectados/pages/new_urgency_levels_page.dart';
 import 'package:app_conectados/repository/urgency_levels_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
@@ -47,30 +46,6 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
     }
   }
 
-  void _onEditPlace(String idPlace) async {
-    final response = await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => NewUrgencyLevels(idUrgencyLevel: idPlace),
-      ),
-    );
-    if (response == null || !mounted) return;
-
-    if (response == true) {
-      CustomPopupAlert.snackBar(
-        "Nível alterado com sucesso",
-        backgroundColor: Colors.green,
-        context: context,
-      );
-      _selectUrgencyLevels(); // Recarrega a lista
-    } else {
-      CustomPopupAlert.snackBar(
-        "Erro ao atualizar nível",
-        backgroundColor: Colors.red,
-        context: context,
-      );
-    }
-  }
-
   void _onDeletePlace(String idPlace) async {
     final bool confirmed = await CustomPopupAlert.yesOrNo(
       context: context,
@@ -86,18 +61,15 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
     });
 
     try {
-
+      await repository.delete(idPlace);
       if (!mounted) return;
-
       CustomPopupAlert.snackBar(
         "Nível deletado com sucesso",
         backgroundColor: Colors.green,
         context: context,
       );
-      _selectUrgencyLevels();
     } on PostgrestException catch (e) {
       if (!mounted) return;
-
       if (e.code == '23503') {
         CustomPopupAlert.snackBar(
           "Não é possível deletar este nível, pois ele está associado a um chamado.",
@@ -134,6 +106,8 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
       }).toList();
     });
   }
+
+  void _goTo(String route) => context.go(route);
 
   @override
   void initState() {
@@ -194,7 +168,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
                                     8,
                                   ).copyWith(top: 16),
                                   child: InkWell(
-                                    onTap: () => _onEditPlace(item["id"]),
+                                    onTap: () => _goTo(Routes.urgencyLevelPath(item["id"])),
                                     child: ChamadoModel(
                                       hasBorder: false,
                                       borderRadius: BorderRadius.all(
@@ -229,9 +203,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
                                                         value: "edit",
                                                         onTap: () {
                                                           Future.microtask(
-                                                            () => _onEditPlace(
-                                                              item["id"],
-                                                            ),
+                                                            () => _goTo(Routes.urgencyLevelPath(item["id"])),
                                                           );
                                                         },
                                                         child: Text("Editar"),
@@ -272,7 +244,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
                                     8,
                                   ).copyWith(top: 16),
                                   child: InkWell(
-                                    onTap: () => _onEditPlace(item["id"]),
+                                    onTap: () => _goTo(Routes.urgencyLevelPath(item["id"])),
                                     child: ChamadoModel(
                                       hasBorder: false,
                                       borderRadius: BorderRadius.all(
@@ -307,9 +279,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
                                                         value: "edit",
                                                         onTap: () {
                                                           Future.microtask(
-                                                            () => _onEditPlace(
-                                                              item["id"],
-                                                            ),
+                                                            () => _goTo(Routes.urgencyLevelPath(item["id"])),
                                                           );
                                                         },
                                                         child: Text("Editar"),

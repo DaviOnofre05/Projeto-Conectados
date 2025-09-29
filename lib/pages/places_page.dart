@@ -1,5 +1,6 @@
+import 'package:app_conectados/config.dart';
 import 'package:app_conectados/models/chamado_model.dart';
-import 'package:app_conectados/pages/new_place_page.dart';
+import 'package:app_conectados/repository/places_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
@@ -15,10 +16,10 @@ class PlacePage extends StatefulWidget {
 }
 
 class _PlacePageState extends State<PlacePage> {
-  final _supabase = Supabase.instance.client;
-  List<Map<String, dynamic>> places = [];
   List<Map<String, dynamic>>? filteredPlaces;
   bool _isLoading = true;
+
+  final PlacesRepository repository = getIt.get();
 
   Future<void> _selectPlaces() async {
     if (mounted) {
@@ -27,15 +28,7 @@ class _PlacePageState extends State<PlacePage> {
       });
     }
     try {
-      final response = await _supabase
-          .from("lugares")
-          .select("id, nome, status")
-          .isFilter("status", true);
-      if (mounted) {
-        setState(() {
-          places = response;
-        });
-      }
+      await repository.select();
     } catch (e) {
       print("Erro ao buscar lugares: $e");
       if (mounted) {
@@ -54,30 +47,6 @@ class _PlacePageState extends State<PlacePage> {
     }
   }
 
-  void _onEditPlace(String idPlace) async {
-    final response = await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => NewPlacePage(idPlace: idPlace),
-      ),
-    );
-    if (response == null || !mounted) return;
-
-    if (response == true) {
-      CustomPopupAlert.snackBar(
-        "Local alterado com sucesso",
-        backgroundColor: Colors.green,
-        context: context,
-      );
-      _selectPlaces(); // Recarrega a lista
-    } else {
-      CustomPopupAlert.snackBar(
-        "Erro ao atualizar local",
-        backgroundColor: Colors.red,
-        context: context,
-      );
-    }
-  }
-
   void _onDeletePlace(String idPlace) async {
     final bool confirmed = await CustomPopupAlert.yesOrNo(
       context: context,
@@ -93,7 +62,7 @@ class _PlacePageState extends State<PlacePage> {
     });
 
     try {
-      await _supabase.from("lugares").delete().eq("id", idPlace);
+      await repository.delete(idPlace);
       if (!mounted) return;
 
       CustomPopupAlert.snackBar(
@@ -101,7 +70,6 @@ class _PlacePageState extends State<PlacePage> {
         backgroundColor: Colors.green,
         context: context,
       );
-      _selectPlaces(); // Recarrega a lista
     } on PostgrestException catch (e) {
       if (!mounted) return;
 
@@ -135,12 +103,14 @@ class _PlacePageState extends State<PlacePage> {
       return;
     }
     setState(() {
-      filteredPlaces = places.where((item) {
+      filteredPlaces = repository.places.where((item) {
         final nome = getValueOrDefault(item["nome"]?.toString());
         return nome.toLowerCase().contains(value.toLowerCase());
       }).toList();
     });
   }
+
+  void _goTo(String route) => context.go(route);
 
   @override
   void initState() {
@@ -157,7 +127,7 @@ class _PlacePageState extends State<PlacePage> {
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : places.isEmpty
+          : repository.places.isEmpty
           ? const Center(child: Text("Nenhum local ativo encontrado."))
           : Column(
               children: [
@@ -189,16 +159,16 @@ class _PlacePageState extends State<PlacePage> {
                 Expanded(
                   child: filteredPlaces == null
                       ? ListView.builder(
-                          itemCount: places.length,
+                          itemCount: repository.places.length,
                           itemBuilder: (context, index) {
-                            Map<String, dynamic> item = places[index];
+                            Map<String, dynamic> item = repository.places[index];
 
                             return Padding(
                               padding: const EdgeInsets.all(
                                 8,
                               ).copyWith(top: 16),
                               child: InkWell(
-                                onTap: () => _onEditPlace(item["id"]),
+                                onTap: () => _goTo(Routes.placePath(item["id"])),
                                 child: ChamadoModel(
                                   hasBorder: false,
                                   borderRadius: BorderRadius.all(
@@ -233,9 +203,7 @@ class _PlacePageState extends State<PlacePage> {
                                                     value: "edit",
                                                     onTap: () {
                                                       Future.microtask(
-                                                        () => _onEditPlace(
-                                                          item["id"],
-                                                        ),
+                                                        () => _goTo(Routes.placePath(item["id"])),
                                                       );
                                                     },
                                                     child: Text("Editar"),
@@ -275,7 +243,7 @@ class _PlacePageState extends State<PlacePage> {
                                 8,
                               ).copyWith(top: 16),
                               child: InkWell(
-                                onTap: () => _onEditPlace(item["id"]),
+                                onTap: () => _goTo(Routes.placePath(item["id"])),
                                 child: ChamadoModel(
                                   hasBorder: false,
                                   borderRadius: BorderRadius.all(
@@ -310,9 +278,7 @@ class _PlacePageState extends State<PlacePage> {
                                                     value: "edit",
                                                     onTap: () {
                                                       Future.microtask(
-                                                        () => _onEditPlace(
-                                                          item["id"],
-                                                        ),
+                                                        () =>_goTo(Routes.placePath(item["id"])),
                                                       );
                                                     },
                                                     child: Text("Editar"),
