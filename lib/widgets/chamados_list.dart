@@ -32,7 +32,6 @@ class ChamadosList extends StatelessWidget {
           ? _onListEmpty(message: mensagemListaVazia)
           : Column(
               children: [
-                // Barra de Pesquisa
                 Container(
                   margin: const EdgeInsets.all(8).copyWith(top: 16),
                   child: TextFormField(
@@ -58,7 +57,6 @@ class ChamadosList extends StatelessWidget {
                     autofocus: false,
                   ),
                 ),
-                // Lista
                 Expanded(
                   child: listaFiltrada != null && listaParaExibir.isEmpty
                       ? _onListEmpty(message: "Nenhum resultado encontrado")
@@ -79,7 +77,7 @@ class ChamadosList extends StatelessWidget {
                                   ),
                                   backgroudColor: Color(0x27002AFF),
                                   child: SizedBox(
-                                    height: 150,
+                                    height: item['resolvido'] ? 150 : 130,
                                     child: Padding(
                                       padding: const EdgeInsets.all(8.0),
                                       child: Row(
@@ -118,6 +116,14 @@ class ChamadosList extends StatelessWidget {
                                                     color: Color(0xAE002AFF),
                                                   ),
                                                 ),
+                                                if (item['resolvido'])
+                                                  Text(
+                                                    "Fechado por: ${getValueOrDefault(item['pessoa_fechado'])}",
+                                                    style: TextStyle(
+                                                      fontSize: 18,
+                                                      color: Color(0xAE002AFF),
+                                                    ),
+                                                  ),
                                               ],
                                             ),
                                           ),

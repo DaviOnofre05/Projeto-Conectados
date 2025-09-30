@@ -25,14 +25,30 @@ class ChamadoRepository extends ChangeNotifier {
     listaChamadosAbertos.addAll(
       response.where((e) => e["resolvido"] == false).toList(),
     );
-    listaChamadosFechados.addAll(
-      response.where((e) => e["resolvido"] == true).toList(),
-    );
+    for (var i in response.where((e) => e["resolvido"] == true).toList()) {
+      final res = await _supabase
+          .from('rel_pessoa_chamado_resolvido')
+          .select('pessoas(nome)')
+          .eq('id_chamado', i['id'])
+          .single();
+      final newMap = Map<String, dynamic>.from(i);
+      newMap['pessoa_fechado'] = res['pessoas']['nome'];
+      listaChamadosFechados.add(newMap);
+    }
     notifyListeners();
   }
 
   Future<void> close(String id) async {
+    final id_person_close = await _supabase
+        .from('pessoas')
+        .select('id')
+        .eq('id_auth', _supabase.auth.currentUser!.id)
+        .single();
     await _supabase.from('chamados').update({'resolvido': true}).eq("id", id);
+    await _supabase.from('rel_pessoa_chamado_resolvido').insert({
+      'id_chamado': id,
+      'id_pessoa': id_person_close['id'],
+    });
     await select();
   }
 
@@ -42,7 +58,6 @@ class ChamadoRepository extends ChangeNotifier {
         .select('id')
         .eq('id_auth', _supabase.auth.currentUser!.id)
         .single();
-
     await _supabase.from('chamados').insert({
       'id_autor': id_autor['id'],
       'id_lugar': data["id_lugar"],
