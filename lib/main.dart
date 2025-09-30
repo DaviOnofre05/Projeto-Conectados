@@ -38,10 +38,3 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-
-class defaultSettings {
-  // static String defaultUser = "";
-  // static String defaultPassword = "";
-  static String defaultUser = "davionofre1@gmail.com";
-  static String defaultPassword = "teste123";
-}

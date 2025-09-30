@@ -12,3 +12,8 @@ void setup() {
   getIt.registerSingleton<PlacesRepository>(PlacesRepository());
   getIt.registerSingleton<PeopleRepository>(PeopleRepository());
 }
+
+class defaultSettings {
+  static String defaultUser = "";
+  static String defaultPassword = "";
+}

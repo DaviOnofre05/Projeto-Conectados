@@ -1,4 +1,4 @@
-import 'package:app_conectados/main.dart';
+import 'package:app_conectados/config.dart';
 import 'package:app_conectados/models/login_model.dart';
 import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
