@@ -30,9 +30,9 @@ class ChamadoRepository extends ChangeNotifier {
           .from('rel_pessoa_chamado_resolvido')
           .select('pessoas(nome)')
           .eq('id_chamado', i['id'])
-          .single();
+          .maybeSingle();
       final newMap = Map<String, dynamic>.from(i);
-      newMap['pessoa_fechado'] = res['pessoas']['nome'];
+      newMap['pessoa_fechado'] = res?['pessoas']['nome'];
       listaChamadosFechados.add(newMap);
     }
     notifyListeners();
@@ -58,6 +58,8 @@ class ChamadoRepository extends ChangeNotifier {
         .select('id')
         .eq('id_auth', _supabase.auth.currentUser!.id)
         .single();
+    print("autor:$id_autor");
+    print(" data $data");
     await _supabase.from('chamados').insert({
       'id_autor': id_autor['id'],
       'id_lugar': data["id_lugar"],

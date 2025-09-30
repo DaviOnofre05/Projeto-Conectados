@@ -125,6 +125,7 @@ class _ItemPageState extends State<ItemPage> {
           backgroundColor: Colors.red,
           context: context,
         );
+        print(e.message);
       } catch (e) {
         if (!mounted) return;
         CustomPopupAlert.snackBar(
