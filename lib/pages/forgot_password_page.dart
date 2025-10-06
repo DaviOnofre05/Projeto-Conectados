@@ -15,7 +15,7 @@ class ForgotPasswordPage extends StatefulWidget {
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final email = TextEditingController();
   final _supabase = Supabase.instance.client;
-  final String _urlApp = "http://localhost:50151//update_password";
+  final String _urlApp = "https://conectados-ad74f.web.app";
 
   bool _isLoading = false;
 

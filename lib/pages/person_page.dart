@@ -5,7 +5,6 @@ import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PersonPage extends StatefulWidget {
   const PersonPage({super.key, this.idPerson});
