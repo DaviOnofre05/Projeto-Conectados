@@ -30,7 +30,6 @@ class _PlacePageState extends State<PlacePage> {
     try {
       await repository.select();
     } catch (e) {
-      print("Erro ao buscar lugares: $e");
       if (mounted) {
         CustomPopupAlert.snackBar(
           "Erro ao carregar os locais",

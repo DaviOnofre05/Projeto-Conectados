@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:app_conectados/config.dart';
 import 'package:app_conectados/repository/chamado_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
@@ -8,6 +10,7 @@ import 'package:app_conectados/widgets/custom_selector_input.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../widgets/app_navigation.dart';
@@ -26,6 +29,9 @@ class _ItemPageState extends State<ItemPage> {
   String? selectedPlace;
   String? selectedUrgency;
   bool isClosed = false;
+  XFile? _pickedFile;
+  Uint8List? _pickedBytes;
+  String? imagemUrl;
   final TextEditingController date = TextEditingController();
   final TextEditingController observation = TextEditingController();
   final TextEditingController nrChamado = TextEditingController();
@@ -40,6 +46,13 @@ class _ItemPageState extends State<ItemPage> {
   void initState() {
     super.initState();
     _loadInitialData();
+  }
+
+  void _handleImageSelection(XFile file, Uint8List bytes) {
+    setState(() {
+      _pickedFile = file;
+      _pickedBytes = bytes;
+    });
   }
 
   Future<void> _loadInitialData() async {
@@ -81,7 +94,7 @@ class _ItemPageState extends State<ItemPage> {
     final response = await _supabase
         .from('chamados')
         .select(
-          'id_lugar, id_nivel, data_ocorrido, observacao, nr_chamado, resolvido',
+          'id_lugar, id_nivel, data_ocorrido, observacao, nr_chamado, resolvido, imagem_url',
         )
         .eq('id', id)
         .single();
@@ -94,6 +107,7 @@ class _ItemPageState extends State<ItemPage> {
     date.text = formatDate(str2Date(data['data_ocorrido']), "dd/MM/yyyy");
     nrChamado.text = data['nr_chamado'].toString();
     isClosed = data["resolvido"];
+    imagemUrl = data["imagem_url"];
   }
 
   Future<void> _addChamado() async {
@@ -110,6 +124,8 @@ class _ItemPageState extends State<ItemPage> {
           "id_nivel": selectedUrgency,
           "observacao": observation.text,
           "data_ocorrido": formatDateToBD(date.text),
+          "image_file": _pickedFile,
+          "image_bytes": _pickedBytes,
         });
         if (!mounted) return;
         CustomPopupAlert.snackBar(
@@ -125,7 +141,6 @@ class _ItemPageState extends State<ItemPage> {
           backgroundColor: Colors.red,
           context: context,
         );
-        print(e.message);
       } catch (e) {
         if (!mounted) return;
         CustomPopupAlert.snackBar(
@@ -147,6 +162,9 @@ class _ItemPageState extends State<ItemPage> {
           "id_nivel": selectedUrgency,
           "observacao": observation.text,
           "data_ocorrido": formatDateToBD(date.text),
+          "imagem_url": imagemUrl,
+          "image_file": _pickedFile,
+          "image_bytes": _pickedBytes,
         });
         if (!mounted) return;
         CustomPopupAlert.snackBar(
@@ -302,7 +320,12 @@ class _ItemPageState extends State<ItemPage> {
                     controller: date,
                   ),
                   const SizedBox(height: 16),
-                  CustomImagePicker(enabled: !isClosed, height: 300),
+                  CustomImagePicker(
+                    enabled: !isClosed,
+                    height: 300,
+                    onImageSelected: _handleImageSelection,
+                    initialValue: imagemUrl?.isEmpty ?? true ? null : imagemUrl,
+                  ),
                 ],
               ),
             ),

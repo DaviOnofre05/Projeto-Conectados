@@ -1,5 +1,9 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:path/path.dart' as p;
 
 class ChamadoRepository extends ChangeNotifier {
   final List<Map<String, dynamic>> listaChamadosAbertos = [];
@@ -58,19 +62,43 @@ class ChamadoRepository extends ChangeNotifier {
         .select('id')
         .eq('id_auth', _supabase.auth.currentUser!.id)
         .single();
-    print("autor:$id_autor");
-    print(" data $data");
-    await _supabase.from('chamados').insert({
-      'id_autor': id_autor['id'],
-      'id_lugar': data["id_lugar"],
-      'id_nivel': data["id_nivel"],
-      'observacao': data["observacao"],
-      'data_ocorrido': data["data_ocorrido"],
-    });
+    final res = await _supabase
+        .from('chamados')
+        .insert({
+          'id_autor': id_autor['id'],
+          'id_lugar': data["id_lugar"],
+          'id_nivel': data["id_nivel"],
+          'observacao': data["observacao"],
+          'data_ocorrido': data["data_ocorrido"],
+        })
+        .select('id')
+        .single();
+
+    final novoChamadoId = res['id'];
+
+    if (data["image_file"] != null && data["image_bytes"] != null) {
+      final String _imageUrl = await _getImageUrl(
+        data["image_file"] as XFile,
+        data["image_bytes"] as Uint8List,
+        novoChamadoId,
+      );
+
+      data["imagem_url"] = _imageUrl;
+
+      await update(novoChamadoId, data);
+    }
     await select();
   }
 
   Future<void> update(String id, Map<String, dynamic> data) async {
+    if (data["image_file"] != null && data["image_bytes"] != null) {
+      final String _imageUrl = await _getImageUrl(
+        data["image_file"] as XFile,
+        data["image_bytes"] as Uint8List,
+        id,
+      );
+      data["imagem_url"] = _imageUrl;
+    }
     await _supabase
         .from('chamados')
         .update({
@@ -78,7 +106,34 @@ class ChamadoRepository extends ChangeNotifier {
           'id_nivel': data["id_nivel"],
           'observacao': data["observacao"],
           'data_ocorrido': data["data_ocorrido"],
+          'imagem_url': data["imagem_url"],
         })
         .eq("id", id);
+  }
+
+  Future<String> _getImageUrl(
+    XFile _imageFile,
+    Uint8List _imageBytes,
+    String _chamadoId,
+  ) async {
+    final fileExtension = p.extension(_imageFile.name);
+    final fileName =
+        '${_chamadoId}_${DateTime.now().microsecondsSinceEpoch}$fileExtension';
+    final storagePath = 'chamados/$_chamadoId/$fileName';
+    await _supabase.storage
+        .from('imagens')
+        .uploadBinary(
+          storagePath,
+          _imageBytes,
+          fileOptions: FileOptions(
+            cacheControl: '3600',
+            contentType: _imageFile.mimeType,
+          ),
+        );
+    final _imageUrl = _supabase.storage
+        .from('imagens')
+        .getPublicUrl(storagePath);
+
+    return _imageUrl;
   }
 }

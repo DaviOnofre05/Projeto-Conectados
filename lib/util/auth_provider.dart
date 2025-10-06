@@ -60,9 +60,6 @@ class AuthProvider extends ChangeNotifier {
     try {
       await _supabase.auth.signOut();
       notifyListeners();
-    } on AuthException catch (e) {
-      // Handle logout error if necessary
-      debugPrint('Logout error: ${e.message}');
-    }
+    } on AuthException catch (e) {}
   }
 }
