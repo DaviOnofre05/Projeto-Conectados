@@ -38,22 +38,23 @@ class _ConfigPageState extends State<ConfigPage> {
         title: 'Sair da conta',
         onTap: _logout,
       ),
-      OptionItem(
-        icon: Icons.warning_amber_rounded,
-        title: 'Nível de Ocorrência',
-        onTap: () => context.go(Routes.urgencyPath()),
-      ),
-      OptionItem(
-        icon: Icons.place_outlined,
-        title: 'Lugares',
-        onTap: () => context.go(Routes.placesPath()),
-      ),
-      if (admin)
+      if (admin) ...[
+        OptionItem(
+          icon: Icons.warning_amber_rounded,
+          title: 'Nível de Ocorrência',
+          onTap: () => context.go(Routes.urgencyPath()),
+        ),
+        OptionItem(
+          icon: Icons.place_outlined,
+          title: 'Lugares',
+          onTap: () => context.go(Routes.placesPath()),
+        ),
         OptionItem(
           icon: Icons.place_outlined,
           title: 'Pessoas Admins',
           onTap: () => context.go(Routes.peoplePath()),
         ),
+      ],
     ];
 
     return Scaffold(

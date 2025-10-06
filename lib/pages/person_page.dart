@@ -5,6 +5,7 @@ import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PersonPage extends StatefulWidget {
   const PersonPage({super.key, this.idPerson});
@@ -24,6 +25,7 @@ class _Persontate extends State<PersonPage> {
     if (widget.idPerson?.isEmpty ?? true) return;
     try {
       await repository.selectId(widget.idPerson!);
+      setState(() {});
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -42,13 +44,21 @@ class _Persontate extends State<PersonPage> {
     _select();
   }
 
-  Future<void> _update(String? name) async {
+  @override
+  void dispose() {
+    super.dispose();
+    repository.name.clear();
+    repository.email.clear();
+    repository.admin = false;
+  }
+
+  Future<void> _update(String? name, bool admin) async {
     if (name?.isEmpty ?? true) return;
     setState(() {
       isLoading = true;
     });
     try {
-      await repository.update(widget.idPerson!, name!);
+      await repository.update(widget.idPerson!, name!, admin);
       setState(() {
         isLoading = false;
       });
@@ -133,13 +143,31 @@ class _Persontate extends State<PersonPage> {
             label: "Email",
             style: const TextStyle(color: Colors.black),
           ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 32),
+            child: Row(
+              children: [
+                Switch(
+                  value: repository.admin,
+                  onChanged: (value) {
+                    setState(() {
+                      repository.admin = value;
+                    });
+                  },
+                ),
+                Text(repository.admin ? "Admin" : "Não Admin"),
+              ],
+            ),
+          ),
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOut,
             width: buttonWidth,
             height: 48,
             child: ElevatedButton(
-              onPressed: isLoading ? null : () => _update(repository.name.text),
+              onPressed: isLoading
+                  ? null
+                  : () => _update(repository.name.text, repository.admin),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),

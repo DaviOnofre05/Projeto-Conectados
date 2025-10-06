@@ -15,7 +15,7 @@ class ForgotPasswordPage extends StatefulWidget {
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final email = TextEditingController();
   final _supabase = Supabase.instance.client;
-  final String _urlApp = "https://conectados-ad74f.web.app";
+  final String _urlApp = "http://localhost:50151//update_password";
 
   bool _isLoading = false;
 
@@ -46,6 +46,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
         email.text.trim(),
         redirectTo: _urlApp,
       );
+      if (!mounted) return;
       CustomPopupAlert.snackBar(
         "Um link de redefinição de senha foi enviado para o e-mail fornecido.",
         backgroundColor: Theme.of(context).colorScheme.primary,

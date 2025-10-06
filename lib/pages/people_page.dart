@@ -27,7 +27,7 @@ class _PeoplePageState extends State<PeoplePage> {
       });
     }
     try {
-     await repository.select();
+      await repository.select();
     } catch (e) {
       if (mounted) {
         CustomPopupAlert.snackBar(
@@ -111,14 +111,16 @@ class _PeoplePageState extends State<PeoplePage> {
                       ? ListView.builder(
                           itemCount: repository.people.length,
                           itemBuilder: (context, index) {
-                            Map<String, dynamic> item = repository.people[index];
+                            Map<String, dynamic> item =
+                                repository.people[index];
 
                             return Padding(
                               padding: const EdgeInsets.all(
                                 8,
                               ).copyWith(top: 16),
                               child: InkWell(
-                                onTap: () => _goTo(Routes.personPath(item["id"])),
+                                onTap: () =>
+                                    _goTo(Routes.personPath(item["id"])),
                                 child: ChamadoModel(
                                   hasBorder: false,
                                   borderRadius: BorderRadius.all(
@@ -147,6 +149,15 @@ class _PeoplePageState extends State<PeoplePage> {
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
+                                              trailing: item["admin"]
+                                                  ? Tooltip(
+                                                      message: "Admin",
+                                                      child: Icon(
+                                                        Icons
+                                                            .admin_panel_settings_outlined,
+                                                      ),
+                                                    )
+                                                  : null,
                                             ),
                                           ),
                                         ],
@@ -169,7 +180,8 @@ class _PeoplePageState extends State<PeoplePage> {
                                 8,
                               ).copyWith(top: 16),
                               child: InkWell(
-                                onTap: () => _goTo(Routes.personPath(item["id"])),
+                                onTap: () =>
+                                    _goTo(Routes.personPath(item["id"])),
                                 child: ChamadoModel(
                                   hasBorder: false,
                                   borderRadius: BorderRadius.all(

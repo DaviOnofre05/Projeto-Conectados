@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:path/path.dart' as p;
@@ -77,14 +78,6 @@ class ChamadoRepository extends ChangeNotifier {
     final novoChamadoId = res['id'];
 
     if (data["image_file"] != null && data["image_bytes"] != null) {
-      final String _imageUrl = await _getImageUrl(
-        data["image_file"] as XFile,
-        data["image_bytes"] as Uint8List,
-        novoChamadoId,
-      );
-
-      data["imagem_url"] = _imageUrl;
-
       await update(novoChamadoId, data);
     }
     await select();
@@ -116,6 +109,8 @@ class ChamadoRepository extends ChangeNotifier {
     Uint8List _imageBytes,
     String _chamadoId,
   ) async {
+    final compressedImage = await _compressImageToMaxSize(_imageBytes);
+
     final fileExtension = p.extension(_imageFile.name);
     final fileName =
         '${_chamadoId}_${DateTime.now().microsecondsSinceEpoch}$fileExtension';
@@ -124,7 +119,7 @@ class ChamadoRepository extends ChangeNotifier {
         .from('imagens')
         .uploadBinary(
           storagePath,
-          _imageBytes,
+          compressedImage!,
           fileOptions: FileOptions(
             cacheControl: '3600',
             contentType: _imageFile.mimeType,
@@ -135,5 +130,29 @@ class ChamadoRepository extends ChangeNotifier {
         .getPublicUrl(storagePath);
 
     return _imageUrl;
+  }
+
+  Future<Uint8List?> _compressImageToMaxSize(Uint8List imageBytes) async {
+    const int maxBytes = 102400;
+    const int minQuality = 5;
+
+    Uint8List? compressedImage = imageBytes;
+    int currentQuality = 80;
+    while (compressedImage!.lengthInBytes > maxBytes &&
+        currentQuality > minQuality) {
+      currentQuality -= 10;
+      if (currentQuality < minQuality) {
+        currentQuality = minQuality;
+      }
+      compressedImage = await FlutterImageCompress.compressWithList(
+        imageBytes,
+        quality: currentQuality,
+      );
+      if (currentQuality == minQuality &&
+          compressedImage.lengthInBytes > maxBytes) {
+        return compressedImage;
+      }
+    }
+    return compressedImage;
   }
 }

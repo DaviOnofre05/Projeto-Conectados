@@ -10,6 +10,7 @@ import 'package:app_conectados/pages/person_page.dart';
 import 'package:app_conectados/pages/places_page.dart';
 import 'package:app_conectados/pages/register_page.dart';
 import 'package:app_conectados/pages/splash_page.dart';
+import 'package:app_conectados/pages/update_password_page.dart';
 import 'package:app_conectados/pages/urgency_levels_page.dart';
 import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
@@ -22,6 +23,7 @@ abstract final class Routes {
   static const splash = '/';
   static const login = '/login';
   static const forgetPass = '/forget-password';
+  static const updatePass = '/update-password';
   static const register = '/register';
 
   static const home = '/home';
@@ -84,6 +86,10 @@ final router = GoRouter(
     GoRoute(
       path: Routes.forgetPass,
       builder: (context, state) => const ForgotPasswordPage(),
+    ),
+    GoRoute(
+      path: Routes.updatePass,
+      builder: (context, state) => const UpdatePasswordPage(),
     ),
     GoRoute(
       path: Routes.register,

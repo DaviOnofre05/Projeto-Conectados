@@ -5,11 +5,12 @@ class PeopleRepository extends ChangeNotifier {
   List<Map<String, dynamic>> people = [];
   TextEditingController name = TextEditingController();
   TextEditingController email = TextEditingController();
+  bool admin = false;
 
   final _supabase = Supabase.instance.client;
 
   Future<void> select() async {
-    final response =await _supabase
+    final response = await _supabase
         .from("pessoas")
         .select("id, nome, admin, email");
     if (response.isEmpty) return;
@@ -18,10 +19,10 @@ class PeopleRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> update(String id, String name) async {
+  Future<void> update(String id, String name, bool admin) async {
     await await _supabase
         .from("pessoas")
-        .update({"nome": name})
+        .update({"nome": name, "admin": admin})
         .eq("id", id);
     await select();
   }
@@ -34,5 +35,6 @@ class PeopleRepository extends ChangeNotifier {
         .single();
     name.text = data["nome"];
     email.text = data["email"];
+    admin = data["admin"];
   }
 }

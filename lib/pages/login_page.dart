@@ -71,7 +71,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   void forgotPassword() {
-    // context.go(Routes.forgotPass);
+    context.go(Routes.forgetPass);
   }
 
   void _register() {
