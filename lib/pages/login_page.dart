@@ -27,8 +27,8 @@ class _LoginPageState extends State<LoginPage> {
   void initState() {
     super.initState();
     _registerRecognizer = TapGestureRecognizer()..onTap = _register;
-    user.text = defaultSettings.defaultUser;
-    password.text = defaultSettings.defaultPassword;
+    user.text = DefaultSettings.defaultUser;
+    password.text = DefaultSettings.defaultPassword;
   }
 
   @override

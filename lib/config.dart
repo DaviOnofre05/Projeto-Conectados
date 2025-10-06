@@ -13,7 +13,7 @@ void setup() {
   getIt.registerSingleton<PeopleRepository>(PeopleRepository());
 }
 
-class defaultSettings {
-  static String defaultUser = "davionofre1@gmail.com";
-  static String defaultPassword = "teste123";
+class DefaultSettings {
+  static String defaultUser = "";
+  static String defaultPassword = "";
 }
