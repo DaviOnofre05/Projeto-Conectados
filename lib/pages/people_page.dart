@@ -149,15 +149,6 @@ class _PeoplePageState extends State<PeoplePage> {
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
-                                              trailing: item["admin"]
-                                                  ? Tooltip(
-                                                      message: "Admin",
-                                                      child: Icon(
-                                                        Icons
-                                                            .admin_panel_settings_outlined,
-                                                      ),
-                                                    )
-                                                  : null,
                                             ),
                                           ),
                                         ],

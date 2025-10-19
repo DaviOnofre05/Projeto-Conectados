@@ -318,6 +318,7 @@ class _ItemPageState extends State<ItemPage> {
                     textAlign: TextAlign.left,
                     label: "Quando aconteceu",
                     controller: date,
+                    lastDate: DateTime.now(),
                   ),
                   const SizedBox(height: 16),
                   CustomImagePicker(

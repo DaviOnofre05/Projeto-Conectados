@@ -2,6 +2,7 @@ import 'package:app_conectados/config.dart';
 import 'package:app_conectados/repository/people_repository.dart';
 import 'package:app_conectados/util/color_extensions.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
+import 'package:app_conectados/widgets/custom_selector_input.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +30,7 @@ class _Persontate extends State<PersonPage> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text("Erro ao carregar o pessoa"),
+            content: Text("Erro ao carregar o pessoa: e"),
             backgroundColor: Colors.red,
           ),
         );
@@ -48,16 +49,16 @@ class _Persontate extends State<PersonPage> {
     super.dispose();
     repository.name.clear();
     repository.email.clear();
-    repository.admin = false;
+    repository.listGroupPermissions = [];
   }
 
-  Future<void> _update(String? name, bool admin) async {
+  Future<void> _update(String? name) async {
     if (name?.isEmpty ?? true) return;
     setState(() {
       isLoading = true;
     });
     try {
-      await repository.update(widget.idPerson!, name!, admin);
+      await repository.update(widget.idPerson!, name!);
       setState(() {
         isLoading = false;
       });
@@ -78,10 +79,7 @@ class _Persontate extends State<PersonPage> {
         : screenWidth * 0.3;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text("Adicionar local"),
-        backgroundColor: Color(0x27002AFF),
-      ),
+      appBar: AppBar(title: Text("Pessoa"), backgroundColor: Color(0x27002AFF)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -142,21 +140,26 @@ class _Persontate extends State<PersonPage> {
             label: "Email",
             style: const TextStyle(color: Colors.black),
           ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 32),
-            child: Row(
-              children: [
-                Switch(
-                  value: repository.admin,
-                  onChanged: (value) {
-                    setState(() {
-                      repository.admin = value;
-                    });
-                  },
-                ),
-                Text(repository.admin ? "Admin" : "Não Admin"),
-              ],
-            ),
+          CustomSelectorInput(
+            borderRadius: BorderRadius.all(Radius.circular(16)),
+            underline: SizedBox(),
+            padding: EdgeInsets.all(8),
+            value: repository.groupPermission,
+            hint: Text("Selecione a urgência"),
+            isExpanded: true,
+            items: repository.listGroupPermissions.map((
+              Map<String, dynamic> option,
+            ) {
+              return DropdownMenuItem<String>(
+                value: option["id"],
+                child: Text(option["nome"]),
+              );
+            }).toList(),
+            onChanged: (value) {
+              setState(() {
+                repository.groupPermission = value!;
+              });
+            },
           ),
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
@@ -164,9 +167,7 @@ class _Persontate extends State<PersonPage> {
             width: buttonWidth,
             height: 48,
             child: ElevatedButton(
-              onPressed: isLoading
-                  ? null
-                  : () => _update(repository.name.text, repository.admin),
+              onPressed: isLoading ? null : () => _update(repository.name.text),
               style: ElevatedButton.styleFrom(
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8),

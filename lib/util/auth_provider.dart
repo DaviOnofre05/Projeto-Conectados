@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthProvider extends ChangeNotifier {
   final _supabase = Supabase.instance.client;
+  List<dynamic> _listPermissions = [];
 
   AuthProvider._() {
     _supabase.auth.onAuthStateChange.listen((data) {
@@ -18,13 +19,23 @@ class AuthProvider extends ChangeNotifier {
     return session != null;
   }
 
-  Future<bool> get adminPerson async {
-    final admin = await _supabase
+  bool hasPermission(dynamic idPermission) {
+    return _listPermissions.contains(idPermission);
+  }
+
+  Future<void> getListPermissions() async {
+    final idGrupoPermissao = await _supabase
         .from('pessoas')
-        .select('admin')
+        .select('id_grupo_permissao')
         .eq('id_auth', _supabase.auth.currentUser!.id)
         .single();
-    return admin["admin"];
+    final permission = await _supabase
+        .from('rel_grupo_permissao')
+        .select('permissoes(id_permissao)')
+        .eq('id_grupo_permissao', idGrupoPermissao["id_grupo_permissao"]);
+    _listPermissions = permission
+        .map((e) => e["permissoes"]["id_permissao"])
+        .toList();
   }
 
   Future<bool> login(
@@ -37,9 +48,11 @@ class AuthProvider extends ChangeNotifier {
         email: email.trim(),
         password: password,
       );
+      getListPermissions();
       notifyListeners();
       return true;
     } on AuthException catch (e) {
+      if (!context.mounted) return false;
       CustomPopupAlert.snackBar(
         e.message,
         backgroundColor: Theme.of(context).colorScheme.error,
@@ -47,6 +60,7 @@ class AuthProvider extends ChangeNotifier {
       );
       return false;
     } catch (e) {
+      if (!context.mounted) return false;
       CustomPopupAlert.snackBar(
         "Ocorreu um erro inesperado. Tente novamente.",
         backgroundColor: Theme.of(context).colorScheme.error,
@@ -58,6 +72,7 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> logout() async {
     try {
+      _listPermissions = [];
       await _supabase.auth.signOut();
       notifyListeners();
     } on AuthException catch (e) {}
