@@ -5,6 +5,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 class AuthProvider extends ChangeNotifier {
   final _supabase = Supabase.instance.client;
   List<dynamic> _listPermissions = [];
+  TextEditingController userName = TextEditingController();
+  TextEditingController userId = TextEditingController();
 
   AuthProvider._() {
     _supabase.auth.onAuthStateChange.listen((data) {
@@ -21,6 +23,16 @@ class AuthProvider extends ChangeNotifier {
 
   bool hasPermission(dynamic idPermission) {
     return _listPermissions.contains(idPermission);
+  }
+
+  Future<void> _getUser() async {
+    final _user = await _supabase
+        .from('pessoas')
+        .select('*')
+        .eq('id_auth', _supabase.auth.currentUser!.id)
+        .single();
+    userName.text = _user['nome'];
+    userId.text = _user['id'];
   }
 
   Future<void> getListPermissions() async {
@@ -50,6 +62,7 @@ class AuthProvider extends ChangeNotifier {
       );
       getListPermissions();
       notifyListeners();
+      _getUser();
       return true;
     } on AuthException catch (e) {
       if (!context.mounted) return false;
@@ -70,11 +83,19 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> logout() async {
+  Future<void> logout(BuildContext context) async {
     try {
       _listPermissions = [];
+      userName.clear();
       await _supabase.auth.signOut();
       notifyListeners();
-    } on AuthException catch (e) {}
+    } on AuthException catch (e) {
+      if (!context.mounted) return;
+      CustomPopupAlert.snackBar(
+        e.message,
+        backgroundColor: Colors.red,
+        context: context,
+      );
+    }
   }
 }

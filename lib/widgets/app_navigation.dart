@@ -37,25 +37,20 @@ abstract final class Routes {
 
   //Places
   static const places = 'places';
-
   static String placesPath() => '$config/$places';
   static const place = 'place/:id';
-
   static String placePath([String? id = "Novo Lugar"]) =>
       '$config/$places/place/$id';
 
   //Urgency
   static const urgency = 'urgency-levels';
-
   static String urgencyPath() => '$config/$urgency';
   static const urgencyLevel = 'level/:id';
-
   static String urgencyLevelPath([String? id = "Novo Nível"]) =>
       '$config/$urgency/level/$id';
 
   //People
   static const people = 'people';
-
   static String peoplePath() => '$config/$people';
   static const person = 'person/:id';
 
@@ -180,7 +175,10 @@ final router = GoRouter(
                       path: Routes.person,
                       builder: (BuildContext context, GoRouterState state) {
                         final String id = state.pathParameters['id']!;
-                        return PersonPage(idPerson: id);
+                        final String perfil =
+                            (state.extra as String?) ?? 'false';
+
+                        return PersonPage(idPerson: id, perfil: perfil);
                       },
                     ),
                   ],

@@ -21,7 +21,26 @@ class _ConfigPageState extends State<ConfigPage> {
 
   Future<void> _logout() async {
     context.go(Routes.login);
-    await AuthProvider.instance.logout();
+    await AuthProvider.instance.logout(context);
+  }
+
+  Future<void> _onRefresh() async {
+    await AuthProvider.instance.getListPermissions();
+    setState(() {});
+  }
+
+  void _handleMenuSelection(String value) {
+    switch (value) {
+      case 'perfil':
+        context.go(
+          Routes.personPath(AuthProvider.instance.userId.text),
+          extra: 'true',
+        );
+        break;
+      case 'sair':
+        _logout();
+        break;
+    }
   }
 
   @override
@@ -30,44 +49,88 @@ class _ConfigPageState extends State<ConfigPage> {
       appBar: AppBar(
         title: const Text('Configurações'),
         backgroundColor: const Color(0x27002AFF),
-      ),
-      body: ListenableBuilder(
-        listenable: permissionsRepository,
-        builder: (context, _) {
-          AuthProvider.instance.getListPermissions();
-          final List<OptionItem> _myOptions = [
-            OptionItem(
-              icon: Icons.logout_outlined,
-              title: 'Sair da conta',
-              onTap: _logout,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: PopupMenuButton<String>(
+              onSelected: _handleMenuSelection,
+              tooltip: 'Menu de Opções',
+              offset: const Offset(0, 40),
+              itemBuilder: (BuildContext context) => [
+                PopupMenuItem<String>(
+                  value: 'perfil',
+                  child: Text(AuthProvider.instance.userName.text),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'sair',
+                  child: Row(
+                    children: [
+                      Icon(Icons.logout, color: Colors.black54),
+                      SizedBox(width: 10),
+                      Text('Sair'),
+                    ],
+                  ),
+                ),
+              ],
+              child: CircleAvatar(
+                radius: 24,
+                backgroundColor: Color(0xFF002AFF),
+                child: Icon(Icons.person, color: Colors.white, size: 20),
+              ),
             ),
-            if (AuthProvider.instance.hasPermission(1002))
-              OptionItem(
-                icon: Icons.warning_amber_rounded,
-                title: 'Nível de Ocorrência',
-                onTap: () => context.go(Routes.urgencyPath()),
-              ),
-            if (AuthProvider.instance.hasPermission(1001))
-              OptionItem(
-                icon: Icons.place_outlined,
-                title: 'Lugares',
-                onTap: () => context.go(Routes.placesPath()),
-              ),
-            if (AuthProvider.instance.hasPermission(1003))
-              OptionItem(
-                icon: Icons.person_2_outlined,
-                title: 'Pessoas',
-                onTap: () => context.go(Routes.peoplePath()),
-              ),
-            if (AuthProvider.instance.hasPermission(1004))
-              OptionItem(
-                icon: Icons.admin_panel_settings_outlined,
-                title: 'Perfil de Permissões',
-                onTap: () => context.go(Routes.permissionsPath()),
-              ),
-          ];
-          return ListOptionItems(options: _myOptions);
-        },
+          ),
+        ],
+      ),
+      body: RefreshIndicator(
+        onRefresh: _onRefresh,
+        child: ListenableBuilder(
+          listenable: permissionsRepository,
+          builder: (context, _) {
+            AuthProvider.instance.getListPermissions();
+            final List<OptionItem> _myOptions = [
+              if (AuthProvider.instance.hasPermission(1002))
+                OptionItem(
+                  icon: Icons.warning_amber_rounded,
+                  title: 'Nível de Ocorrência',
+                  onTap: () => context.go(Routes.urgencyPath()),
+                ),
+              if (AuthProvider.instance.hasPermission(1001))
+                OptionItem(
+                  icon: Icons.place_outlined,
+                  title: 'Lugares',
+                  onTap: () => context.go(Routes.placesPath()),
+                ),
+              if (AuthProvider.instance.hasPermission(1003))
+                OptionItem(
+                  icon: Icons.person_2_outlined,
+                  title: 'Pessoas',
+                  onTap: () => context.go(Routes.peoplePath()),
+                ),
+              if (AuthProvider.instance.hasPermission(1004))
+                OptionItem(
+                  icon: Icons.admin_panel_settings_outlined,
+                  title: 'Perfil de Permissões',
+                  onTap: () => context.go(Routes.permissionsPath()),
+                ),
+            ];
+            if (_myOptions.isEmpty) {
+              return _onListEmpty(message: "Nenhuma ação disponível!");
+            }
+            return ListOptionItems(options: _myOptions);
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _onListEmpty({String message = "Nenhum resultado encontrado."}) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, size: 44),
+          Text(message, style: TextStyle(fontSize: 20, color: Colors.grey)),
+        ],
       ),
     );
   }

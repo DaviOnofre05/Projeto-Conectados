@@ -8,6 +8,7 @@ final class Tabs extends StatefulWidget {
   final Color labelColor;
   final Color indicatorColor;
   final Function(int)? onTabChanged;
+  final bool isScrollable;
 
   const Tabs({
     super.key,
@@ -18,6 +19,7 @@ final class Tabs extends StatefulWidget {
     required this.labelColor,
     required this.indicatorColor,
     this.onTabChanged,
+    this.isScrollable = false,
   });
 
   @override
@@ -56,11 +58,9 @@ class _TabsState extends State<Tabs> with SingleTickerProviderStateMixin {
           tabs: widget.listTabs,
           labelColor: widget.labelColor,
           indicatorColor: widget.indicatorColor,
+          isScrollable: widget.isScrollable,
         ),
-        body: TabBarView(
-          controller: _tabController,
-          children: widget.listBody,
-        ),
+        body: TabBarView(controller: _tabController, children: widget.listBody),
         floatingActionButton: widget.floatingActionButton,
       ),
     );

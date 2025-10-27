@@ -1,5 +1,6 @@
 import 'package:app_conectados/config.dart';
 import 'package:app_conectados/repository/people_repository.dart';
+import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/util/color_extensions.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_selector_input.dart';
@@ -8,9 +9,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 class PersonPage extends StatefulWidget {
-  const PersonPage({super.key, this.idPerson});
+  const PersonPage({super.key, this.idPerson, required this.perfil});
 
   final String? idPerson;
+  final String perfil;
 
   @override
   State<PersonPage> createState() => _Persontate();
@@ -24,6 +26,7 @@ class _Persontate extends State<PersonPage> {
   Future<void> _select() async {
     if (widget.idPerson?.isEmpty ?? true) return;
     try {
+      debugPrint("Entrou no select");
       await repository.selectId(widget.idPerson!);
       setState(() {});
     } catch (e) {
@@ -79,7 +82,20 @@ class _Persontate extends State<PersonPage> {
         : screenWidth * 0.3;
 
     return Scaffold(
-      appBar: AppBar(title: Text("Pessoa"), backgroundColor: Color(0x27002AFF)),
+      appBar: AppBar(
+        title: Text("Pessoa"),
+        backgroundColor: Color(0x27002AFF),
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back),
+          onPressed: () {
+            if (widget.perfil == 'true') {
+              context.go(Routes.config);
+            } else {
+              context.go(Routes.peoplePath());
+            }
+          },
+        ),
+      ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -140,12 +156,14 @@ class _Persontate extends State<PersonPage> {
             label: "Email",
             style: const TextStyle(color: Colors.black),
           ),
+          Text('Permissões', textAlign: TextAlign.start),
           CustomSelectorInput(
+            enabled: AuthProvider.instance.hasPermission(1004),
             borderRadius: BorderRadius.all(Radius.circular(16)),
             underline: SizedBox(),
             padding: EdgeInsets.all(8),
             value: repository.groupPermission,
-            hint: Text("Selecione a urgência"),
+            hint: Text("Selecione uma permissão"),
             isExpanded: true,
             items: repository.listGroupPermissions.map((
               Map<String, dynamic> option,
