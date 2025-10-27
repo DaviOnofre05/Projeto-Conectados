@@ -1,3 +1,4 @@
+import 'package:app_conectados/util/user_preferences.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -35,6 +36,14 @@ class AuthProvider extends ChangeNotifier {
     userId.text = _user['id'];
   }
 
+  Future<void> _verificaEmail(String email) async {
+    final emailSalvo = await UserPreferences.getEmail();
+    if (email == emailSalvo) {
+      return;
+    }
+    await UserPreferences.saveEmail(email);
+  }
+
   Future<void> getListPermissions() async {
     final idGrupoPermissao = await _supabase
         .from('pessoas')
@@ -63,6 +72,7 @@ class AuthProvider extends ChangeNotifier {
       getListPermissions();
       notifyListeners();
       _getUser();
+      _verificaEmail(email);
       return true;
     } on AuthException catch (e) {
       if (!context.mounted) return false;
