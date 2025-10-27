@@ -156,7 +156,7 @@ class _Persontate extends State<PersonPage> {
             label: "Email",
             style: const TextStyle(color: Colors.black),
           ),
-          Text('Permissões', textAlign: TextAlign.start),
+          Text('Permissões'),
           CustomSelectorInput(
             enabled: AuthProvider.instance.hasPermission(1004),
             borderRadius: BorderRadius.all(Radius.circular(16)),
