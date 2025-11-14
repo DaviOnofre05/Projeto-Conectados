@@ -3,6 +3,7 @@ import 'package:app_conectados/repository/urgency_levels_repository.dart';
 import 'package:app_conectados/util/color_extensions.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
+import 'package:flutter_colorpicker/flutter_colorpicker.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -30,7 +31,7 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
     });
     if (_isNew) {
       try {
-        await repository.add(name!);
+        await repository.add(name!, repository.colorSelected);
         if (!mounted) return;
         CustomPopupAlert.snackBar(
           "Nível salvo com sucesso!",
@@ -61,7 +62,11 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
       }
     } else {
       try {
-        await repository.update(widget.idUrgencyLevel!, name!);
+        await repository.update(
+          widget.idUrgencyLevel!,
+          name!,
+          repository.colorSelected,
+        );
         if (!mounted) return;
         CustomPopupAlert.snackBar(
           "Nível salvo com sucesso!",
@@ -96,7 +101,7 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
   Future<void> _select() async {
     if (_isNew) return;
     try {
-     await repository.selectId(widget.idUrgencyLevel!);
+      await repository.selectId(widget.idUrgencyLevel!);
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -107,6 +112,43 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
         );
       }
     }
+  }
+
+  void _showColorPicker() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        Color tempColor = repository.colorSelected;
+
+        return AlertDialog(
+          title: Text('Escolher cor'),
+          content: SingleChildScrollView(
+            child: ColorPicker(
+              pickerColor: repository.colorSelected,
+              onColorChanged: (color) {
+                tempColor = color;
+              },
+              pickerAreaHeightPercent: 0.8,
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text('Cancelar'),
+            ),
+            TextButton(
+              onPressed: () {
+                setState(() {
+                  repository.colorSelected = tempColor;
+                });
+                Navigator.pop(context);
+              },
+              child: Text('Selecionar'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   @override
@@ -120,6 +162,7 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
   void dispose() {
     super.dispose();
     repository.name.clear();
+    repository.colorSelected = Colors.grey;
   }
 
   @override
@@ -164,6 +207,31 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
             controller: repository.name,
             label: "Nome do nível",
             style: const TextStyle(color: Colors.black),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(32).copyWith(top: 16),
+            child: ListenableBuilder(
+              listenable: repository,
+              builder: (context, _) {
+                return Card(
+                  child: ListTile(
+                    leading: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: repository.colorSelected,
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                    title: Text('Cor'),
+                    subtitle: Text(colorToHex(repository.colorSelected)),
+                    trailing: Icon(Icons.color_lens),
+                    onTap: _showColorPicker,
+                  ),
+                );
+              },
+            ),
           ),
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),

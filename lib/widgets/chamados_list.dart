@@ -76,69 +76,134 @@ class ChamadosList extends StatelessWidget {
                                     Radius.circular(16),
                                   ),
                                   backgroudColor: Color(0x27002AFF),
-                                  child: SizedBox(
-                                    height: item['resolvido'] ? 150 : 130,
-                                    child: Padding(
-                                      padding: const EdgeInsets.all(8.0),
-                                      child: Row(
-                                        children: [
-                                          Expanded(
-                                            child: Column(
-                                              crossAxisAlignment:
-                                                  CrossAxisAlignment.start,
-                                              children: [
-                                                Text(
-                                                  "Chamado #${getValueOrDefault(item["nr_chamado"].toString())}",
-                                                  style: TextStyle(
-                                                    fontSize: 20,
-                                                    color: Color(0xAE002AFF),
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                ),
-                                                Text(
-                                                  "Autor: ${getValueOrDefault(item["pessoas"]?["nome"])}",
-                                                  style: TextStyle(
-                                                    fontSize: 18,
-                                                    color: Color(0xAE002AFF),
-                                                  ),
-                                                ),
-                                                Text(
-                                                  "Nível: ${getValueOrDefault(item["nivel_ocorrencia"]?["nome"])}",
-                                                  style: TextStyle(
-                                                    fontSize: 18,
-                                                    color: Color(0xAE002AFF),
-                                                  ),
-                                                ),
-                                                Text(
-                                                  "Data ${getValueOrDefault(dateFormatter(item["data_ocorrido"]))}",
-                                                  style: TextStyle(
-                                                    fontSize: 18,
-                                                    color: Color(0xAE002AFF),
-                                                  ),
-                                                ),
-                                                if (item['resolvido'])
-                                                  Text(
-                                                    "Fechado por: ${getValueOrDefault(item['pessoa_fechado'])}",
-                                                    style: TextStyle(
-                                                      fontSize: 18,
-                                                      color: Color(0xAE002AFF),
-                                                    ),
-                                                  ),
-                                              ],
+                                  child: Stack(
+                                    children: [
+                                      Positioned(
+                                        left: 1,
+                                        top: 1,
+                                        bottom: 1,
+                                        child: Container(
+                                          width: 8,
+                                          decoration: BoxDecoration(
+                                            color: hexToColor(
+                                              item["nivel_ocorrencia"]?["cor"],
+                                            ),
+                                            borderRadius: BorderRadius.only(
+                                              topLeft: Radius.circular(16),
+                                              bottomLeft: Radius.circular(16),
                                             ),
                                           ),
-                                          Text(
-                                            getValueOrDefault(
-                                              item["lugares"]?["nome"],
-                                            ),
-                                            style: TextStyle(
-                                              fontSize: 18,
-                                              color: Color(0xAE002AFF),
-                                            ),
-                                          ),
-                                        ],
+                                        ),
                                       ),
-                                    ),
+                                      Positioned(
+                                        top: 3,
+                                        right: 8,
+                                        child: Container(
+                                          padding: EdgeInsets.all(6),
+                                          decoration: BoxDecoration(
+                                            color: hexToColor(
+                                              item["nivel_ocorrencia"]?["cor"],
+                                            ),
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: Text(
+                                            '${item["nivel_ocorrencia"]?["prioridade"] ?? "?"}',
+                                            style: TextStyle(
+                                              color: hexToColor(
+                                                item["nivel_ocorrencia"]?["cor"],
+                                              ),
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          left: 16,
+                                          top: 8,
+                                          right: 8,
+                                          bottom: 8,
+                                        ),
+                                        child: SizedBox(
+                                          height: item['resolvido'] ? 150 : 130,
+                                          child: Row(
+                                            children: [
+                                              Expanded(
+                                                child: Column(
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
+                                                  children: [
+                                                    Text(
+                                                      "Chamado #${getValueOrDefault(item["nr_chamado"].toString())}",
+                                                      style: TextStyle(
+                                                        fontSize: 20,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "Autor: ${getValueOrDefault(item["pessoas"]?["nome"])}",
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "Nível: ${getValueOrDefault(item["nivel_ocorrencia"]?["nome"])}",
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    Text(
+                                                      "Data ${getValueOrDefault(dateFormatter(item["data_ocorrido"]))}",
+                                                      style: TextStyle(
+                                                        fontSize: 18,
+                                                        color: Color(
+                                                          0xAE002AFF,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                    if (item['resolvido'])
+                                                      Text(
+                                                        "Fechado por: ${getValueOrDefault(item['pessoa_fechado'])}",
+                                                        style: TextStyle(
+                                                          fontSize: 18,
+                                                          color: Color(
+                                                            0xAE002AFF,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                  ],
+                                                ),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.only(
+                                                  right: 40,
+                                                ), // Espaço para o badge
+                                                child: Text(
+                                                  getValueOrDefault(
+                                                    item["lugares"]?["nome"],
+                                                  ),
+                                                  style: TextStyle(
+                                                    fontSize: 18,
+                                                    color: Color(0xAE002AFF),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
