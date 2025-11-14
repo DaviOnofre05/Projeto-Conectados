@@ -9,10 +9,10 @@ String getValueOrDefault(String? text, {String onError = ""}) {
 }
 
 DateTime? str2Date(
-    String? date, {
-      String format = "dd/MM/yyyy",
-      DateTime? onError,
-    }) {
+  String? date, {
+  String format = "dd/MM/yyyy",
+  DateTime? onError,
+}) {
   if (date == null || date.trim().isEmpty) {
     return onError;
   }
@@ -86,4 +86,15 @@ String formatDateToBD(String? dateString, {String? onError}) {
   final formatter = DateFormat('yyyy-MM-dd $hoursNow');
 
   return '${formatter.format(utcDate)}+00';
+}
+
+Color hexToColor(String hexString) {
+  final buffer = StringBuffer();
+  if (hexString.length == 6 || hexString.length == 7) buffer.write('ff');
+  buffer.write(hexString.replaceFirst('#', ''));
+  return Color(int.parse(buffer.toString(), radix: 16));
+}
+
+String colorToHex(Color color) {
+  return '#${color.value.toRadixString(16).substring(2).toUpperCase()}';
 }

@@ -4,7 +4,7 @@ import 'package:app_conectados/pages/home_page.dart';
 import 'package:app_conectados/pages/item_page.dart';
 import 'package:app_conectados/pages/login_page.dart';
 import 'package:app_conectados/pages/new_place_page.dart';
-import 'package:app_conectados/pages/new_urgency_levels_page.dart';
+import 'package:app_conectados/pages/new_urgency_level_page.dart';
 import 'package:app_conectados/pages/people_page.dart';
 import 'package:app_conectados/pages/permission_page.dart';
 import 'package:app_conectados/pages/permissions_page.dart';

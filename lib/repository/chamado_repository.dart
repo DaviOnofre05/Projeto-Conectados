@@ -2,13 +2,15 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_image_compress/flutter_image_compress.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:path/path.dart' as p;
 
 class ChamadoRepository extends ChangeNotifier {
   final List<Map<String, dynamic>> listaChamadosAbertos = [];
   final List<Map<String, dynamic>> listaChamadosFechados = [];
+
+  RealtimeChannel? _channel;
+  bool get isListening => _channel != null;
 
   final _supabase = Supabase.instance.client;
 
@@ -22,8 +24,10 @@ class ChamadoRepository extends ChangeNotifier {
           ", nr_chamado"
           ", lugares(nome)"
           ", pessoas(nome)"
-          ", nivel_ocorrencia(nome)",
-        );
+          ", nivel_ocorrencia(nome, prioridade, cor)"
+          ", data_cadastro",
+        )
+        .order("data_cadastro", ascending: false);
     if (response.isEmpty) return;
     listaChamadosAbertos.clear();
     listaChamadosFechados.clear();
@@ -40,7 +44,43 @@ class ChamadoRepository extends ChangeNotifier {
       newMap['pessoa_fechado'] = res?['pessoas']['nome'];
       listaChamadosFechados.add(newMap);
     }
+    listaChamadosAbertos.sort(
+      (a, b) => a['nivel_ocorrencia']?['prioridade'].compareTo(
+        b['nivel_ocorrencia']?['prioridade'],
+      ),
+    );
+    listaChamadosFechados.sort(
+      (a, b) => a['nivel_ocorrencia']?['prioridade'].compareTo(
+        b['nivel_ocorrencia']?['prioridade'],
+      ),
+    );
     notifyListeners();
+  }
+
+  void startRealtimeListener() {
+    if (_channel != null) return;
+    _channel = _supabase
+        .channel('chamados_changes')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'chamados',
+          callback: (payload) => select(),
+        )
+        .subscribe();
+  }
+
+  void stopRealtimeListener() {
+    if (_channel != null) {
+      _channel!.unsubscribe();
+      _channel = null;
+    }
+  }
+
+  @override
+  void dispose() {
+    stopRealtimeListener();
+    super.dispose();
   }
 
   Future<void> close(String id) async {

@@ -70,7 +70,16 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    repository.select();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      repository.select();
+      repository.startRealtimeListener();
+    });
+  }
+
+  @override
+  void dispose() {
+    super.dispose();
+    repository.stopRealtimeListener();
   }
 
   @override
