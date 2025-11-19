@@ -71,21 +71,37 @@ final router = GoRouter(
   refreshListenable: AuthProvider.instance,
   redirect: (BuildContext context, GoRouterState state) async {
     final authProvider = AuthProvider.instance;
+    final bool isLoading = authProvider.isLoading;
+    final bool isAuthenticated = authProvider.isAuthenticated;
+    final String location = state.matchedLocation;
+    if (isLoading) {
+      return location == Routes.splash ? null : Routes.splash;
+    }
+
     final unauthenticatedRoutes = [
       Routes.login,
-      Routes.splash,
       Routes.forgetPass,
       Routes.register,
     ];
+
     final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(
-      state.matchedLocation,
+      location,
     );
-    if (!authProvider.isAuthenticated && !isGoingToUnauthenticatedRoute) {
-      return Routes.login;
+    final isSplash = location == Routes.splash;
+
+    if (!isAuthenticated) {
+      if (isSplash || !isGoingToUnauthenticatedRoute) {
+        return Routes.login;
+      }
+      return null;
     }
-    // if (authProvider.isAuthenticated && isGoingToUnauthenticatedRoute) {
-    //   return Routes.home;
-    // }
+    if (isAuthenticated) {
+      if (isSplash || isGoingToUnauthenticatedRoute) {
+        return Routes.home;
+      }
+      return null;
+    }
+
     return null;
   },
 

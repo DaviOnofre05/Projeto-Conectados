@@ -14,8 +14,7 @@ class _SplashPageState extends State<SplashPage> {
   @override
   void initState() {
     super.initState();
-    _setupAuthListener();
-    _redirect();
+    // _setupAuthListener();
   }
 
   void _setupAuthListener() {
@@ -28,18 +27,6 @@ class _SplashPageState extends State<SplashPage> {
         }
       }
     });
-  }
-
-  Future<void> _redirect() async {
-    await Future.delayed(Duration.zero);
-    if (!mounted) return;
-
-    final session = Supabase.instance.client.auth.currentSession;
-    if (session != null) {
-      context.go(Routes.home);
-    } else {
-      context.go(Routes.login);
-    }
   }
 
   @override

@@ -71,30 +71,17 @@ class ChamadosList extends StatelessWidget {
                               child: InkWell(
                                 onTap: () => onEdit(item["id"]),
                                 child: ChamadoModel(
-                                  hasBorder: false,
+                                  hasBorder: true,
+                                  borderColor: hexToColor(
+                                    item["nivel_ocorrencia"]?["cor"],
+                                  ),
+                                  borderSize: 3,
                                   borderRadius: BorderRadius.all(
                                     Radius.circular(16),
                                   ),
                                   backgroudColor: Color(0x27002AFF),
                                   child: Stack(
                                     children: [
-                                      Positioned(
-                                        left: 1,
-                                        top: 1,
-                                        bottom: 1,
-                                        child: Container(
-                                          width: 8,
-                                          decoration: BoxDecoration(
-                                            color: hexToColor(
-                                              item["nivel_ocorrencia"]?["cor"],
-                                            ),
-                                            borderRadius: BorderRadius.only(
-                                              topLeft: Radius.circular(16),
-                                              bottomLeft: Radius.circular(16),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
                                       Positioned(
                                         top: 3,
                                         right: 8,

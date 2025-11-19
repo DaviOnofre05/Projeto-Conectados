@@ -8,19 +8,26 @@ class AuthProvider extends ChangeNotifier {
   List<dynamic> _listPermissions = [];
   TextEditingController userName = TextEditingController();
   TextEditingController userId = TextEditingController();
+  bool isLoading = true;
 
   AuthProvider._() {
     _supabase.auth.onAuthStateChange.listen((data) {
-      notifyListeners();
+      if (data.event == AuthChangeEvent.signedIn) {
+        _loadUserData();
+      }
+      if (data.event == AuthChangeEvent.signedOut) {
+        _clearLocalData();
+      }
+      Future.microtask(() {
+        notifyListeners();
+      });
+      init();
     });
   }
 
   static final AuthProvider instance = AuthProvider._();
 
-  bool get isAuthenticated {
-    final session = _supabase.auth.currentSession;
-    return session != null;
-  }
+  bool get isAuthenticated => _supabase.auth.currentSession != null;
 
   bool hasPermission(dynamic idPermission) {
     return _listPermissions.contains(idPermission);
@@ -93,19 +100,47 @@ class AuthProvider extends ChangeNotifier {
     }
   }
 
-  Future<void> logout(BuildContext context) async {
+  Future<void> logout([BuildContext? context]) async {
     try {
       _listPermissions = [];
       userName.clear();
       await _supabase.auth.signOut();
       notifyListeners();
     } on AuthException catch (e) {
+      if (context == null) return;
       if (!context.mounted) return;
       CustomPopupAlert.snackBar(
         e.message,
         backgroundColor: Colors.red,
         context: context,
       );
+    }
+  }
+
+  Future<void> init() async {
+    isLoading = true;
+    await Future.delayed(const Duration(milliseconds: 50));
+
+    isLoading = false;
+    Future.microtask(() {
+      isLoading = false;
+      notifyListeners();
+    });
+  }
+
+  void _clearLocalData() {
+    _listPermissions = [];
+    userName.clear();
+    userId.clear();
+  }
+
+  Future<void> _loadUserData() async {
+    if (!isAuthenticated) return;
+    try {
+      await Future.wait([getListPermissions(), _getUser()]);
+      Future.microtask(() => notifyListeners());
+    } catch (e) {
+      // await logout();
     }
   }
 }
