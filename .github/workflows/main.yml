@@ -20,7 +20,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
-          flutter-version: 3.32.0
+          flutter-version: 3.38.3
       - run: flutter pub get
       - run: flutter build web --release --dart-define=ANONKEY=${{secrets.ANONKEY}} --dart-define=URL=${{secrets.URL}}
       - uses: FirebaseExtended/action-hosting-deploy@v0
