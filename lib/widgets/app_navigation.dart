@@ -15,6 +15,8 @@ import 'package:app_conectados/pages/splash_page.dart';
 import 'package:app_conectados/pages/update_password_page.dart';
 import 'package:app_conectados/pages/urgency_levels_page.dart';
 import 'package:app_conectados/util/auth_provider.dart';
+import 'package:app_conectados/util/format_things.dart';
+import 'package:app_conectados/util/user_preferences.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -69,11 +71,12 @@ final router = GoRouter(
   initialLocation: Routes.splash,
   debugLogDiagnostics: true,
   refreshListenable: AuthProvider.instance,
-  redirect: (BuildContext context, GoRouterState state) async {
+  redirect: (BuildContext context, GoRouterState state) {
     final authProvider = AuthProvider.instance;
     final bool isLoading = authProvider.isLoading;
     final bool isAuthenticated = authProvider.isAuthenticated;
     final String location = state.matchedLocation;
+
     if (isLoading) {
       return location == Routes.splash ? null : Routes.splash;
     }
@@ -90,18 +93,14 @@ final router = GoRouter(
     final isSplash = location == Routes.splash;
 
     if (!isAuthenticated) {
-      if (isSplash || !isGoingToUnauthenticatedRoute) {
-        return Routes.login;
-      }
-      return null;
+      return isGoingToUnauthenticatedRoute ? null : Routes.login;
     }
+
     if (isAuthenticated) {
       if (isSplash || isGoingToUnauthenticatedRoute) {
         return Routes.home;
       }
-      return null;
     }
-
     return null;
   },
 
