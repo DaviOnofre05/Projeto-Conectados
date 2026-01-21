@@ -1,3 +1,4 @@
+import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/util/user_preferences.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/material.dart';
@@ -11,8 +12,10 @@ class AuthProvider extends ChangeNotifier {
   bool isLoading = true;
 
   AuthProvider._() {
-    _supabase.auth.onAuthStateChange.listen((data) {
-      if (data.event == AuthChangeEvent.signedIn) {
+    _supabase.auth.onAuthStateChange.listen((data) async {
+      
+      final String? userId = await UserPreferences.getUserId;
+      if (data.event == AuthChangeEvent.signedIn && !userId.isNullOrEmpty()) {
         loadUserData();
       }
       if (data.event == AuthChangeEvent.signedOut) {
