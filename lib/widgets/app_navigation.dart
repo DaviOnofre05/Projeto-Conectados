@@ -15,8 +15,6 @@ import 'package:app_conectados/pages/splash_page.dart';
 import 'package:app_conectados/pages/update_password_page.dart';
 import 'package:app_conectados/pages/urgency_levels_page.dart';
 import 'package:app_conectados/util/auth_provider.dart';
-import 'package:app_conectados/util/format_things.dart';
-import 'package:app_conectados/util/user_preferences.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';

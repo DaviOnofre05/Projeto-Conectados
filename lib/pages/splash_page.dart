@@ -1,7 +1,4 @@
-import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class SplashPage extends StatefulWidget {
   const SplashPage({super.key});
@@ -17,17 +14,17 @@ class _SplashPageState extends State<SplashPage> {
     // _setupAuthListener();
   }
 
-  void _setupAuthListener() {
-    Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-      final event = data.event;
+  // void _setupAuthListener() {
+  //   Supabase.instance.client.auth.onAuthStateChange.listen((data) {
+  //     final event = data.event;
 
-      if (event == AuthChangeEvent.passwordRecovery) {
-        if (mounted) {
-          // context.go(Routes.updatePass);
-        }
-      }
-    });
-  }
+  //     if (event == AuthChangeEvent.passwordRecovery) {
+  //       if (mounted) {
+  //         // context.go(Routes.updatePass);
+  //       }
+  //     }
+  //   });
+  // }
 
   @override
   Widget build(BuildContext context) {
