@@ -13,10 +13,13 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider._() {
     _supabase.auth.onAuthStateChange.listen((data) {
       if (data.event == AuthChangeEvent.signedIn) {
-        _loadUserData();
+        loadUserData();
       }
       if (data.event == AuthChangeEvent.signedOut) {
         _clearLocalData();
+      }
+      if (data.event == AuthChangeEvent.tokenRefreshed) {
+        checkSessionIntegrity();
       }
       Future.microtask(() {
         notifyListeners();
@@ -34,21 +37,25 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> _getUser() async {
-    final _user = await _supabase
-        .from('pessoas')
-        .select('*')
-        .eq('id_auth', _supabase.auth.currentUser!.id)
-        .single();
+    final _user = await _supabase.from('pessoas').select('*').eq('id_auth', _supabase.auth.currentUser!.id).single();
     userName.text = _user['nome'];
     userId.text = _user['id'];
   }
 
   Future<void> _verificaEmail(String email) async {
-    final emailSalvo = await UserPreferences.getEmail();
+    final emailSalvo = await UserPreferences.getEmail;
     if (email == emailSalvo) {
       return;
     }
     await UserPreferences.saveEmail(email);
+  }
+
+   Future<void> _verificaUserId(String id) async {
+    final saveId = await UserPreferences.getUserId;
+    if (id == saveId) {
+      return;
+    }
+    await UserPreferences.saveUserId(id);
   }
 
   Future<void> getListPermissions() async {
@@ -61,33 +68,22 @@ class AuthProvider extends ChangeNotifier {
         .from('rel_grupo_permissao')
         .select('permissoes(id_permissao)')
         .eq('id_grupo_permissao', idGrupoPermissao["id_grupo_permissao"]);
-    _listPermissions = permission
-        .map((e) => e["permissoes"]["id_permissao"])
-        .toList();
+    _listPermissions = permission.map((e) => e["permissoes"]["id_permissao"]).toList();
   }
 
-  Future<bool> login(
-    BuildContext context,
-    String email,
-    String password,
-  ) async {
+  Future<bool> login(BuildContext context, String email, String password) async {
     try {
-      await _supabase.auth.signInWithPassword(
-        email: email.trim(),
-        password: password,
-      );
+      await _supabase.auth.signInWithPassword(email: email.trim(), password: password);
+      await loadUserData();
       getListPermissions();
       notifyListeners();
       _getUser();
       _verificaEmail(email);
+      _verificaUserId(AuthProvider.instance.userId.text);
       return true;
     } on AuthException catch (e) {
       if (!context.mounted) return false;
-      CustomPopupAlert.snackBar(
-        e.message,
-        backgroundColor: Theme.of(context).colorScheme.error,
-        context: context,
-      );
+      CustomPopupAlert.snackBar(e.message, backgroundColor: Theme.of(context).colorScheme.error, context: context);
       return false;
     } catch (e) {
       if (!context.mounted) return false;
@@ -109,16 +105,15 @@ class AuthProvider extends ChangeNotifier {
     } on AuthException catch (e) {
       if (context == null) return;
       if (!context.mounted) return;
-      CustomPopupAlert.snackBar(
-        e.message,
-        backgroundColor: Colors.red,
-        context: context,
-      );
+      CustomPopupAlert.snackBar(e.message, backgroundColor: Colors.red, context: context);
     }
   }
 
   Future<void> init() async {
     isLoading = true;
+    notifyListeners();
+
+    await checkSessionIntegrity();
     await Future.delayed(const Duration(milliseconds: 50));
 
     isLoading = false;
@@ -134,13 +129,19 @@ class AuthProvider extends ChangeNotifier {
     userId.clear();
   }
 
-  Future<void> _loadUserData() async {
+  Future<void> loadUserData() async {
     if (!isAuthenticated) return;
     try {
       await Future.wait([getListPermissions(), _getUser()]);
       Future.microtask(() => notifyListeners());
     } catch (e) {
-      // await logout();
+      await logout();
+    }
+  }
+
+  Future<void> checkSessionIntegrity() async {
+    if (isAuthenticated && (userName.text.isEmpty || _listPermissions.isEmpty)) {
+      await loadUserData();
     }
   }
 }

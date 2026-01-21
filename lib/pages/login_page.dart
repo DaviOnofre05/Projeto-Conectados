@@ -41,7 +41,7 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<String> get _getUser async {
-    final emailSalvo = await UserPreferences.getEmail();
+    final emailSalvo = await UserPreferences.getEmail;
     if (emailSalvo?.isEmpty ?? true) {
       return DefaultSettings.defaultUser;
     }
