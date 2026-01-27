@@ -53,11 +53,8 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage> {
     });
 
     try {
-      await _supabase.auth.updateUser(
-        UserAttributes(
-          password: password.text,
-        ),
-      );
+      await _supabase.auth.updateUser(UserAttributes(password: password.text));
+      if (!mounted) return;
       CustomPopupAlert.snackBar(
         "Senha atualizada com sucesso!",
         backgroundColor: Theme.of(context).colorScheme.primary,

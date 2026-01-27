@@ -127,8 +127,9 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
           widget.validator ??
           (value) {
             if (!widget.enabled) return null;
-            if (!widget.required && (value == null || value.isEmpty))
+            if (!widget.required && (value == null || value.isEmpty)) {
               return null;
+            }
             if (str2Date(value) == null) return "Data inválida";
             return null;
           },

@@ -227,7 +227,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
       if (!response) return;
     }
     repository.orderUrgencyLevels = _oldListUrgencyLevelsOrder;
-    Navigator.of(contextPopup).pop();
+    if (contextPopup.mounted) Navigator.of(contextPopup).pop();
   }
 
   @override
