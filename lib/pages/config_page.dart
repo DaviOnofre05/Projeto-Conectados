@@ -45,6 +45,8 @@ class _ConfigPageState extends State<ConfigPage> {
 
   @override
   Widget build(BuildContext context) {
+    AuthProvider.instance.getListPermissions();
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Configurações'),
@@ -86,8 +88,7 @@ class _ConfigPageState extends State<ConfigPage> {
         child: ListenableBuilder(
           listenable: permissionsRepository,
           builder: (context, _) {
-            AuthProvider.instance.getListPermissions();
-            final List<OptionItem> _myOptions = [
+            final List<OptionItem> myOptions = [
               if (AuthProvider.instance.hasPermission(1002))
                 OptionItem(
                   icon: Icons.warning_amber_rounded,
@@ -113,10 +114,10 @@ class _ConfigPageState extends State<ConfigPage> {
                   onTap: () => context.go(Routes.permissionsPath()),
                 ),
             ];
-            if (_myOptions.isEmpty) {
+            if (myOptions.isEmpty) {
               return _onListEmpty(message: "Nenhuma ação disponível!");
             }
-            return ListOptionItems(options: _myOptions);
+            return ListOptionItems(options: myOptions);
           },
         ),
       ),
@@ -124,14 +125,25 @@ class _ConfigPageState extends State<ConfigPage> {
   }
 
   Widget _onListEmpty({String message = "Nenhum resultado encontrado."}) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline, size: 44),
-          Text(message, style: TextStyle(fontSize: 20, color: Colors.grey)),
-        ],
-      ),
+    return CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      slivers: [
+        SliverFillRemaining(
+          hasScrollBody: false,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.error_outline, size: 44),
+                Text(
+                  message,
+                  style: const TextStyle(fontSize: 20, color: Colors.grey),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

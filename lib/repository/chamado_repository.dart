@@ -6,8 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:path/path.dart' as p;
 
 class ChamadoRepository extends ChangeNotifier {
-  final List<Map<String, dynamic>> listaChamadosAbertos = [];
-  final List<Map<String, dynamic>> listaChamadosFechados = [];
+  List<Map<String, dynamic>> listaChamadosAbertos = [];
+  List<Map<String, dynamic>> listaChamadosFechados = [];
 
   RealtimeChannel? _channel;
   bool get isListening => _channel != null;
@@ -20,6 +20,7 @@ class ChamadoRepository extends ChangeNotifier {
         .select(
           "id"
           ", resolvido"
+          ", visualizado"
           ", data_ocorrido"
           ", nr_chamado"
           ", lugares(nome)"
@@ -44,6 +45,22 @@ class ChamadoRepository extends ChangeNotifier {
       newMap['pessoa_fechado'] = res?['pessoas']['nome'];
       listaChamadosFechados.add(newMap);
     }
+
+    for (var n
+        in response
+            .where((e) => e["visualizado"] == true && e["resolvido"] == false)
+            .toList()) {
+      final res = await _supabase
+          .from('rel_pessoa_chamado_visualizado')
+          .select('pessoas(nome)')
+          .eq('id_chamado', n['id'])
+          .maybeSingle();
+      final newMap = Map<String, dynamic>.from(n);
+      newMap['pessoa_visualizado'] = res?['pessoas']['nome'];
+      listaChamadosAbertos.removeWhere((e) => e['id'] == n['id']);
+      listaChamadosAbertos.add(newMap);
+    }
+
     listaChamadosAbertos.sort(
       (a, b) => a['nivel_ocorrencia']?['prioridade'].compareTo(
         b['nivel_ocorrencia']?['prioridade'],
@@ -84,7 +101,7 @@ class ChamadoRepository extends ChangeNotifier {
   }
 
   Future<void> close(String id) async {
-    final id_person_close = await _supabase
+    final idPersonClose = await _supabase
         .from('pessoas')
         .select('id')
         .eq('id_auth', _supabase.auth.currentUser!.id)
@@ -92,13 +109,13 @@ class ChamadoRepository extends ChangeNotifier {
     await _supabase.from('chamados').update({'resolvido': true}).eq("id", id);
     await _supabase.from('rel_pessoa_chamado_resolvido').insert({
       'id_chamado': id,
-      'id_pessoa': id_person_close['id'],
+      'id_pessoa': idPersonClose['id'],
     });
     await select();
   }
 
   Future<void> add(Map<String, dynamic> data) async {
-    final id_autor = await _supabase
+    final idAutor = await _supabase
         .from('pessoas')
         .select('id')
         .eq('id_auth', _supabase.auth.currentUser!.id)
@@ -106,7 +123,7 @@ class ChamadoRepository extends ChangeNotifier {
     final res = await _supabase
         .from('chamados')
         .insert({
-          'id_autor': id_autor['id'],
+          'id_autor': idAutor['id'],
           'id_lugar': data["id_lugar"],
           'id_nivel': data["id_nivel"],
           'observacao': data["observacao"],
@@ -125,12 +142,12 @@ class ChamadoRepository extends ChangeNotifier {
 
   Future<void> update(String id, Map<String, dynamic> data) async {
     if (data["image_file"] != null && data["image_bytes"] != null) {
-      final String _imageUrl = await _getImageUrl(
+      final String imageUrl = await _getImageUrl(
         data["image_file"] as XFile,
         data["image_bytes"] as Uint8List,
         id,
       );
-      data["imagem_url"] = _imageUrl;
+      data["imagem_url"] = imageUrl;
     }
     await _supabase
         .from('chamados')
@@ -145,16 +162,16 @@ class ChamadoRepository extends ChangeNotifier {
   }
 
   Future<String> _getImageUrl(
-    XFile _imageFile,
-    Uint8List _imageBytes,
-    String _chamadoId,
+    XFile imageFile,
+    Uint8List imageBytes,
+    String chamadoId,
   ) async {
-    final compressedImage = await _compressImageToMaxSize(_imageBytes);
+    final compressedImage = await _compressImageToMaxSize(imageBytes);
 
-    final fileExtension = p.extension(_imageFile.name);
+    final fileExtension = p.extension(imageFile.name);
     final fileName =
-        '${_chamadoId}_${DateTime.now().microsecondsSinceEpoch}$fileExtension';
-    final storagePath = 'chamados/$_chamadoId/$fileName';
+        '${chamadoId}_${DateTime.now().microsecondsSinceEpoch}$fileExtension';
+    final storagePath = 'chamados/$chamadoId/$fileName';
     await _supabase.storage
         .from('imagens')
         .uploadBinary(
@@ -162,14 +179,14 @@ class ChamadoRepository extends ChangeNotifier {
           compressedImage!,
           fileOptions: FileOptions(
             cacheControl: '3600',
-            contentType: _imageFile.mimeType,
+            contentType: imageFile.mimeType,
           ),
         );
-    final _imageUrl = _supabase.storage
+    final imageUrl = _supabase.storage
         .from('imagens')
         .getPublicUrl(storagePath);
 
-    return _imageUrl;
+    return imageUrl;
   }
 
   Future<Uint8List?> _compressImageToMaxSize(Uint8List imageBytes) async {
@@ -194,5 +211,26 @@ class ChamadoRepository extends ChangeNotifier {
       }
     }
     return compressedImage;
+  }
+
+  Future<void> addVisualizado(String id) async {
+    final res = await _supabase
+        .from('chamados')
+        .select('visualizado')
+        .eq('id', id)
+        .single();
+    if (res['visualizado'] == true) return;
+
+    final idPersonVisualizado = await _supabase
+        .from('pessoas')
+        .select('id')
+        .eq('id_auth', _supabase.auth.currentUser!.id)
+        .single();
+    await _supabase.from('chamados').update({'visualizado': true}).eq("id", id);
+    await _supabase.from('rel_pessoa_chamado_visualizado').insert({
+      'id_chamado': id,
+      'id_pessoa': idPersonVisualizado['id'],
+    });
+    await select();
   }
 }

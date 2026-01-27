@@ -1,3 +1,4 @@
+import 'package:app_conectados/util/auth_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -13,6 +14,7 @@ class PermissionsRepository extends ChangeNotifier {
     if (response.isEmpty) return;
     permissions.clear();
     permissions.addAll(response);
+    await AuthProvider.instance.getListPermissions();
     notifyListeners();
   }
 
@@ -31,18 +33,18 @@ class PermissionsRepository extends ChangeNotifier {
         .eq('id', id)
         .single();
     name.text = data["nome"];
-    final _allPermissions = await _supabase
+    final allPermissions = await _supabase
         .from('permissoes')
         .select('id, nome');
-    final _selectedPermissions = await _supabase
+    final selectedPermissions = await _supabase
         .from('rel_grupo_permissao')
         .select('permissoes(id, nome)')
         .eq('id_grupo_permissao', id);
-    final Set<String> selectedIds = _selectedPermissions
+    final Set<String> selectedIds = selectedPermissions
         .map((item) => item['permissoes']['id'] as String)
         .toSet();
     listPermissions.addAll(
-      _allPermissions.map((e) {
+      allPermissions.map((e) {
         final String id = e['id'] as String;
         final String nome = e['nome'] as String;
         final bool isSelected = selectedIds.contains(id);
@@ -70,7 +72,11 @@ class PermissionsRepository extends ChangeNotifier {
   }
 
   Future<Map<String, dynamic>> add(String name) async {
-    final res = await _supabase.from("grupo_permissao").insert({"nome": name}).select("id").single();
+    final res = await _supabase
+        .from("grupo_permissao")
+        .insert({"nome": name})
+        .select("id")
+        .single();
     await select();
     return res;
   }
@@ -92,11 +98,11 @@ class PermissionsRepository extends ChangeNotifier {
 
   Future<void> selectNewPermissions() async {
     listPermissions.clear();
-    final _allPermissions = await _supabase
+    final allPermissions = await _supabase
         .from('permissoes')
         .select('id, nome');
     listPermissions.addAll(
-      _allPermissions.map((e) {
+      allPermissions.map((e) {
         final String id = e['id'] as String;
         final String nome = e['nome'] as String;
         return {'id': id, 'nome': nome, 'selecionado': false};

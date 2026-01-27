@@ -113,7 +113,11 @@ class ChamadosList extends StatelessWidget {
                                           bottom: 8,
                                         ),
                                         child: SizedBox(
-                                          height: item['resolvido'] ? 150 : 130,
+                                          height:
+                                              (item['visualizado'] ||
+                                                  item['resolvido'])
+                                              ? 150
+                                              : 130,
                                           child: Row(
                                             children: [
                                               Expanded(
@@ -162,6 +166,17 @@ class ChamadosList extends StatelessWidget {
                                                     if (item['resolvido'])
                                                       Text(
                                                         "Fechado por: ${getValueOrDefault(item['pessoa_fechado'])}",
+                                                        style: TextStyle(
+                                                          fontSize: 18,
+                                                          color: Color(
+                                                            0xAE002AFF,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    if (item['visualizado'] &&
+                                                        !item['resolvido'])
+                                                      Text(
+                                                        "Visualizado por: ${getValueOrDefault(item['pessoa_visualizado'])}",
                                                         style: TextStyle(
                                                           fontSize: 18,
                                                           color: Color(

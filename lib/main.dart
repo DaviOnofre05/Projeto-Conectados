@@ -1,4 +1,5 @@
 import 'package:app_conectados/config.dart';
+import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -7,11 +8,12 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  const ANONKEY = String.fromEnvironment('ANONKEY');
-  const URL = String.fromEnvironment('URL');
+  const anonKey = String.fromEnvironment('ANONKEY');
+  const url = String.fromEnvironment('URL');
 
-  await Supabase.initialize(url: URL, anonKey: ANONKEY);
+  await Supabase.initialize(url: url, anonKey: anonKey);
   setup();
+  await AuthProvider.instance.getListPermissionsStorage();
   runApp(MyApp());
 }
 
