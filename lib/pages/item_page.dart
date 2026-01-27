@@ -33,6 +33,7 @@ class _ItemPageState extends State<ItemPage> {
   XFile? _pickedFile;
   Uint8List? _pickedBytes;
   String? imagemUrl;
+  bool _isNew = false;
   final TextEditingController date = TextEditingController();
   final TextEditingController observation = TextEditingController();
   final TextEditingController nrChamado = TextEditingController();
@@ -46,8 +47,9 @@ class _ItemPageState extends State<ItemPage> {
   @override
   void initState() {
     super.initState();
+    _isNew = widget.id == "Novo Item";
     _loadInitialData();
-    if (AuthProvider.instance.hasPermission(1005)) _addVisualizado();
+    if (AuthProvider.instance.hasPermission(1005) && !_isNew) _addVisualizado();
   }
 
   void _handleImageSelection(XFile file, Uint8List bytes) {
@@ -93,6 +95,8 @@ class _ItemPageState extends State<ItemPage> {
   }
 
   Future<void> _selectItem(String id) async {
+    if (_isNew) return;
+
     final response = await _supabase
         .from('chamados')
         .select(
@@ -119,7 +123,7 @@ class _ItemPageState extends State<ItemPage> {
       _isLoading = true;
     });
 
-    if (widget.id == "Novo Item") {
+    if (_isNew) {
       try {
         await repository.add({
           "id_lugar": selectedPlace,
