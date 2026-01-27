@@ -1,8 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserPreferences {
-  static const _keyUserEmail = '';
-  static const _keyUserId = '';
+  static const _keyUserEmail = 'KEY_USER_EMAIL';
+  static const _keyUserId = 'KEY_USER_ID';
 
   static Future<void> saveEmail(String email) async {
     final prefs = await SharedPreferences.getInstance();
@@ -27,8 +27,8 @@ class UserPreferences {
 
   static Future<String?> get getUserId async {
     final prefs = await SharedPreferences.getInstance();
-    final email = prefs.getString(_keyUserId);
-    return email;
+    final userId = prefs.getString(_keyUserId);
+    return userId;
   }
 
   static Future<void> removeUserId() async {

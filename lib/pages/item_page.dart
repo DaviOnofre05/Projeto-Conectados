@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:app_conectados/config.dart';
 import 'package:app_conectados/repository/chamado_repository.dart';
+import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/custom_date_picker.dart';
 import 'package:app_conectados/widgets/custom_image_picker.dart';
@@ -46,6 +47,7 @@ class _ItemPageState extends State<ItemPage> {
   void initState() {
     super.initState();
     _loadInitialData();
+    if (AuthProvider.instance.hasPermission(1005)) _addVisualizado();
   }
 
   void _handleImageSelection(XFile file, Uint8List bytes) {
@@ -236,6 +238,32 @@ class _ItemPageState extends State<ItemPage> {
     }
   }
 
+  Future<void> _addVisualizado() async {
+    try {
+      await repository.addVisualizado(widget.id!);
+    } on PostgrestException catch (e) {
+      if (!mounted) return;
+      CustomPopupAlert.snackBar(
+        "Erro ao visualizar: ${e.message}",
+        backgroundColor: Colors.red,
+        context: context,
+      );
+    } catch (e) {
+      if (!mounted) return;
+      CustomPopupAlert.snackBar(
+        "Ocorreu um erro inesperado: ${e.toString()}",
+        backgroundColor: Colors.red,
+        context: context,
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -390,37 +418,38 @@ class _ItemPageState extends State<ItemPage> {
                                   ),
                           ),
                         ),
-                        Expanded(
-                          child: ElevatedButton(
-                            style: ButtonStyle(
-                              backgroundColor: WidgetStateProperty.all(
-                                const Color(0x2700FF59),
-                              ),
-                              shape:
-                                  WidgetStateProperty.all<
-                                    RoundedRectangleBorder
-                                  >(
-                                    RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
+                        if (AuthProvider.instance.hasPermission(1006))
+                          Expanded(
+                            child: ElevatedButton(
+                              style: ButtonStyle(
+                                backgroundColor: WidgetStateProperty.all(
+                                  const Color(0x2700FF59),
+                                ),
+                                shape:
+                                    WidgetStateProperty.all<
+                                      RoundedRectangleBorder
+                                    >(
+                                      RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
                                     ),
-                                  ),
-                              minimumSize: WidgetStateProperty.all(
-                                const Size(double.infinity, 50),
+                                minimumSize: WidgetStateProperty.all(
+                                  const Size(double.infinity, 50),
+                                ),
                               ),
+                              onPressed: (isClosed || _isLoading)
+                                  ? null
+                                  : _closeChamado,
+                              child: _isLoading
+                                  ? const CircularProgressIndicator(
+                                      color: Colors.black,
+                                    )
+                                  : const Text(
+                                      "Fechar Chamado",
+                                      style: TextStyle(color: Colors.black),
+                                    ),
                             ),
-                            onPressed: (isClosed || _isLoading)
-                                ? null
-                                : _closeChamado,
-                            child: _isLoading
-                                ? const CircularProgressIndicator(
-                                    color: Colors.black,
-                                  )
-                                : const Text(
-                                    "Fechar Chamado",
-                                    style: TextStyle(color: Colors.black),
-                                  ),
                           ),
-                        ),
                       ],
                     ),
             )

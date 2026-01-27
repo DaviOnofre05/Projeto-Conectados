@@ -13,7 +13,6 @@ class AuthProvider extends ChangeNotifier {
 
   AuthProvider._() {
     _supabase.auth.onAuthStateChange.listen((data) async {
-      
       final String? userId = await UserPreferences.getUserId;
       if (data.event == AuthChangeEvent.signedIn && !userId.isNullOrEmpty()) {
         loadUserData();
@@ -40,9 +39,13 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> _getUser() async {
-    final _user = await _supabase.from('pessoas').select('*').eq('id_auth', _supabase.auth.currentUser!.id).single();
-    userName.text = _user['nome'];
-    userId.text = _user['id'];
+    final user = await _supabase
+        .from('pessoas')
+        .select('*')
+        .eq('id_auth', _supabase.auth.currentUser!.id)
+        .single();
+    userName.text = user['nome'];
+    userId.text = user['id'];
   }
 
   Future<void> _verificaEmail(String email) async {
@@ -53,7 +56,7 @@ class AuthProvider extends ChangeNotifier {
     await UserPreferences.saveEmail(email);
   }
 
-   Future<void> _verificaUserId(String id) async {
+  Future<void> _verificaUserId(String id) async {
     final saveId = await UserPreferences.getUserId;
     if (id == saveId) {
       return;
@@ -71,22 +74,34 @@ class AuthProvider extends ChangeNotifier {
         .from('rel_grupo_permissao')
         .select('permissoes(id_permissao)')
         .eq('id_grupo_permissao', idGrupoPermissao["id_grupo_permissao"]);
-    _listPermissions = permission.map((e) => e["permissoes"]["id_permissao"]).toList();
+    _listPermissions = permission
+        .map((e) => e["permissoes"]["id_permissao"])
+        .toList();
   }
 
-  Future<bool> login(BuildContext context, String email, String password) async {
+  Future<bool> login(
+    BuildContext context,
+    String email,
+    String password,
+  ) async {
     try {
-      await _supabase.auth.signInWithPassword(email: email.trim(), password: password);
+      await _supabase.auth.signInWithPassword(
+        email: email.trim(),
+        password: password,
+      );
       await loadUserData();
       getListPermissions();
-      notifyListeners();
       _getUser();
       _verificaEmail(email);
-      _verificaUserId(AuthProvider.instance.userId.text);
+      _verificaUserId(_supabase.auth.currentUser!.id);
       return true;
     } on AuthException catch (e) {
       if (!context.mounted) return false;
-      CustomPopupAlert.snackBar(e.message, backgroundColor: Theme.of(context).colorScheme.error, context: context);
+      CustomPopupAlert.snackBar(
+        e.message,
+        backgroundColor: Theme.of(context).colorScheme.error,
+        context: context,
+      );
       return false;
     } catch (e) {
       if (!context.mounted) return false;
@@ -108,7 +123,11 @@ class AuthProvider extends ChangeNotifier {
     } on AuthException catch (e) {
       if (context == null) return;
       if (!context.mounted) return;
-      CustomPopupAlert.snackBar(e.message, backgroundColor: Colors.red, context: context);
+      CustomPopupAlert.snackBar(
+        e.message,
+        backgroundColor: Colors.red,
+        context: context,
+      );
     }
   }
 
@@ -143,8 +162,27 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> checkSessionIntegrity() async {
-    if (isAuthenticated && (userName.text.isEmpty || _listPermissions.isEmpty)) {
+    if (isAuthenticated &&
+        (userName.text.isEmpty || _listPermissions.isEmpty)) {
       await loadUserData();
     }
+  }
+
+  Future<void> getListPermissionsStorage() async {
+    final userIdStorage = await UserPreferences.getUserId;
+    if (userIdStorage.isNullOrEmpty()) return;
+
+    final idGrupoPermissao = await _supabase
+        .from('pessoas')
+        .select('id_grupo_permissao')
+        .eq('id_auth', userIdStorage!)
+        .single();
+    final permission = await _supabase
+        .from('rel_grupo_permissao')
+        .select('permissoes(id_permissao)')
+        .eq('id_grupo_permissao', idGrupoPermissao["id_grupo_permissao"]);
+    _listPermissions = permission
+        .map((e) => e["permissoes"]["id_permissao"])
+        .toList();
   }
 }
