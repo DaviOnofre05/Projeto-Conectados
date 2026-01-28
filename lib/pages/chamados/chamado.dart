@@ -285,6 +285,7 @@ class _ChamadoState extends State<Chamado> {
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
               child: Column(
+                spacing: 16,
                 children: [
                   CustomSelectorInput(
                     enabled: !isClosed,
@@ -312,7 +313,7 @@ class _ChamadoState extends State<Chamado> {
                   ),
                   CustomSelectorInput(
                     enabled: !isClosed,
-                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    borderRadius: .all(.circular(16)),
                     underline: SizedBox(),
                     padding: .all(8),
                     value: selectedUrgency,
@@ -368,17 +369,11 @@ class _ChamadoState extends State<Chamado> {
               child: widget.id == "Novo Item"
                   ? ElevatedButton(
                       style: ButtonStyle(
-                        backgroundColor: WidgetStateProperty.all(
-                          const Color(0x27002AFF),
+                        backgroundColor: .all(const Color(0x27002AFF)),
+                        shape: .all<RoundedRectangleBorder>(
+                          RoundedRectangleBorder(borderRadius: .circular(16)),
                         ),
-                        shape: WidgetStateProperty.all<RoundedRectangleBorder>(
-                          RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                        ),
-                        minimumSize: WidgetStateProperty.all(
-                          const Size(double.infinity, 50),
-                        ),
+                        minimumSize: .all(const Size(double.infinity, 50)),
                       ),
                       onPressed: (isClosed || _isLoading) ? null : _addChamado,
                       child: _isLoading
@@ -394,18 +389,13 @@ class _ChamadoState extends State<Chamado> {
                         Expanded(
                           child: ElevatedButton(
                             style: ButtonStyle(
-                              backgroundColor: WidgetStateProperty.all(
-                                const Color(0x27002AFF),
+                              backgroundColor: .all(const Color(0x27002AFF)),
+                              shape: .all<RoundedRectangleBorder>(
+                                RoundedRectangleBorder(
+                                  borderRadius: .circular(16),
+                                ),
                               ),
-                              shape:
-                                  WidgetStateProperty.all<
-                                    RoundedRectangleBorder
-                                  >(
-                                    RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                  ),
-                              minimumSize: WidgetStateProperty.all(
+                              minimumSize: .all(
                                 const Size(double.infinity, 50),
                               ),
                             ),
@@ -426,18 +416,13 @@ class _ChamadoState extends State<Chamado> {
                           Expanded(
                             child: ElevatedButton(
                               style: ButtonStyle(
-                                backgroundColor: WidgetStateProperty.all(
-                                  const Color(0x2700FF59),
+                                backgroundColor: .all(const Color(0x2700FF59)),
+                                shape: .all<RoundedRectangleBorder>(
+                                  RoundedRectangleBorder(
+                                    borderRadius: .circular(16),
+                                  ),
                                 ),
-                                shape:
-                                    WidgetStateProperty.all<
-                                      RoundedRectangleBorder
-                                    >(
-                                      RoundedRectangleBorder(
-                                        borderRadius: .circular(16),
-                                      ),
-                                    ),
-                                minimumSize: WidgetStateProperty.all(
+                                minimumSize: .all(
                                   const Size(double.infinity, 50),
                                 ),
                               ),
