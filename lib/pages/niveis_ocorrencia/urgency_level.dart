@@ -9,16 +9,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class NewUrgencyLevels extends StatefulWidget {
-  const NewUrgencyLevels({super.key, this.idUrgencyLevel});
+class UrgencyLevel extends StatefulWidget {
+  const UrgencyLevel({super.key, this.idUrgencyLevel});
 
   final String? idUrgencyLevel;
 
   @override
-  State<NewUrgencyLevels> createState() => _NewUrgencyLevelsState();
+  State<UrgencyLevel> createState() => _UrgencyLevelState();
 }
 
-class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
+class _UrgencyLevelState extends State<UrgencyLevel> {
   bool isLoading = false;
   bool _isNew = false;
 
@@ -180,34 +180,7 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          CustomTextInput(
-            cursorColor: Colors.black,
-            hasBorder: true,
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Colors.grey.shade400, width: 1.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.grey, width: 2.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.red, width: 1.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.red, width: 2.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            labelStyle: TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.w500,
-            ),
-            floatingLabelStyle: const TextStyle(color: Colors.black),
-            controller: repository.name,
-            label: "Nome do nível",
-            style: const TextStyle(color: Colors.black),
-          ),
+          CustomTextInput(controller: repository.name, label: "Nome do nível"),
           Padding(
             padding: const EdgeInsets.all(32).copyWith(top: 16),
             child: ListenableBuilder(
@@ -220,8 +193,8 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
                       height: 40,
                       decoration: BoxDecoration(
                         color: repository.colorSelected,
-                        border: Border.all(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(8),
+                        border: .all(color: Colors.grey),
+                        borderRadius: .circular(8),
                       ),
                     ),
                     title: Text('Cor'),
@@ -241,9 +214,7 @@ class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _add(repository.name.text),
               style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: .circular(8)),
                 backgroundColor: Colors.white.withOpacityValue(0.7),
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),

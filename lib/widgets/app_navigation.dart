@@ -1,19 +1,19 @@
-import 'package:app_conectados/pages/config_page.dart';
-import 'package:app_conectados/pages/forgot_password_page.dart';
-import 'package:app_conectados/pages/home_page.dart';
-import 'package:app_conectados/pages/item_page.dart';
-import 'package:app_conectados/pages/login_page.dart';
-import 'package:app_conectados/pages/new_place_page.dart';
-import 'package:app_conectados/pages/new_urgency_level_page.dart';
-import 'package:app_conectados/pages/people_page.dart';
-import 'package:app_conectados/pages/permission_page.dart';
-import 'package:app_conectados/pages/permissions_page.dart';
-import 'package:app_conectados/pages/person_page.dart';
-import 'package:app_conectados/pages/places_page.dart';
-import 'package:app_conectados/pages/register_page.dart';
-import 'package:app_conectados/pages/splash_page.dart';
-import 'package:app_conectados/pages/update_password_page.dart';
-import 'package:app_conectados/pages/urgency_levels_page.dart';
+import 'package:app_conectados/pages/config/settings.dart';
+import 'package:app_conectados/pages/login/forgot_password.dart';
+import 'package:app_conectados/pages/chamados/list_chamado.dart';
+import 'package:app_conectados/pages/chamados/chamado.dart';
+import 'package:app_conectados/pages/login/login.dart';
+import 'package:app_conectados/pages/lugares/place.dart';
+import 'package:app_conectados/pages/pessoas/list_person.dart';
+import 'package:app_conectados/pages/perfil_permissao/permission.dart';
+import 'package:app_conectados/pages/perfil_permissao/list_permission.dart';
+import 'package:app_conectados/pages/pessoas/person.dart';
+import 'package:app_conectados/pages/lugares/list_place.dart';
+import 'package:app_conectados/pages/login/register.dart';
+import 'package:app_conectados/pages/login/splash.dart';
+import 'package:app_conectados/pages/login/update_password.dart';
+import 'package:app_conectados/pages/niveis_ocorrencia/list_urgency_level.dart';
+import 'package:app_conectados/pages/niveis_ocorrencia/urgency_level.dart';
 import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/widgets/nav_bar.dart';
 import 'package:flutter/material.dart';
@@ -103,22 +103,19 @@ final router = GoRouter(
   },
 
   routes: <RouteBase>[
-    GoRoute(
-      path: Routes.splash,
-      builder: (context, state) => const SplashPage(),
-    ),
-    GoRoute(path: Routes.login, builder: (context, state) => const LoginPage()),
+    GoRoute(path: Routes.splash, builder: (context, state) => const Splash()),
+    GoRoute(path: Routes.login, builder: (context, state) => const Login()),
     GoRoute(
       path: Routes.forgetPass,
-      builder: (context, state) => const ForgotPasswordPage(),
+      builder: (context, state) => const ForgotPassword(),
     ),
     GoRoute(
       path: Routes.updatePass,
-      builder: (context, state) => const UpdatePasswordPage(),
+      builder: (context, state) => const UpdatePassword(),
     ),
     GoRoute(
       path: Routes.register,
-      builder: (context, state) => const RegisterPage(),
+      builder: (context, state) => const Register(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
@@ -129,13 +126,13 @@ final router = GoRouter(
           routes: <RouteBase>[
             GoRoute(
               path: Routes.home,
-              builder: (context, state) => const HomePage(),
+              builder: (context, state) => const ListChamado(),
               routes: <RouteBase>[
                 GoRoute(
                   path: Routes.item,
                   builder: (BuildContext context, GoRouterState state) {
                     final String id = state.pathParameters['id']!;
-                    return ItemPage(id: id);
+                    return Chamado(id: id);
                   },
                 ),
               ],
@@ -146,19 +143,19 @@ final router = GoRouter(
           routes: <RouteBase>[
             GoRoute(
               path: Routes.config,
-              builder: (context, state) => const ConfigPage(),
+              builder: (context, state) => const Settings(),
               routes: [
                 GoRoute(
                   path: Routes.places,
                   builder: (BuildContext context, GoRouterState state) {
-                    return PlacePage();
+                    return ListPlace();
                   },
                   routes: <RouteBase>[
                     GoRoute(
                       path: Routes.place,
                       builder: (BuildContext context, GoRouterState state) {
                         final String id = state.pathParameters['id']!;
-                        return NewPlacePage(idPlace: id);
+                        return Place(idPlace: id);
                       },
                     ),
                   ],
@@ -166,14 +163,14 @@ final router = GoRouter(
                 GoRoute(
                   path: Routes.urgency,
                   builder: (BuildContext context, GoRouterState state) {
-                    return UrgencyLevelsPage();
+                    return ListUrgencyLevel();
                   },
                   routes: [
                     GoRoute(
                       path: Routes.urgencyLevel,
                       builder: (BuildContext context, GoRouterState state) {
                         final String id = state.pathParameters['id']!;
-                        return NewUrgencyLevels(idUrgencyLevel: id);
+                        return UrgencyLevel(idUrgencyLevel: id);
                       },
                     ),
                   ],
@@ -181,7 +178,7 @@ final router = GoRouter(
                 GoRoute(
                   path: Routes.people,
                   builder: (BuildContext context, GoRouterState state) {
-                    return PeoplePage();
+                    return ListPeople();
                   },
                   routes: [
                     GoRoute(
@@ -191,7 +188,7 @@ final router = GoRouter(
                         final String perfil =
                             (state.extra as String?) ?? 'false';
 
-                        return PersonPage(idPerson: id, perfil: perfil);
+                        return Person(idPerson: id, perfil: perfil);
                       },
                     ),
                   ],
@@ -199,14 +196,14 @@ final router = GoRouter(
                 GoRoute(
                   path: Routes.permissions,
                   builder: (BuildContext context, GoRouterState state) {
-                    return PermissionsPage();
+                    return ListPermissions();
                   },
                   routes: [
                     GoRoute(
                       path: Routes.permission,
                       builder: (BuildContext context, GoRouterState state) {
                         final String id = state.pathParameters['id']!;
-                        return PermissionPage(idProfile: id);
+                        return Permission(idProfile: id);
                       },
                     ),
                   ],

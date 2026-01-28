@@ -6,8 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:path/path.dart' as p;
 
 class ChamadoRepository extends ChangeNotifier {
-  List<Map<String, dynamic>> listaChamadosAbertos = [];
-  List<Map<String, dynamic>> listaChamadosFechados = [];
+  List<Map> listaChamadosAbertos = [];
+  List<Map> listaChamadosFechados = [];
 
   RealtimeChannel? _channel;
   bool get isListening => _channel != null;
@@ -41,7 +41,7 @@ class ChamadoRepository extends ChangeNotifier {
           .select('pessoas(nome)')
           .eq('id_chamado', i['id'])
           .maybeSingle();
-      final newMap = Map<String, dynamic>.from(i);
+      final newMap = Map.from(i);
       newMap['pessoa_fechado'] = res?['pessoas']['nome'];
       listaChamadosFechados.add(newMap);
     }
@@ -55,7 +55,7 @@ class ChamadoRepository extends ChangeNotifier {
           .select('pessoas(nome)')
           .eq('id_chamado', n['id'])
           .maybeSingle();
-      final newMap = Map<String, dynamic>.from(n);
+      final newMap = Map.from(n);
       newMap['pessoa_visualizado'] = res?['pessoas']['nome'];
       listaChamadosAbertos.removeWhere((e) => e['id'] == n['id']);
       listaChamadosAbertos.add(newMap);
@@ -114,7 +114,7 @@ class ChamadoRepository extends ChangeNotifier {
     await select();
   }
 
-  Future<void> add(Map<String, dynamic> data) async {
+  Future<void> add(Map data) async {
     final idAutor = await _supabase
         .from('pessoas')
         .select('id')
@@ -140,7 +140,7 @@ class ChamadoRepository extends ChangeNotifier {
     await select();
   }
 
-  Future<void> update(String id, Map<String, dynamic> data) async {
+  Future<void> update(String id, Map data) async {
     if (data["image_file"] != null && data["image_bytes"] != null) {
       final String imageUrl = await _getImageUrl(
         data["image_file"] as XFile,

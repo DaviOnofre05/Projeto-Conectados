@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class UrgencyLevelsRepository extends ChangeNotifier {
-  List<Map<String, dynamic>> urgencyLevels = [];
-  List<Map<String, dynamic>> orderUrgencyLevels = [];
+  List<Map> urgencyLevels = [];
+  List<Map> orderUrgencyLevels = [];
   TextEditingController name = TextEditingController();
   Color colorSelected = Colors.grey;
 
@@ -59,11 +59,14 @@ class UrgencyLevelsRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> updateOrder(List<Map<String, dynamic>> list) async {
+  Future<void> updateOrder(List<Map> list) async {
     final List<Map<String, dynamic>> updates = [];
 
     for (final i in list) {
-      updates.add({'id': i['id'], 'prioridade': i['prioridade']});
+      updates.add({
+        'id': i['id'].toString(),
+        'prioridade': i['prioridade'].toString(),
+      });
     }
 
     await _supabase.from("nivel_ocorrencia").upsert(updates, onConflict: 'id');

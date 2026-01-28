@@ -60,24 +60,8 @@ class ForgotPasswordModel extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   CustomTextInput(
-                    hasBorder: true,
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade400,
-                        width: 1.0,
-                      ),
-                      borderRadius: .circular(8.0),
-                    ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.white, width: 2.0),
-                      borderRadius: .circular(8.0),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 1.0),
-                      borderRadius: .circular(8.0),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 2.0),
                       borderRadius: .circular(8.0),
                     ),
                     labelStyle: TextStyle(

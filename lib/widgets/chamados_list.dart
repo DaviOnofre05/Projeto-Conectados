@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 
 class ChamadosList extends StatelessWidget {
   final Future<void> Function() onRefresh;
-  final List<Map<String, dynamic>> listaPrincipal;
-  final List<Map<String, dynamic>>? listaFiltrada;
+  final List<Map> listaPrincipal;
+  final List<Map>? listaFiltrada;
   final String mensagemListaVazia;
   final Function(String) onSearch;
   final Function(String) onEdit;

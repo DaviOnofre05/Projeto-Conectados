@@ -5,14 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class UpdatePasswordPage extends StatefulWidget {
-  const UpdatePasswordPage({super.key});
+class UpdatePassword extends StatefulWidget {
+  const UpdatePassword({super.key});
 
   @override
-  State<UpdatePasswordPage> createState() => _UpdatePasswordPageState();
+  State<UpdatePassword> createState() => _UpdatePasswordState();
 }
 
-class _UpdatePasswordPageState extends State<UpdatePasswordPage> {
+class _UpdatePasswordState extends State<UpdatePassword> {
   final password = TextEditingController();
   final passwordCopy = TextEditingController();
   final _supabase = Supabase.instance.client;
@@ -53,11 +53,8 @@ class _UpdatePasswordPageState extends State<UpdatePasswordPage> {
     });
 
     try {
-      await _supabase.auth.updateUser(
-        UserAttributes(
-          password: password.text,
-        ),
-      );
+      await _supabase.auth.updateUser(UserAttributes(password: password.text));
+      if (!mounted) return;
       CustomPopupAlert.snackBar(
         "Senha atualizada com sucesso!",
         backgroundColor: Theme.of(context).colorScheme.primary,

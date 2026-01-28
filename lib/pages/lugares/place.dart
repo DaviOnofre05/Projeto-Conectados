@@ -8,16 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class NewPlacePage extends StatefulWidget {
-  const NewPlacePage({super.key, this.idPlace});
+class Place extends StatefulWidget {
+  const Place({super.key, this.idPlace});
 
   final String? idPlace;
 
   @override
-  State<NewPlacePage> createState() => _NewPlacePageState();
+  State<Place> createState() => _PlaceState();
 }
 
-class _NewPlacePageState extends State<NewPlacePage> {
+class _PlaceState extends State<Place> {
   bool isLoading = false;
   bool _isNew = false;
 
@@ -137,34 +137,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          CustomTextInput(
-            cursorColor: Colors.black,
-            hasBorder: true,
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Colors.grey.shade400, width: 1.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.grey, width: 2.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.red, width: 1.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.red, width: 2.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            labelStyle: TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.w500,
-            ),
-            floatingLabelStyle: const TextStyle(color: Colors.black),
-            controller: repository.name,
-            label: "Nome do local",
-            style: const TextStyle(color: Colors.black),
-          ),
+          CustomTextInput(controller: repository.name, label: "Nome do local"),
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOut,
@@ -173,9 +146,7 @@ class _NewPlacePageState extends State<NewPlacePage> {
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _add(repository.name.text),
               style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: .circular(8)),
                 backgroundColor: Colors.white.withOpacityValue(0.7),
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),

@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PermissionsRepository extends ChangeNotifier {
-  List<Map<String, dynamic>> permissions = [];
-  List<Map<String, dynamic>> listPermissions = [];
+  List<Map> permissions = [];
+  List<Map> listPermissions = [];
   TextEditingController name = TextEditingController();
 
   final _supabase = Supabase.instance.client;
@@ -23,6 +23,11 @@ class PermissionsRepository extends ChangeNotifier {
         .from("grupo_permissao")
         .update({"nome": name})
         .eq("id", id);
+    await select();
+  }
+
+  Future<void> delete(String id) async {
+    await _supabase.from("grupo_permissao").delete().eq("id", id);
     await select();
   }
 
@@ -61,7 +66,7 @@ class PermissionsRepository extends ChangeNotifier {
         .from('rel_grupo_permissao')
         .delete()
         .eq('id_grupo_permissao', idGroup);
-    final List<Map<String, dynamic>> inserts = selectedIds.map((idPermission) {
+    final List<Map> inserts = selectedIds.map((idPermission) {
       return {'id_grupo_permissao': idGroup, 'id_permissao': idPermission};
     }).toList();
     if (inserts.isNotEmpty) {
@@ -71,7 +76,7 @@ class PermissionsRepository extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<Map<String, dynamic>> add(String name) async {
+  Future<Map> add(String name) async {
     final res = await _supabase
         .from("grupo_permissao")
         .insert({"nome": name})
@@ -86,7 +91,7 @@ class PermissionsRepository extends ChangeNotifier {
         .from('rel_grupo_permissao')
         .delete()
         .eq('id_grupo_permissao', idGroup);
-    final List<Map<String, dynamic>> inserts = selectedIds.map((idPermission) {
+    final List<Map> inserts = selectedIds.map((idPermission) {
       return {'id_grupo_permissao': idGroup, 'id_permissao': idPermission};
     }).toList();
     if (inserts.isNotEmpty) {

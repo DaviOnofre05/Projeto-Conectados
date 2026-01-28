@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-// Classe auxiliar para definir a estrutura de cada item do menu
 class OptionItem {
   final IconData icon;
   final String title;
@@ -9,7 +8,6 @@ class OptionItem {
   OptionItem({required this.icon, required this.title, required this.onTap});
 }
 
-// O widget principal que constrói o GridView
 class ListOptionItems extends StatelessWidget {
   final List<OptionItem> options;
 
@@ -35,29 +33,25 @@ class ListOptionItems extends StatelessWidget {
 
         return InkWell(
           onTap: option.onTap,
-          borderRadius: BorderRadius.circular(16.0),
+          borderRadius: .circular(16.0),
           child: Container(
             decoration: BoxDecoration(
               color: backgroundColor,
-              borderRadius: BorderRadius.circular(16.0),
+              borderRadius: .circular(16.0),
             ),
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: .center,
+              crossAxisAlignment: .center,
               children: [
-                Icon(
-                  option.icon,
-                  size: 56.0,
-                  color: primaryColor,
-                ),
+                Icon(option.icon, size: 56.0, color: primaryColor),
                 const SizedBox(height: 8.0),
                 Text(
                   option.title,
-                  textAlign: TextAlign.center,
+                  textAlign: .center,
                   style: const TextStyle(
                     color: textColor,
                     fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    fontWeight: .bold,
                   ),
                 ),
               ],

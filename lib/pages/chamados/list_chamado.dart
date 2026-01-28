@@ -7,16 +7,16 @@ import 'package:app_conectados/widgets/chamados_list.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+class ListChamado extends StatefulWidget {
+  const ListChamado({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<ListChamado> createState() => _ListChamadoState();
 }
 
-class _HomePageState extends State<HomePage> {
-  List<Map<String, dynamic>>? _listaFiltradaEmAberto;
-  List<Map<String, dynamic>>? _listaFiltradaFechado;
+class _ListChamadoState extends State<ListChamado> {
+  List<Map>? _listaFiltradaEmAberto;
+  List<Map>? _listaFiltradaFechado;
   int _abaAtual = 0;
   final ChamadoRepository repository = getIt.get();
 
