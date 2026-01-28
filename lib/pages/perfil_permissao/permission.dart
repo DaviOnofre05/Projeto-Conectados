@@ -168,61 +168,34 @@ class _Persontate extends State<PermissionPage> {
         spacing: 8,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          CustomTextInput(
-            cursorColor: Colors.black,
-            hasBorder: true,
-            enabledBorder: OutlineInputBorder(
-              borderSide: BorderSide(color: Colors.grey.shade400, width: 1.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.grey, width: 2.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            errorBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.red, width: 1.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            focusedErrorBorder: OutlineInputBorder(
-              borderSide: const BorderSide(color: Colors.red, width: 2.0),
-              borderRadius: BorderRadius.circular(8.0),
-            ),
-            labelStyle: TextStyle(
-              color: Colors.black,
-              fontWeight: FontWeight.w500,
-            ),
-            floatingLabelStyle: const TextStyle(color: Colors.black),
-            controller: repository.name,
-            label: "Nome",
-            style: const TextStyle(color: Colors.black),
-          ),
+          CustomTextInput(controller: repository.name, label: "Nome"),
           Text("Selecione as permissões abaixo:"),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const .symmetric(horizontal: 16),
             child: const Divider(),
           ),
           Expanded(
             child: ListView.separated(
               itemCount: repository.listPermissions.length,
               separatorBuilder: (context, index) => Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const .symmetric(horizontal: 16),
                 child: const Divider(),
               ),
               itemBuilder: (context, index) {
-                Map<String, dynamic> item = repository.listPermissions[index];
+                Map item = repository.listPermissions[index];
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const .symmetric(horizontal: 32),
                   child: ChamadoModel(
                     hasBorder: false,
-                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    borderRadius: .all(.circular(16)),
                     backgroudColor: Color(0x27002AFF),
                     child: SizedBox(
                       height: 50,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: const .symmetric(horizontal: 8),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: .center,
                           children: [
                             Expanded(
                               child: ListTile(
@@ -231,7 +204,7 @@ class _Persontate extends State<PermissionPage> {
                                   style: TextStyle(
                                     fontSize: 20,
                                     color: Color(0xAE002AFF),
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: .bold,
                                   ),
                                 ),
                                 trailing: Checkbox(

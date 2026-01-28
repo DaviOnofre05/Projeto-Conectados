@@ -5,7 +5,7 @@ import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../util/auth_provider.dart';
+import '../../util/auth_provider.dart';
 
 class ConfigPage extends StatefulWidget {
   const ConfigPage({super.key});
@@ -53,7 +53,7 @@ class _ConfigPageState extends State<ConfigPage> {
         backgroundColor: const Color(0x27002AFF),
         actions: [
           Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const .all(8.0),
             child: PopupMenuButton<String>(
               onSelected: _handleMenuSelection,
               tooltip: 'Menu de Opções',
@@ -132,7 +132,7 @@ class _ConfigPageState extends State<ConfigPage> {
           hasScrollBody: false,
           child: Center(
             child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisAlignment: .center,
               children: [
                 const Icon(Icons.error_outline, size: 44),
                 Text(

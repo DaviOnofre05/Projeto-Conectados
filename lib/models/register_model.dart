@@ -36,33 +36,33 @@ class RegisterModel extends StatelessWidget {
       decoration: BoxDecoration(
         image: DecorationImage(
           image: Image.asset("assets/background_login.png").image,
-          fit: BoxFit.cover,
+          fit: .cover,
         ),
       ),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         body: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            padding: const .symmetric(horizontal: 24.0),
             child: SizedBox(
               height: MediaQuery.of(context).size.height,
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: .center,
                 children: [
                   Container(
                     width: MediaQuery.of(context).size.width,
                     height: 120,
-                    alignment: Alignment.center,
+                    alignment: .center,
                     decoration: BoxDecoration(
                       color: Color(0xFF25285A),
-                      borderRadius: BorderRadius.circular(32),
+                      borderRadius: .circular(32),
                     ),
                     child: Text(
                       'conectados',
-                      textAlign: TextAlign.center,
+                      textAlign: .center,
                       style: GoogleFonts.heebo(
                         fontSize: 45,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: .bold,
                         color: Colors.white,
                         letterSpacing: 1.5,
                       ),
@@ -70,29 +70,13 @@ class RegisterModel extends StatelessWidget {
                   ),
                   const SizedBox(height: 40),
                   CustomTextInput(
-                    hasBorder: true,
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade400,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.white, width: 2.0),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 1.0),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 2.0),
-                      borderRadius: BorderRadius.circular(8.0),
+                      borderRadius: .circular(8.0),
                     ),
                     labelStyle: TextStyle(
                       color: Colors.white.withOpacityValue(0.7),
-                      fontWeight: FontWeight.w500,
+                      fontWeight: .w500,
                     ),
                     floatingLabelStyle: TextStyle(color: Colors.white),
                     controller: name,
@@ -102,29 +86,13 @@ class RegisterModel extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   CustomTextInput(
-                    hasBorder: true,
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade400,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.white, width: 2.0),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 1.0),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 2.0),
-                      borderRadius: BorderRadius.circular(8.0),
+                      borderRadius: .circular(8.0),
                     ),
                     labelStyle: TextStyle(
                       color: Colors.white.withOpacityValue(0.7),
-                      fontWeight: FontWeight.w500,
+                      fontWeight: .w500,
                     ),
                     floatingLabelStyle: TextStyle(color: Colors.white),
                     controller: user,
@@ -134,29 +102,13 @@ class RegisterModel extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   CustomTextInput(
-                    hasBorder: true,
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade400,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.white, width: 2.0),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 1.0),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 2.0),
-                      borderRadius: BorderRadius.circular(8.0),
+                      borderRadius: .circular(8.0),
                     ),
                     labelStyle: TextStyle(
                       color: Colors.white.withOpacityValue(0.7),
-                      fontWeight: FontWeight.w500,
+                      fontWeight: .w500,
                     ),
                     floatingLabelStyle: TextStyle(color: Colors.white),
                     label: "Senha",
@@ -173,29 +125,13 @@ class RegisterModel extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   CustomTextInput(
-                    hasBorder: true,
-                    enabledBorder: OutlineInputBorder(
-                      borderSide: BorderSide(
-                        color: Colors.grey.shade400,
-                        width: 1.0,
-                      ),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
                     focusedBorder: OutlineInputBorder(
                       borderSide: BorderSide(color: Colors.white, width: 2.0),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    errorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 1.0),
-                      borderRadius: BorderRadius.circular(8.0),
-                    ),
-                    focusedErrorBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.red, width: 2.0),
-                      borderRadius: BorderRadius.circular(8.0),
+                      borderRadius: .circular(8.0),
                     ),
                     labelStyle: TextStyle(
                       color: Colors.white.withOpacityValue(0.7),
-                      fontWeight: FontWeight.w500,
+                      fontWeight: .w500,
                     ),
                     floatingLabelStyle: TextStyle(color: Colors.white),
                     label: "Senha novamente",
@@ -220,7 +156,7 @@ class RegisterModel extends StatelessWidget {
                       onPressed: onLogin,
                       style: ElevatedButton.styleFrom(
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: .circular(8),
                         ),
                         backgroundColor: Colors.white.withOpacityValue(0.7),
                         foregroundColor: Theme.of(

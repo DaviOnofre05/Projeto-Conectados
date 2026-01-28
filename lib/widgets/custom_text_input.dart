@@ -72,7 +72,7 @@ class CustomTextInput extends StatelessWidget {
     this.minLines,
     this.maxLines,
     this.contentPadding,
-    this.hasBorder = false,
+    this.hasBorder = true,
     this.enabledBorder,
     this.focusedBorder,
     this.errorBorder,
@@ -101,10 +101,9 @@ class CustomTextInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding:
-          padding ?? const EdgeInsets.symmetric(horizontal: 32, vertical: 8),
+      padding: padding ?? .symmetric(horizontal: 32, vertical: 8),
       child: TextFormField(
-        style: style,
+        style: style ?? const TextStyle(color: Colors.black),
         controller: controller,
         initialValue: initialValue,
         focusNode: focusNode,
@@ -115,21 +114,44 @@ class CustomTextInput extends StatelessWidget {
         onChanged: onChanged,
         textAlign: textAlign ?? TextAlign.start,
         obscureText: obscureText,
-        cursorColor: cursorColor,
+        cursorColor: cursorColor ?? Colors.black,
         decoration: InputDecoration(
           labelText: label,
-          labelStyle: labelStyle,
-          floatingLabelStyle: floatingLabelStyle,
+          labelStyle:
+              labelStyle ??
+              TextStyle(color: Colors.black, fontWeight: FontWeight.w500),
+          floatingLabelStyle:
+              floatingLabelStyle ?? const TextStyle(color: Colors.black),
           hintText: hint,
           contentPadding: contentPadding,
           prefix: prefix,
           suffixIcon: icon,
           suffixText: suffixText,
           prefixText: prefixText,
-          enabledBorder: hasBorder ? enabledBorder : null,
-          focusedBorder: hasBorder ? focusedBorder : null,
-          errorBorder: hasBorder ? errorBorder : null,
-          focusedErrorBorder: hasBorder ? focusedErrorBorder : null,
+          enabledBorder:
+              enabledBorder ??
+              OutlineInputBorder(
+                borderSide: BorderSide(color: Colors.grey.shade400, width: 1.0),
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+          focusedBorder:
+              focusedBorder ??
+              OutlineInputBorder(
+                borderSide: const BorderSide(color: Colors.grey, width: 2.0),
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+          errorBorder:
+              errorBorder ??
+              OutlineInputBorder(
+                borderSide: const BorderSide(color: Colors.red, width: 1.0),
+                borderRadius: BorderRadius.circular(8.0),
+              ),
+          focusedErrorBorder:
+              focusedErrorBorder ??
+              OutlineInputBorder(
+                borderSide: const BorderSide(color: Colors.red, width: 2.0),
+                borderRadius: BorderRadius.circular(8.0),
+              ),
         ),
         autofocus: autofocus,
         autovalidateMode: validator != null

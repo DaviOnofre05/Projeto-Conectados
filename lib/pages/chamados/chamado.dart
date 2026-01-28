@@ -14,7 +14,7 @@ import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../widgets/app_navigation.dart';
+import '../../widgets/app_navigation.dart';
 
 class ItemPage extends StatefulWidget {
   const ItemPage({super.key, this.id});
@@ -38,8 +38,8 @@ class _ItemPageState extends State<ItemPage> {
   final TextEditingController observation = TextEditingController();
   final TextEditingController nrChamado = TextEditingController();
 
-  List<Map<String, dynamic>> optionsPlace = [];
-  List<Map<String, dynamic>> urgencyLevel = [];
+  List<Map> optionsPlace = [];
+  List<Map> urgencyLevel = [];
 
   bool _isLoading = true;
   final ChamadoRepository repository = getIt.get();
@@ -288,13 +288,13 @@ class _ItemPageState extends State<ItemPage> {
                 children: [
                   CustomSelectorInput(
                     enabled: !isClosed,
-                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    borderRadius: .all(Radius.circular(16)),
                     underline: SizedBox(),
-                    padding: EdgeInsets.all(8),
+                    padding: .all(8),
                     value: selectedPlace,
                     hint: Text("Selecione o local"),
                     isExpanded: true,
-                    items: optionsPlace.map((Map<String, dynamic> option) {
+                    items: optionsPlace.map((Map option) {
                       return DropdownMenuItem<String>(
                         value: option["id"],
                         child: Text(option["nome"]),
@@ -307,18 +307,18 @@ class _ItemPageState extends State<ItemPage> {
                     },
                   ),
                   const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32),
+                    padding: .symmetric(horizontal: 32),
                     child: Divider(),
                   ),
                   CustomSelectorInput(
                     enabled: !isClosed,
                     borderRadius: BorderRadius.all(Radius.circular(16)),
                     underline: SizedBox(),
-                    padding: EdgeInsets.all(8),
+                    padding: .all(8),
                     value: selectedUrgency,
                     hint: Text("Selecione a urgência"),
                     isExpanded: true,
-                    items: urgencyLevel.map((Map<String, dynamic> option) {
+                    items: urgencyLevel.map((Map option) {
                       return DropdownMenuItem<String>(
                         value: option["id"],
                         child: Text(option["nome"]),
@@ -331,7 +331,7 @@ class _ItemPageState extends State<ItemPage> {
                     },
                   ),
                   const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32),
+                    padding: .symmetric(horizontal: 32),
                     child: Divider(),
                   ),
                   CustomTextInput(
@@ -347,7 +347,7 @@ class _ItemPageState extends State<ItemPage> {
                   CustomDatePicker(
                     enabled: !isClosed,
                     cursorColor: Colors.black,
-                    textAlign: TextAlign.left,
+                    textAlign: .left,
                     label: "Quando aconteceu",
                     controller: date,
                     lastDate: DateTime.now(),
@@ -364,7 +364,7 @@ class _ItemPageState extends State<ItemPage> {
             ),
       bottomNavigationBar: !isClosed
           ? Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const .all(8.0),
               child: widget.id == "Novo Item"
                   ? ElevatedButton(
                       style: ButtonStyle(
@@ -434,7 +434,7 @@ class _ItemPageState extends State<ItemPage> {
                                       RoundedRectangleBorder
                                     >(
                                       RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: .circular(16),
                                       ),
                                     ),
                                 minimumSize: WidgetStateProperty.all(

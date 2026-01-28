@@ -27,18 +27,24 @@ class CustomSelectorInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32),
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 32),
       child: SizedBox(
         height: 50,
-        child: DropdownButton<String>(
-          borderRadius: borderRadius,
-          underline: underline,
-          padding: padding,
-          value: value,
-          hint: hint,
-          isExpanded: isExpanded ?? false,
-          items: items,
-          onChanged: enabled ? onChanged : null,
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: borderRadius ?? .all(Radius.circular(8)),
+            border: Border.all(color: Colors.grey.shade400, width: 1),
+          ),
+          child: DropdownButton<String>(
+            borderRadius: borderRadius ?? .all(Radius.circular(8)),
+            underline: underline,
+            padding: .symmetric(horizontal: 8),
+            value: value,
+            hint: hint,
+            isExpanded: isExpanded ?? false,
+            items: items,
+            onChanged: enabled ? onChanged : null,
+          ),
         ),
       ),
     );

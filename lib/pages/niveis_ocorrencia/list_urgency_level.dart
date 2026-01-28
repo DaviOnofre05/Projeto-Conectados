@@ -17,8 +17,8 @@ class UrgencyLevelsPage extends StatefulWidget {
 }
 
 class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
-  List<Map<String, dynamic>>? filteredUrgencyLevels;
-  List<Map<String, dynamic>> _oldListUrgencyLevelsOrder = [];
+  List<Map>? filteredUrgencyLevels;
+  List<Map> _oldListUrgencyLevelsOrder = [];
   bool _isLoading = true;
 
   final UrgencyLevelsRepository repository = getIt.get();
@@ -135,7 +135,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
 
   void _showReorderLevels() {
     _oldListUrgencyLevelsOrder = repository.orderUrgencyLevels
-        .map((e) => Map<String, dynamic>.from(e))
+        .map((e) => Map.from(e))
         .toList();
 
     showModalBottomSheet(
@@ -204,11 +204,11 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
   }
 
   void _levelReorder(int oldIndex, int newIndex) {
-    final List<Map<String, dynamic>> items = repository.orderUrgencyLevels;
+    final List<Map> items = repository.orderUrgencyLevels;
     if (newIndex > oldIndex) {
       newIndex -= 1;
     }
-    final Map<String, dynamic> itemMovido = items.removeAt(oldIndex);
+    final Map itemMovido = items.removeAt(oldIndex);
     items.insert(newIndex, itemMovido);
     for (int i = 0; i < items.length; i++) {
       items[i]['prioridade'] = i + 1;
@@ -282,8 +282,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
                           ? ListView.builder(
                               itemCount: repository.urgencyLevels.length,
                               itemBuilder: (context, index) {
-                                Map<String, dynamic> item =
-                                    repository.urgencyLevels[index];
+                                Map item = repository.urgencyLevels[index];
 
                                 return Padding(
                                   padding: const EdgeInsets.all(
@@ -366,8 +365,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
                           ? ListView.builder(
                               itemCount: filteredUrgencyLevels!.length,
                               itemBuilder: (context, index) {
-                                Map<String, dynamic> item =
-                                    filteredUrgencyLevels![index];
+                                Map item = filteredUrgencyLevels![index];
 
                                 return Padding(
                                   padding: const EdgeInsets.all(

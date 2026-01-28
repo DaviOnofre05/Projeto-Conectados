@@ -1,26 +1,27 @@
 import 'package:app_conectados/config.dart';
 import 'package:app_conectados/models/chamado_model.dart';
-import 'package:app_conectados/repository/permissions_repository.dart';
+import 'package:app_conectados/repository/places_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
-class PermissionsPage extends StatefulWidget {
-  const PermissionsPage({super.key});
+class PlacePage extends StatefulWidget {
+  const PlacePage({super.key});
 
   @override
-  State<PermissionsPage> createState() => _PermissionsPageState();
+  State<PlacePage> createState() => _PlacePageState();
 }
 
-class _PermissionsPageState extends State<PermissionsPage> {
-  List<Map<String, dynamic>>? filteredPermissions;
+class _PlacePageState extends State<PlacePage> {
+  List<Map>? filteredPlaces;
   bool _isLoading = true;
 
-  final PermissionsRepository repository = getIt.get();
+  final PlacesRepository repository = getIt.get();
 
-  Future<void> _select() async {
+  Future<void> _selectPlaces() async {
     if (mounted) {
       setState(() {
         _isLoading = true;
@@ -31,7 +32,55 @@ class _PermissionsPageState extends State<PermissionsPage> {
     } catch (e) {
       if (mounted) {
         CustomPopupAlert.snackBar(
-          "Erro ao carregar as pessoas",
+          "Erro ao carregar os locais",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
+  void _onDeletePlace(String idPlace) async {
+    final bool confirmed = await CustomPopupAlert.yesOrNo(
+      context: context,
+      title: "Confirmar exclusão",
+      content: "Tem certeza que deseja deletar este local?",
+      isDestructive: true,
+    );
+
+    if (!confirmed) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      await repository.delete(idPlace);
+      if (!mounted) return;
+
+      CustomPopupAlert.snackBar(
+        "Local deletado com sucesso",
+        backgroundColor: Colors.green,
+        context: context,
+      );
+    } on PostgrestException catch (e) {
+      if (!mounted) return;
+
+      if (e.code == '23503') {
+        CustomPopupAlert.snackBar(
+          "Não é possível deletar este local, pois ele está associado a um chamado.",
+          backgroundColor: Colors.red,
+          context: context,
+        );
+      } else {
+        CustomPopupAlert.snackBar(
+          "Erro ao deletar o local",
           backgroundColor: Colors.red,
           context: context,
         );
@@ -48,12 +97,12 @@ class _PermissionsPageState extends State<PermissionsPage> {
   void _onSearch(String value) async {
     if (value.isEmpty) {
       setState(() {
-        filteredPermissions = null;
+        filteredPlaces = null;
       });
       return;
     }
     setState(() {
-      filteredPermissions = repository.permissions.where((item) {
+      filteredPlaces = repository.places.where((item) {
         final nome = getValueOrDefault(item["nome"]?.toString());
         return nome.toLowerCase().contains(value.toLowerCase());
       }).toList();
@@ -65,31 +114,31 @@ class _PermissionsPageState extends State<PermissionsPage> {
   @override
   void initState() {
     super.initState();
-    _select();
+    _selectPlaces();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Perfil de Permissões"),
+        title: Text("Lugares"),
         backgroundColor: Color(0x27002AFF),
       ),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
-          : repository.permissions.isEmpty
-          ? const Center(child: Text("Nenhum perfil encontrado."))
+          : repository.places.isEmpty
+          ? const Center(child: Text("Nenhum local ativo encontrado."))
           : Column(
               children: [
                 Container(
-                  margin: const EdgeInsets.all(8).copyWith(top: 16),
+                  margin: const .only(left: 8, right: 8, bottom: 8, top: 16),
                   child: TextFormField(
                     cursorColor: Colors.black,
                     decoration: InputDecoration(
                       labelText: "Pesquisar",
                       border: const UnderlineInputBorder(),
                       filled: true,
-                      contentPadding: const EdgeInsets.symmetric(
+                      contentPadding: const .symmetric(
                         horizontal: 16,
                         vertical: 8,
                       ),
@@ -98,7 +147,7 @@ class _PermissionsPageState extends State<PermissionsPage> {
                         icon: const Icon(Icons.search),
                       ),
                     ),
-                    textInputAction: TextInputAction.search,
+                    textInputAction: .search,
                     onFieldSubmitted: (value) => {},
                     onChanged: (value) {
                       _onSearch(value);
@@ -107,12 +156,11 @@ class _PermissionsPageState extends State<PermissionsPage> {
                   ),
                 ),
                 Expanded(
-                  child: filteredPermissions == null
+                  child: filteredPlaces == null
                       ? ListView.builder(
-                          itemCount: repository.permissions.length,
+                          itemCount: repository.places.length,
                           itemBuilder: (context, index) {
-                            Map<String, dynamic> item =
-                                repository.permissions[index];
+                            Map item = repository.places[index];
 
                             return Padding(
                               padding: const EdgeInsets.all(
@@ -120,7 +168,7 @@ class _PermissionsPageState extends State<PermissionsPage> {
                               ).copyWith(top: 16),
                               child: InkWell(
                                 onTap: () =>
-                                    _goTo(Routes.permissionPath(item["id"])),
+                                    _goTo(Routes.placePath(item["id"])),
                                 child: ChamadoModel(
                                   hasBorder: false,
                                   borderRadius: BorderRadius.all(
@@ -149,6 +197,34 @@ class _PermissionsPageState extends State<PermissionsPage> {
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
+                                              trailing: PopupMenuButton(
+                                                itemBuilder: (context) => [
+                                                  PopupMenuItem(
+                                                    value: "edit",
+                                                    onTap: () {
+                                                      Future.microtask(
+                                                        () => _goTo(
+                                                          Routes.placePath(
+                                                            item["id"],
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text("Editar"),
+                                                  ),
+                                                  PopupMenuItem(
+                                                    value: "delete",
+                                                    onTap: () {
+                                                      Future.microtask(
+                                                        () => _onDeletePlace(
+                                                          item["id"],
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text("Deletar"),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -160,12 +236,11 @@ class _PermissionsPageState extends State<PermissionsPage> {
                             );
                           },
                         )
-                      : filteredPermissions?.isNotEmpty == true
+                      : filteredPlaces?.isNotEmpty == true
                       ? ListView.builder(
-                          itemCount: filteredPermissions!.length,
+                          itemCount: filteredPlaces!.length,
                           itemBuilder: (context, index) {
-                            Map<String, dynamic> item =
-                                filteredPermissions![index];
+                            Map item = filteredPlaces![index];
 
                             return Padding(
                               padding: const EdgeInsets.all(
@@ -173,7 +248,7 @@ class _PermissionsPageState extends State<PermissionsPage> {
                               ).copyWith(top: 16),
                               child: InkWell(
                                 onTap: () =>
-                                    _goTo(Routes.permissionPath(item["id"])),
+                                    _goTo(Routes.placePath(item["id"])),
                                 child: ChamadoModel(
                                   hasBorder: false,
                                   borderRadius: BorderRadius.all(
@@ -202,6 +277,34 @@ class _PermissionsPageState extends State<PermissionsPage> {
                                                   fontWeight: FontWeight.bold,
                                                 ),
                                               ),
+                                              trailing: PopupMenuButton(
+                                                itemBuilder: (context) => [
+                                                  PopupMenuItem(
+                                                    value: "edit",
+                                                    onTap: () {
+                                                      Future.microtask(
+                                                        () => _goTo(
+                                                          Routes.placePath(
+                                                            item["id"],
+                                                          ),
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text("Editar"),
+                                                  ),
+                                                  PopupMenuItem(
+                                                    value: "delete",
+                                                    onTap: () {
+                                                      Future.microtask(
+                                                        () => _onDeletePlace(
+                                                          item["id"],
+                                                        ),
+                                                      );
+                                                    },
+                                                    child: Text("Deletar"),
+                                                  ),
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         ],
@@ -213,15 +316,15 @@ class _PermissionsPageState extends State<PermissionsPage> {
                             );
                           },
                         )
-                      : _onListEmpty(message: "Nenhuma pessoa encontrada."),
+                      : _onListEmpty(message: "Nenhum local encontrado."),
                 ),
               ],
             ),
       floatingActionButton: FloatingActionButton(
-        heroTag: "btnAddPerfil",
+        heroTag: "btnAddLugar",
         backgroundColor: Color(0xFF002AFF),
         onPressed: () async {
-          context.go(Routes.permissionPath());
+          context.go(Routes.placePath());
         },
         child: Icon(Icons.add, color: Colors.white, size: 32),
       ),

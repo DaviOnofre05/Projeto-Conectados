@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PlacesRepository extends ChangeNotifier {
-  List<Map<String, dynamic>> places = [];
+  List<Map> places = [];
   TextEditingController name = TextEditingController();
 
   final _supabase = Supabase.instance.client;
@@ -31,19 +31,12 @@ class PlacesRepository extends ChangeNotifier {
   }
 
   Future<void> update(String id, String name) async {
-    await await _supabase
-        .from("lugares")
-        .update({"nome": name})
-        .eq("id", id);
+    await await _supabase.from("lugares").update({"nome": name}).eq("id", id);
     await select();
   }
 
   Future<void> selectId(String id) async {
-    final data = await _supabase
-        .from('lugares')
-        .select()
-        .eq('id',id)
-        .single();
+    final data = await _supabase.from('lugares').select().eq('id', id).single();
     name.text = data["nome"];
   }
 }

@@ -15,8 +15,8 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  List<Map<String, dynamic>>? _listaFiltradaEmAberto;
-  List<Map<String, dynamic>>? _listaFiltradaFechado;
+  List<Map>? _listaFiltradaEmAberto;
+  List<Map>? _listaFiltradaFechado;
   int _abaAtual = 0;
   final ChamadoRepository repository = getIt.get();
 
