@@ -1,60 +1,54 @@
 # Projeto Conectados
 
-Um projeto Flutter projetado para gerenciar conexões, apresentando autenticação de usuários, gerenciamento de permissões e vários recursos (pessoas, lugares, níveis de urgência).
+O **Projeto Conectados** é uma plataforma completa desenvolvida em Flutter para o **gerenciamento de ocorrências e chamados**. O sistema facilita a comunicação e a resolução de problemas em condomínios, empresas ou instituições, permitindo que usuários registrem incidentes com detalhes, fotos e níveis de urgência.
 
-## Mapa do App
+## 📱 Funcionalidades Principais
 
-Este mapa descreve a estrutura do projeto para ajudar os desenvolvedores a navegar no código.
+O aplicativo oferece um conjunto robusto de recursos para administradores e usuários:
 
-### `lib/`
-A lógica principal e UI da aplicação.
+*   **Gestão de Chamados**:
+    *   **Abertura de Chamados**: Registro rápido de ocorrências com descrição, local, nível de urgência e foto.
+    *   **Acompanhamento**: Status visual dos chamados (Aberto, Em andamento, Resolvido).
+    *   **Histórico**: Visualização completa de chamados anteriores.
+*   **Controle de Acesso e Usuários**:
+    *   **Autenticação**: Login e Cadastro seguros de usuários.
+    *   **Perfis**: Gerenciamento de pessoas e suas permissões no sistema.
+*   **Administração**:
+    *   **Lugares**: Cadastro e gestão dos locais onde as ocorrências podem ser registradas.
+    *   **Níveis de Urgência**: Configuração de prioridades (ex: Baixa, Média, Alta) com cores personalizadas.
+*   **Interface Intuitiva**: Design moderno e fácil de usar, focado na experiência do usuário.
 
-*   **`main.dart`**: Ponto de entrada da aplicação.
-*   **`config.dart`**: Configurações.
+---
 
-#### `models/`
-Definições de dados e objetos de lógica de negócios.
-*   `login_model.dart`, `register_model.dart`: Modelos de autenticação.
-*   `chamado_model.dart`: Modelo de Chamado/Solicitação.
-*   `forgot_password_model.dart`, `update_password_model.dart`: Gerenciamento de senha.
-*   `list_option_items.dart`: Modelos para itens de lista.
-*   `tabs.dart`: Definições de abas.
+## 🛠️ Documentação Técnica (Para Desenvolvedores)
 
-#### `pages/`
-Telas e visualizações da aplicação.
-*   **Auth**: `login_page.dart`, `register_page.dart`, `forgot_password_page.dart`, `update_password_page.dart`.
-*   **Core**: `home_page.dart`, `splash_page.dart`.
-*   **Gestão**: `people_page.dart`, `person_page.dart`, `places_page.dart`, `new_place_page.dart`.
-*   **Configurações/Permissões**: `permission_page.dart`, `permissions_page.dart`, `config_page.dart`.
-*   **Recursos**: `urgency_levels_page.dart`, `new_urgency_level_page.dart`, `item_page.dart`.
+Este projeto foi construído utilizando **Flutter** com **Supabase** como backend.
 
-#### `repository/`
-Camada de acesso a dados, provavelmente interagindo com o Supabase.
-*   `chamado_repository.dart`: Operações de dados para chamados/solicitações.
-*   `people_repository.dart`, `places_repository.dart`: Operações de dados para entidades.
-*   `permissions_repository.dart`: Operações de dados para controle de acesso.
-*   `urgency_levels_repository.dart`: Operações de dados para configurações de urgência.
+### Estrutura do Projeto
 
-#### `util/`
-Classes auxiliares e lógica compartilhada.
-*   `auth_provider.dart`: Gerenciamento de estado de autenticação.
-*   `user_preferences.dart`: Armazenamento local/preferências.
-*   `format_things.dart`: Utilitários de formatação.
-*   `color_extensions.dart`: Auxiliares de manipulação de cores.
+*   **`lib/`**: Código fonte principal.
+    *   **`main.dart`**: Ponto de entrada.
+    *   **`config.dart`**: Configurações globais.
+    *   **`models/`**: Classes de dados (ex: `ChamadoModel`, `LoginModel`).
+    *   **`pages/`**: Telas do aplicativo (Auth, Home, Gestão, Configurações).
+    *   **`repository/`**: Camada de acesso a dados (Supabase).
+    *   **`widgets/`**: Componentes de UI reutilizáveis.
+    *   **`util/`**: Utilitários (Providers, Formatadores).
 
-#### `widgets/`
-Componentes de UI reutilizáveis.
-*   **Navegação**: `nav_bar.dart`, `app_navigation.dart` (Configuração do roteador).
-*   **Entradas**: `custom_text_input.dart`, `custom_selector_input.dart`, `custom_image_picker.dart`, `custom_date_picker.dart`.
-*   **Exibição**: `chamados_list.dart`, `custom_popup_alert.dart`.
+### Tecnologias Utilizadas
 
-## Documentação do Desenvolvedor
+*   **Frontend**: Flutter (Dart)
+*   **Backend/Banco de Dados**: Supabase
+*   **Gerenciamento de Estado**: Provider
+*   **Roteamento**: go_router
 
-### Pré-requisitos
--   [Flutter SDK](https://flutter.dev/docs/get-started/install) (versão ^3.10.0)
--   Dart SDK
+### Como Rodar o Projeto
 
-### Começando
+#### Pré-requisitos
+*   [Flutter SDK](https://flutter.dev/docs/get-started/install) instalado.
+*   Acesso configurado ao projeto no Supabase (variáveis de ambiente).
+
+#### Passo a Passo
 
 1.  **Clone o repositório:**
     ```bash
@@ -71,17 +65,3 @@ Componentes de UI reutilizáveis.
     ```bash
     flutter run
     ```
-
-### Arquitetura e Tecnologias Chave
-
-*   **Gerenciamento de Estado**: Usa `Provider` (via `auth_provider.dart` e outros) ou padrões padrão de `StatefulWidget`.
-*   **Roteamento**: Usa `go_router` para gerenciamento de navegação (`lib/widgets/app_navigation.dart`).
-*   **Backend**: `supabase_flutter` sugere que o Supabase é usado como serviço de backend.
-*   **Componentes de UI**: Widgets personalizados em `lib/widgets/` facilitam um design consistente.
-*   **Fontes**: `google_fonts`.
-
-### Guia da Estrutura de Diretórios
--   **`models`**: Objetos Dart simples representando linhas do banco de dados ou respostas da API.
--   **`pages`**: Widgets de tela cheia mapeados para rotas.
--   **`repository`**: Classes que lidam com chamadas de rede e transações de banco de dados. Isole a busca de dados aqui.
--   **`widgets`**: Widgets menores e reutilizáveis usados em várias páginas.
