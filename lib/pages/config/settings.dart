@@ -7,14 +7,14 @@ import 'package:go_router/go_router.dart';
 
 import '../../util/auth_provider.dart';
 
-class ConfigPage extends StatefulWidget {
-  const ConfigPage({super.key});
+class Settings extends StatefulWidget {
+  const Settings({super.key});
 
   @override
-  State<ConfigPage> createState() => _ConfigPageState();
+  State<Settings> createState() => _SettingsState();
 }
 
-class _ConfigPageState extends State<ConfigPage> {
+class _SettingsState extends State<Settings> {
   bool admin = false;
 
   final PermissionsRepository permissionsRepository = getIt.get();

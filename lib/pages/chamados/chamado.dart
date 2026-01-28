@@ -16,16 +16,16 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../widgets/app_navigation.dart';
 
-class ItemPage extends StatefulWidget {
-  const ItemPage({super.key, this.id});
+class Chamado extends StatefulWidget {
+  const Chamado({super.key, this.id});
 
   final String? id;
 
   @override
-  State<ItemPage> createState() => _ItemPageState();
+  State<Chamado> createState() => _ChamadoState();
 }
 
-class _ItemPageState extends State<ItemPage> {
+class _ChamadoState extends State<Chamado> {
   final _supabase = Supabase.instance.client;
   String? selectedPlace;
   String? selectedUrgency;

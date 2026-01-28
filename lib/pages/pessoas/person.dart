@@ -9,17 +9,17 @@ import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-class PersonPage extends StatefulWidget {
-  const PersonPage({super.key, this.idPerson, required this.perfil});
+class Person extends StatefulWidget {
+  const Person({super.key, this.idPerson, required this.perfil});
 
   final String? idPerson;
   final String perfil;
 
   @override
-  State<PersonPage> createState() => _Persontate();
+  State<Person> createState() => _Persontate();
 }
 
-class _Persontate extends State<PersonPage> {
+class _Persontate extends State<Person> {
   bool isLoading = false;
 
   final PeopleRepository repository = getIt.get();

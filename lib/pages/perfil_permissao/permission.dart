@@ -10,16 +10,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class PermissionPage extends StatefulWidget {
-  const PermissionPage({super.key, this.idProfile});
+class Permission extends StatefulWidget {
+  const Permission({super.key, this.idProfile});
 
   final String? idProfile;
 
   @override
-  State<PermissionPage> createState() => _Persontate();
+  State<Permission> createState() => _Persontate();
 }
 
-class _Persontate extends State<PermissionPage> {
+class _Persontate extends State<Permission> {
   bool isLoading = false;
   bool _isNew = false;
 

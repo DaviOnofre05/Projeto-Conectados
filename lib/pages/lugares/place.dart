@@ -8,16 +8,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class NewPlacePage extends StatefulWidget {
-  const NewPlacePage({super.key, this.idPlace});
+class Place extends StatefulWidget {
+  const Place({super.key, this.idPlace});
 
   final String? idPlace;
 
   @override
-  State<NewPlacePage> createState() => _NewPlacePageState();
+  State<Place> createState() => _PlaceState();
 }
 
-class _NewPlacePageState extends State<NewPlacePage> {
+class _PlaceState extends State<Place> {
   bool isLoading = false;
   bool _isNew = false;
 

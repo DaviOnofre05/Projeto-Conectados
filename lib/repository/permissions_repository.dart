@@ -26,6 +26,11 @@ class PermissionsRepository extends ChangeNotifier {
     await select();
   }
 
+  Future<void> delete(String id) async {
+    await _supabase.from("grupo_permissao").delete().eq("id", id);
+    await select();
+  }
+
   Future<void> selectId(String id) async {
     final data = await _supabase
         .from('grupo_permissao')

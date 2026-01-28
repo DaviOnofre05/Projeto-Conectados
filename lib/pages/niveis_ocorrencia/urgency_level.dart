@@ -9,16 +9,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class NewUrgencyLevels extends StatefulWidget {
-  const NewUrgencyLevels({super.key, this.idUrgencyLevel});
+class UrgencyLevel extends StatefulWidget {
+  const UrgencyLevel({super.key, this.idUrgencyLevel});
 
   final String? idUrgencyLevel;
 
   @override
-  State<NewUrgencyLevels> createState() => _NewUrgencyLevelsState();
+  State<UrgencyLevel> createState() => _UrgencyLevelState();
 }
 
-class _NewUrgencyLevelsState extends State<NewUrgencyLevels> {
+class _UrgencyLevelState extends State<UrgencyLevel> {
   bool isLoading = false;
   bool _isNew = false;
 

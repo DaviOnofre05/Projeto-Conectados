@@ -1,5 +1,5 @@
 import 'package:app_conectados/config.dart';
-import 'package:app_conectados/models/chamado_model.dart';
+import 'package:app_conectados/models/list_model.dart';
 import 'package:app_conectados/repository/chamado_repository.dart';
 import 'package:app_conectados/repository/urgency_levels_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
@@ -9,14 +9,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class UrgencyLevelsPage extends StatefulWidget {
-  const UrgencyLevelsPage({super.key});
+class ListUrgencyLevel extends StatefulWidget {
+  const ListUrgencyLevel({super.key});
 
   @override
-  State<UrgencyLevelsPage> createState() => _UrgencyLevelsPageState();
+  State<ListUrgencyLevel> createState() => _ListUrgencyLevelState();
 }
 
-class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
+class _ListUrgencyLevelState extends State<ListUrgencyLevel> {
   List<Map>? filteredUrgencyLevels;
   List<Map> _oldListUrgencyLevelsOrder = [];
   bool _isLoading = true;
@@ -94,6 +94,7 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
       );
     } on PostgrestException catch (e) {
       if (!mounted) return;
+
       if (e.code == '23503') {
         CustomPopupAlert.snackBar(
           "Não é possível deletar este nível, pois ele está associado a um chamado.",
@@ -238,250 +239,25 @@ class _UrgencyLevelsPageState extends State<UrgencyLevelsPage> {
 
   @override
   Widget build(BuildContext context) {
-    return ListenableBuilder(
-      listenable: repository,
-      builder: (context, _) {
-        return Scaffold(
-          appBar: AppBar(
-            title: Text("Níveis de Ocorrência"),
-            backgroundColor: Color(0x27002AFF),
-          ),
-          body: _isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : repository.urgencyLevels.isEmpty
-              ? const Center(child: Text("Nenhum nível ativo encontrado."))
-              : Column(
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.all(8).copyWith(top: 16),
-                      child: TextFormField(
-                        cursorColor: Colors.black,
-                        decoration: InputDecoration(
-                          labelText: "Pesquisar",
-                          border: const UnderlineInputBorder(),
-                          filled: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          suffixIcon: IconButton(
-                            onPressed: () {},
-                            icon: const Icon(Icons.search),
-                          ),
-                        ),
-                        textInputAction: TextInputAction.search,
-                        onFieldSubmitted: (value) => {},
-                        onChanged: (value) {
-                          _onSearch(value);
-                        },
-                        autofocus: false,
-                      ),
-                    ),
-                    Expanded(
-                      child: filteredUrgencyLevels == null
-                          ? ListView.builder(
-                              itemCount: repository.urgencyLevels.length,
-                              itemBuilder: (context, index) {
-                                Map item = repository.urgencyLevels[index];
-
-                                return Padding(
-                                  padding: const EdgeInsets.all(
-                                    8,
-                                  ).copyWith(top: 16),
-                                  child: InkWell(
-                                    onTap: () => _goTo(
-                                      Routes.urgencyLevelPath(item["id"]),
-                                    ),
-                                    child: ChamadoModel(
-                                      hasBorder: false,
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(16),
-                                      ),
-                                      backgroudColor: Color(0x27002AFF),
-                                      child: SizedBox(
-                                        height: 50,
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                          ),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Expanded(
-                                                child: ListTile(
-                                                  title: Text(
-                                                    getValueOrDefault(
-                                                      item["nome"].toString(),
-                                                    ),
-                                                    style: TextStyle(
-                                                      fontSize: 20,
-                                                      color: Color(0xAE002AFF),
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                  trailing: PopupMenuButton(
-                                                    itemBuilder: (context) => [
-                                                      PopupMenuItem(
-                                                        value: "edit",
-                                                        onTap: () {
-                                                          Future.microtask(
-                                                            () => _goTo(
-                                                              Routes.urgencyLevelPath(
-                                                                item["id"],
-                                                              ),
-                                                            ),
-                                                          );
-                                                        },
-                                                        child: Text("Editar"),
-                                                      ),
-                                                      PopupMenuItem(
-                                                        value: "delete",
-                                                        onTap: () {
-                                                          Future.microtask(
-                                                            () =>
-                                                                _onDeleteLevel(
-                                                                  item["id"],
-                                                                ),
-                                                          );
-                                                        },
-                                                        child: Text("Deletar"),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
-                          : (filteredUrgencyLevels?.isNotEmpty == true)
-                          ? ListView.builder(
-                              itemCount: filteredUrgencyLevels!.length,
-                              itemBuilder: (context, index) {
-                                Map item = filteredUrgencyLevels![index];
-
-                                return Padding(
-                                  padding: const EdgeInsets.all(
-                                    8,
-                                  ).copyWith(top: 16),
-                                  child: InkWell(
-                                    onTap: () => _goTo(
-                                      Routes.urgencyLevelPath(item["id"]),
-                                    ),
-                                    child: ChamadoModel(
-                                      hasBorder: false,
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(16),
-                                      ),
-                                      backgroudColor: Color(0x27002AFF),
-                                      child: SizedBox(
-                                        height: 50,
-                                        child: Padding(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                          ),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Expanded(
-                                                child: ListTile(
-                                                  title: Text(
-                                                    getValueOrDefault(
-                                                      item["nome"].toString(),
-                                                    ),
-                                                    style: TextStyle(
-                                                      fontSize: 20,
-                                                      color: Color(0xAE002AFF),
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                  trailing: PopupMenuButton(
-                                                    itemBuilder: (context) => [
-                                                      PopupMenuItem(
-                                                        value: "edit",
-                                                        onTap: () {
-                                                          Future.microtask(
-                                                            () => _goTo(
-                                                              Routes.urgencyLevelPath(
-                                                                item["id"],
-                                                              ),
-                                                            ),
-                                                          );
-                                                        },
-                                                        child: Text("Editar"),
-                                                      ),
-                                                      PopupMenuItem(
-                                                        value: "delete",
-                                                        onTap: () {
-                                                          Future.microtask(
-                                                            () =>
-                                                                _onDeleteLevel(
-                                                                  item["id"],
-                                                                ),
-                                                          );
-                                                        },
-                                                        child: Text("Deletar"),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
-                          : _onListEmpty(message: "Nenhum nível encontrado."),
-                    ),
-                  ],
-                ),
-          floatingActionButton: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            spacing: 16,
-            children: [
-              FloatingActionButton(
-                heroTag: "btnReordenar",
-                backgroundColor: Color(0xFF002AFF),
-                onPressed: _showReorderLevels,
-                child: Icon(Icons.swap_vert, color: Colors.white, size: 32),
-              ),
-              FloatingActionButton(
-                heroTag: "btnAddNivel",
-                backgroundColor: Color(0xFF002AFF),
-                onPressed: () {
-                  _goTo(Routes.urgencyLevelPath());
-                },
-                child: Icon(Icons.add, color: Colors.white, size: 32),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _onListEmpty({String message = "Nenhum resultado encontrado."}) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline, size: 44),
-          Text(message, style: TextStyle(fontSize: 20, color: Colors.grey)),
-        ],
-      ),
+    return ListModel(
+      listNotifier: repository,
+      title: "Níveis de Ocorrência",
+      isLoading: _isLoading,
+      list: repository.urgencyLevels,
+      onAdd: () => _goTo(Routes.urgencyLevelPath()),
+      onDelete: (id) => _onDeleteLevel(id),
+      onSearch: (value) => _onSearch(value),
+      onEdit: (id) => _goTo(Routes.urgencyLevelPath(id)),
+      emptyMessage: "Nenhum nível ativo encontrado.",
+      filteredList: filteredUrgencyLevels,
+      floatingActionButton: [
+        FloatingActionButton(
+          heroTag: "btnReordenar",
+          backgroundColor: Color(0xFF002AFF),
+          onPressed: _showReorderLevels,
+          child: Icon(Icons.swap_vert, color: Colors.white, size: 32),
+        ),
+      ],
     );
   }
 }

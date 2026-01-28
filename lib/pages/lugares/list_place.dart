@@ -1,5 +1,5 @@
 import 'package:app_conectados/config.dart';
-import 'package:app_conectados/models/chamado_model.dart';
+import 'package:app_conectados/models/list_model.dart';
 import 'package:app_conectados/repository/places_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
@@ -8,14 +8,14 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-class PlacePage extends StatefulWidget {
-  const PlacePage({super.key});
+class ListPlace extends StatefulWidget {
+  const ListPlace({super.key});
 
   @override
-  State<PlacePage> createState() => _PlacePageState();
+  State<ListPlace> createState() => _ListPlaceState();
 }
 
-class _PlacePageState extends State<PlacePage> {
+class _ListPlaceState extends State<ListPlace> {
   List<Map>? filteredPlaces;
   bool _isLoading = true;
 
@@ -119,227 +119,17 @@ class _PlacePageState extends State<PlacePage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text("Lugares"),
-        backgroundColor: Color(0x27002AFF),
-      ),
-      body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : repository.places.isEmpty
-          ? const Center(child: Text("Nenhum local ativo encontrado."))
-          : Column(
-              children: [
-                Container(
-                  margin: const .only(left: 8, right: 8, bottom: 8, top: 16),
-                  child: TextFormField(
-                    cursorColor: Colors.black,
-                    decoration: InputDecoration(
-                      labelText: "Pesquisar",
-                      border: const UnderlineInputBorder(),
-                      filled: true,
-                      contentPadding: const .symmetric(
-                        horizontal: 16,
-                        vertical: 8,
-                      ),
-                      suffixIcon: IconButton(
-                        onPressed: () {},
-                        icon: const Icon(Icons.search),
-                      ),
-                    ),
-                    textInputAction: .search,
-                    onFieldSubmitted: (value) => {},
-                    onChanged: (value) {
-                      _onSearch(value);
-                    },
-                    autofocus: false,
-                  ),
-                ),
-                Expanded(
-                  child: filteredPlaces == null
-                      ? ListView.builder(
-                          itemCount: repository.places.length,
-                          itemBuilder: (context, index) {
-                            Map item = repository.places[index];
-
-                            return Padding(
-                              padding: const EdgeInsets.all(
-                                8,
-                              ).copyWith(top: 16),
-                              child: InkWell(
-                                onTap: () =>
-                                    _goTo(Routes.placePath(item["id"])),
-                                child: ChamadoModel(
-                                  hasBorder: false,
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(16),
-                                  ),
-                                  backgroudColor: Color(0x27002AFF),
-                                  child: SizedBox(
-                                    height: 50,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                      ),
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          Expanded(
-                                            child: ListTile(
-                                              title: Text(
-                                                getValueOrDefault(
-                                                  item["nome"].toString(),
-                                                ),
-                                                style: TextStyle(
-                                                  fontSize: 20,
-                                                  color: Color(0xAE002AFF),
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                              trailing: PopupMenuButton(
-                                                itemBuilder: (context) => [
-                                                  PopupMenuItem(
-                                                    value: "edit",
-                                                    onTap: () {
-                                                      Future.microtask(
-                                                        () => _goTo(
-                                                          Routes.placePath(
-                                                            item["id"],
-                                                          ),
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: Text("Editar"),
-                                                  ),
-                                                  PopupMenuItem(
-                                                    value: "delete",
-                                                    onTap: () {
-                                                      Future.microtask(
-                                                        () => _onDeletePlace(
-                                                          item["id"],
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: Text("Deletar"),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        )
-                      : filteredPlaces?.isNotEmpty == true
-                      ? ListView.builder(
-                          itemCount: filteredPlaces!.length,
-                          itemBuilder: (context, index) {
-                            Map item = filteredPlaces![index];
-
-                            return Padding(
-                              padding: const EdgeInsets.all(
-                                8,
-                              ).copyWith(top: 16),
-                              child: InkWell(
-                                onTap: () =>
-                                    _goTo(Routes.placePath(item["id"])),
-                                child: ChamadoModel(
-                                  hasBorder: false,
-                                  borderRadius: BorderRadius.all(
-                                    Radius.circular(16),
-                                  ),
-                                  backgroudColor: Color(0x27002AFF),
-                                  child: SizedBox(
-                                    height: 50,
-                                    child: Padding(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 8,
-                                      ),
-                                      child: Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.center,
-                                        children: [
-                                          Expanded(
-                                            child: ListTile(
-                                              title: Text(
-                                                getValueOrDefault(
-                                                  item["nome"].toString(),
-                                                ),
-                                                style: TextStyle(
-                                                  fontSize: 20,
-                                                  color: Color(0xAE002AFF),
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                              trailing: PopupMenuButton(
-                                                itemBuilder: (context) => [
-                                                  PopupMenuItem(
-                                                    value: "edit",
-                                                    onTap: () {
-                                                      Future.microtask(
-                                                        () => _goTo(
-                                                          Routes.placePath(
-                                                            item["id"],
-                                                          ),
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: Text("Editar"),
-                                                  ),
-                                                  PopupMenuItem(
-                                                    value: "delete",
-                                                    onTap: () {
-                                                      Future.microtask(
-                                                        () => _onDeletePlace(
-                                                          item["id"],
-                                                        ),
-                                                      );
-                                                    },
-                                                    child: Text("Deletar"),
-                                                  ),
-                                                ],
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            );
-                          },
-                        )
-                      : _onListEmpty(message: "Nenhum local encontrado."),
-                ),
-              ],
-            ),
-      floatingActionButton: FloatingActionButton(
-        heroTag: "btnAddLugar",
-        backgroundColor: Color(0xFF002AFF),
-        onPressed: () async {
-          context.go(Routes.placePath());
-        },
-        child: Icon(Icons.add, color: Colors.white, size: 32),
-      ),
-    );
-  }
-
-  Widget _onListEmpty({String message = "Nenhum resultado encontrado."}) {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(Icons.error_outline, size: 44),
-          Text(message, style: TextStyle(fontSize: 20, color: Colors.grey)),
-        ],
-      ),
+    return ListModel(
+      listNotifier: repository,
+      title: "Lugares",
+      isLoading: _isLoading,
+      list: repository.places,
+      onAdd: () => _goTo(Routes.placePath()),
+      onDelete: (id) => _onDeletePlace(id),
+      onSearch: (value) => _onSearch(value),
+      onEdit: (id) => _goTo(Routes.placePath(id)),
+      emptyMessage: "Nenhum local ativo encontrado.",
+      filteredList: filteredPlaces,
     );
   }
 }

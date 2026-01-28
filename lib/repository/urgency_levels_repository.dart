@@ -60,10 +60,13 @@ class UrgencyLevelsRepository extends ChangeNotifier {
   }
 
   Future<void> updateOrder(List<Map> list) async {
-    final List<Map> updates = [];
+    final List<Map<String, dynamic>> updates = [];
 
     for (final i in list) {
-      updates.add({'id': i['id'], 'prioridade': i['prioridade']});
+      updates.add({
+        'id': i['id'].toString(),
+        'prioridade': i['prioridade'].toString(),
+      });
     }
 
     await _supabase.from("nivel_ocorrencia").upsert(updates, onConflict: 'id');
