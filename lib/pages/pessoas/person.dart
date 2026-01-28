@@ -3,11 +3,13 @@ import 'package:app_conectados/repository/people_repository.dart';
 import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/util/color_extensions.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
+import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:app_conectados/widgets/custom_selector_input.dart';
 import 'package:app_conectados/widgets/custom_switch_input.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class Person extends StatefulWidget {
   const Person({super.key, this.idPerson, required this.perfil});
@@ -62,12 +64,28 @@ class _Persontate extends State<Person> {
     });
     try {
       await repository.update(widget.idPerson!);
-      setState(() {
-        isLoading = false;
-      });
       if (!mounted) return;
+      CustomPopupAlert.snackBar(
+        "Pessoa salva com sucesso!",
+        backgroundColor: Colors.green,
+        context: context,
+      );
       context.go(Routes.peoplePath());
+    } on PostgrestException {
+      if (!mounted) return;
+      CustomPopupAlert.snackBar(
+        "Erro ao salvar pessoa",
+        backgroundColor: Colors.red,
+        context: context,
+      );
     } catch (e) {
+      if (!mounted) return;
+      CustomPopupAlert.snackBar(
+        "Ocorreu um erro inesperado: ${e.toString()}",
+        backgroundColor: Colors.red,
+        context: context,
+      );
+    } finally {
       setState(() {
         isLoading = false;
       });
