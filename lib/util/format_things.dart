@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 
@@ -88,6 +89,7 @@ String formatDateToBD(String? dateString, {String? onError}) {
 }
 
 Color hexToColor(String hexString) {
+  if (hexString.isEmpty) return Colors.transparent;
   final buffer = StringBuffer();
   if (hexString.length == 6 || hexString.length == 7) buffer.write('ff');
   buffer.write(hexString.replaceFirst('#', ''));
