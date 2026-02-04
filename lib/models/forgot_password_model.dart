@@ -17,11 +17,6 @@ class ForgotPasswordModel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final buttonWidth = email.text.isNotEmpty
-        ? screenWidth * 0.7
-        : screenWidth * 0.3;
-
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
@@ -34,82 +29,84 @@ class ForgotPasswordModel extends StatelessWidget {
         body: SingleChildScrollView(
           child: Padding(
             padding: .symmetric(horizontal: 24.0),
-            child: SizedBox(
-              height: MediaQuery.of(context).size.height,
-              child: Column(
-                mainAxisAlignment: .center,
-                children: [
-                  Container(
-                    width: MediaQuery.of(context).size.width,
-                    height: 120,
-                    alignment: .center,
-                    decoration: BoxDecoration(
-                      color: Color(0xFF25285A),
-                      borderRadius: BorderRadius.circular(32),
-                    ),
-                    child: Text(
-                      'conectados',
-                      textAlign: .center,
-                      style: GoogleFonts.heebo(
-                        fontSize: 45,
-                        fontWeight: .bold,
-                        color: Colors.white,
-                        letterSpacing: 1.5,
+            child: Center(
+              child: Container(
+                constraints: BoxConstraints(maxWidth: 800),
+                height: MediaQuery.of(context).size.height,
+                child: Column(
+                  mainAxisAlignment: .center,
+                  children: [
+                    Container(
+                      width: MediaQuery.of(context).size.width,
+                      height: 120,
+                      alignment: .center,
+                      decoration: BoxDecoration(
+                        color: Color(0xFF25285A),
+                        borderRadius: BorderRadius.circular(32),
                       ),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                  CustomTextInput(
-                    focusedBorder: OutlineInputBorder(
-                      borderSide: BorderSide(color: Colors.white, width: 2.0),
-                      borderRadius: .circular(8.0),
-                    ),
-                    labelStyle: TextStyle(
-                      color: Colors.white.withOpacityValue(0.7),
-                      fontWeight: .w500,
-                    ),
-                    floatingLabelStyle: TextStyle(color: Colors.white),
-                    controller: email,
-                    label: "Email cadastrado",
-                    icon: Icon(Icons.email_outlined, color: Colors.white70),
-                    style: TextStyle(color: Colors.white),
-                  ),
-                  const SizedBox(height: 30),
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeOut,
-                    width: buttonWidth,
-                    height: 48,
-                    child: ElevatedButton(
-                      onPressed: onSend,
-                      style: ElevatedButton.styleFrom(
-                        shape: RoundedRectangleBorder(
-                          borderRadius: .circular(8),
+                      child: Text(
+                        'conectados',
+                        textAlign: .center,
+                        style: GoogleFonts.heebo(
+                          fontSize: 45,
+                          fontWeight: .bold,
+                          color: Colors.white,
+                          letterSpacing: 1.5,
                         ),
-                        backgroundColor: Colors.white.withOpacityValue(0.7),
-                        foregroundColor: Theme.of(
-                          context,
-                        ).colorScheme.onPrimary,
                       ),
-                      child: isLoading
-                          ? const SizedBox(
-                              height: 24,
-                              width: 24,
-                              child: CircularProgressIndicator(
-                                color: Colors.white,
-                                strokeWidth: 3,
-                              ),
-                            )
-                          : const Text(
-                              "Enviar link",
-                              style: TextStyle(
-                                fontSize: 16,
-                                color: Color(0xFF2148C0),
-                              ),
-                            ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 40),
+                    CustomTextInput(
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: Colors.white, width: 2.0),
+                        borderRadius: .circular(8.0),
+                      ),
+                      labelStyle: TextStyle(
+                        color: Colors.white.withOpacityValue(0.7),
+                        fontWeight: .w500,
+                      ),
+                      floatingLabelStyle: TextStyle(color: Colors.white),
+                      controller: email,
+                      label: "Email cadastrado",
+                      icon: Icon(Icons.email_outlined, color: Colors.white70),
+                      style: TextStyle(color: Colors.white),
+                    ),
+                    const SizedBox(height: 30),
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOut,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: onSend,
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: .circular(8),
+                          ),
+                          backgroundColor: Colors.white.withOpacityValue(0.7),
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary,
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 3,
+                                ),
+                              )
+                            : const Text(
+                                "Enviar link",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Color(0xFF2148C0),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

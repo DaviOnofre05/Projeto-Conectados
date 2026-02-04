@@ -79,15 +79,10 @@ class _ForgotPasswordState extends State<ForgotPassword> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: ForgotPasswordModel(
-            onSend: _requestPasswordReset,
-            isLoading: _isLoading,
-            email: email,
-          ),
-        ),
+      body: ForgotPasswordModel(
+        onSend: _requestPasswordReset,
+        isLoading: _isLoading,
+        email: email,
       ),
     );
   }

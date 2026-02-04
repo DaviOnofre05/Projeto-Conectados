@@ -111,20 +111,15 @@ class _RegisterState extends State<Register> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 500),
-          child: RegisterModel(
-            onLogin: _isLoading ? null : register,
-            isLoading: _isLoading,
-            hidePass: hidePass,
-            onTogglePassword: togglePasswordVisibility,
-            user: user,
-            name: name,
-            password: password,
-            passwordCopy: passwordCopy,
-          ),
-        ),
+      body: RegisterModel(
+        onLogin: _isLoading ? null : register,
+        isLoading: _isLoading,
+        hidePass: hidePass,
+        onTogglePassword: togglePasswordVisibility,
+        user: user,
+        name: name,
+        password: password,
+        passwordCopy: passwordCopy,
       ),
     );
   }
