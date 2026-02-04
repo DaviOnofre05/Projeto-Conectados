@@ -96,20 +96,15 @@ class _LoginState extends State<Login> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: LoginModel(
-            onLogin: _isLoading ? null : login,
-            isLoading: _isLoading,
-            hidePass: hidePass,
-            onTogglePassword: togglePasswordVisibility,
-            user: user,
-            password: password,
-            onForgotPassword: forgotPassword,
-            registerRecognizer: _registerRecognizer,
-          ),
-        ),
+      body: LoginModel(
+        onLogin: _isLoading ? null : login,
+        isLoading: _isLoading,
+        hidePass: hidePass,
+        onTogglePassword: togglePasswordVisibility,
+        user: user,
+        password: password,
+        onForgotPassword: forgotPassword,
+        registerRecognizer: _registerRecognizer,
       ),
     );
   }
