@@ -85,40 +85,45 @@ class _SettingsState extends State<Settings> {
       ),
       body: RefreshIndicator(
         onRefresh: _onRefresh,
-        child: ListenableBuilder(
-          listenable: permissionsRepository,
-          builder: (context, _) {
-            final List<OptionItem> myOptions = [
-              if (AuthProvider.instance.hasPermission(1002))
-                OptionItem(
-                  icon: Icons.warning_amber_rounded,
-                  title: 'Nível de Ocorrência',
-                  onTap: () => context.go(Routes.urgencyPath()),
-                ),
-              if (AuthProvider.instance.hasPermission(1001))
-                OptionItem(
-                  icon: Icons.place_outlined,
-                  title: 'Lugares',
-                  onTap: () => context.go(Routes.placesPath()),
-                ),
-              if (AuthProvider.instance.hasPermission(1003))
-                OptionItem(
-                  icon: Icons.person_2_outlined,
-                  title: 'Pessoas',
-                  onTap: () => context.go(Routes.peoplePath()),
-                ),
-              if (AuthProvider.instance.hasPermission(1004))
-                OptionItem(
-                  icon: Icons.admin_panel_settings_outlined,
-                  title: 'Perfil de Permissões',
-                  onTap: () => context.go(Routes.permissionsPath()),
-                ),
-            ];
-            if (myOptions.isEmpty) {
-              return _onListEmpty(message: "Nenhuma ação disponível!");
-            }
-            return ListOptionItems(options: myOptions);
-          },
+        child: Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 800),
+            child: ListenableBuilder(
+              listenable: permissionsRepository,
+              builder: (context, _) {
+                final List<OptionItem> myOptions = [
+                  if (AuthProvider.instance.hasPermission(1002))
+                    OptionItem(
+                      icon: Icons.warning_amber_rounded,
+                      title: 'Nível de Ocorrência',
+                      onTap: () => context.go(Routes.urgencyPath()),
+                    ),
+                  if (AuthProvider.instance.hasPermission(1001))
+                    OptionItem(
+                      icon: Icons.place_outlined,
+                      title: 'Lugares',
+                      onTap: () => context.go(Routes.placesPath()),
+                    ),
+                  if (AuthProvider.instance.hasPermission(1003))
+                    OptionItem(
+                      icon: Icons.person_2_outlined,
+                      title: 'Pessoas',
+                      onTap: () => context.go(Routes.peoplePath()),
+                    ),
+                  if (AuthProvider.instance.hasPermission(1004))
+                    OptionItem(
+                      icon: Icons.admin_panel_settings_outlined,
+                      title: 'Perfil de Permissões',
+                      onTap: () => context.go(Routes.permissionsPath()),
+                    ),
+                ];
+                if (myOptions.isEmpty) {
+                  return _onListEmpty(message: "Nenhuma ação disponível!");
+                }
+                return ListOptionItems(options: myOptions);
+              },
+            ),
+          ),
         ),
       ),
     );
@@ -132,7 +137,7 @@ class _SettingsState extends State<Settings> {
           hasScrollBody: false,
           child: Center(
             child: Column(
-              mainAxisAlignment: .center,
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const Icon(Icons.error_outline, size: 44),
                 Text(

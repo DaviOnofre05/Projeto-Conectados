@@ -121,7 +121,7 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
         Color tempColor = repository.colorSelected;
 
         return AlertDialog(
-          title: Text('Escolher cor'),
+          title: const Text('Escolher cor'),
           content: SingleChildScrollView(
             child: ColorPicker(
               pickerColor: repository.colorSelected,
@@ -134,7 +134,7 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: Text('Cancelar'),
+              child: const Text('Cancelar'),
             ),
             TextButton(
               onPressed: () {
@@ -143,7 +143,7 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
                 });
                 Navigator.pop(context);
               },
-              child: Text('Selecionar'),
+              child: const Text('Selecionar'),
             ),
           ],
         );
@@ -167,6 +167,18 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 800) {
+          return _buildDesktopView(context);
+        } else {
+          return _buildMobileView(context);
+        }
+      },
+    );
+  }
+
+  Widget _buildMobileView(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final buttonWidth = repository.name.text.isNotEmpty
         ? screenWidth * 0.7
@@ -174,8 +186,8 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Adicionar nível"),
-        backgroundColor: Color(0x27002AFF),
+        title: const Text("Adicionar nível"),
+        backgroundColor: const Color(0x27002AFF),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -193,13 +205,13 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
                       height: 40,
                       decoration: BoxDecoration(
                         color: repository.colorSelected,
-                        border: .all(color: Colors.grey),
-                        borderRadius: .circular(8),
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(8),
                       ),
                     ),
-                    title: Text('Cor'),
+                    title: const Text('Cor'),
                     subtitle: Text(colorToHex(repository.colorSelected)),
-                    trailing: Icon(Icons.color_lens),
+                    trailing: const Icon(Icons.color_lens),
                     onTap: _showColorPicker,
                   ),
                 );
@@ -214,7 +226,9 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _add(repository.name.text),
               style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: .circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 backgroundColor: Colors.white.withOpacityValue(0.7),
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
@@ -234,6 +248,115 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopView(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Adicionar nível"),
+        backgroundColor: const Color(0x27002AFF),
+      ),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 800),
+          padding: const EdgeInsets.all(32),
+          child: Card(
+            elevation: 4,
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min, // Wrap content height
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: CustomTextInput(
+                          controller: repository.name,
+                          label: "Nome do nível",
+                          padding: EdgeInsets.zero,
+                        ),
+                      ),
+                      const SizedBox(width: 32),
+                      Expanded(
+                        child: ListenableBuilder(
+                          listenable: repository,
+                          builder: (context, _) {
+                            return Card(
+                              margin: EdgeInsets.zero, // Remove logic margin
+                              child: ListTile(
+                                leading: Container(
+                                  width: 40,
+                                  height: 40,
+                                  decoration: BoxDecoration(
+                                    color: repository.colorSelected,
+                                    border: Border.all(color: Colors.grey),
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                ),
+                                title: const Text('Cor'),
+                                subtitle: Text(
+                                  colorToHex(repository.colorSelected),
+                                ),
+                                trailing: const Icon(Icons.color_lens),
+                                onTap: _showColorPicker,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 0,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 32),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      width: 200,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => _add(repository.name.text),
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          backgroundColor: Colors.white.withOpacityValue(0.7),
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary,
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 3,
+                                ),
+                              )
+                            : const Text(
+                                "Gravar",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Color(0xFF2148C0),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
