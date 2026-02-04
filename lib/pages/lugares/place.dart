@@ -124,6 +124,18 @@ class _PlaceState extends State<Place> {
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 800) {
+          return _buildDesktopView(context);
+        } else {
+          return _buildMobileView(context);
+        }
+      },
+    );
+  }
+
+  Widget _buildMobileView(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final buttonWidth = repository.name.text.isNotEmpty
         ? screenWidth * 0.7
@@ -131,8 +143,8 @@ class _PlaceState extends State<Place> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text("Adicionar local"),
-        backgroundColor: Color(0x27002AFF),
+        title: const Text("Adicionar local"),
+        backgroundColor: const Color(0x27002AFF),
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -146,7 +158,9 @@ class _PlaceState extends State<Place> {
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _add(repository.name.text),
               style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(borderRadius: .circular(8)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
                 backgroundColor: Colors.white.withOpacityValue(0.7),
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
@@ -166,6 +180,77 @@ class _PlaceState extends State<Place> {
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildDesktopView(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Adicionar local"),
+        backgroundColor: const Color(0x27002AFF),
+      ),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 800),
+          padding: const EdgeInsets.all(32),
+          child: Card(
+            elevation: 4,
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisSize: MainAxisSize.min, // Wrap content height
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomTextInput(
+                    controller: repository.name,
+                    label: "Nome do local",
+                    padding: EdgeInsets
+                        .zero, // Remove logic padding if possible, or adjust
+                  ),
+                  const SizedBox(height: 32),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      width: 200,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => _add(repository.name.text),
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          backgroundColor: Colors.white.withOpacityValue(0.7),
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary,
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 3,
+                                ),
+                              )
+                            : const Text(
+                                "Gravar",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Color(0xFF2148C0),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

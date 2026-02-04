@@ -23,6 +23,18 @@ class _NavBarState extends State<NavBar> {
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 800) {
+          return _buildDesktopNav(context);
+        } else {
+          return _buildMobileNav(context);
+        }
+      },
+    );
+  }
+
+  Widget _buildMobileNav(BuildContext context) {
     return Scaffold(
       body: SizedBox(
         width: double.infinity,
@@ -44,6 +56,39 @@ class _NavBarState extends State<NavBar> {
         backgroundColor: Colors.white,
         activeColor: Colors.black,
         iconSize: 30,
+      ),
+    );
+  }
+
+  Widget _buildDesktopNav(BuildContext context) {
+    return Scaffold(
+      body: Row(
+        children: [
+          NavigationRail(
+            selectedIndex: selectedIndex,
+            onDestinationSelected: (index) {
+              setState(() {
+                selectedIndex = index;
+              });
+              _goToBranch(selectedIndex);
+            },
+            labelType: NavigationRailLabelType.all,
+            destinations: const [
+              NavigationRailDestination(
+                icon: Icon(Icons.build_outlined),
+                selectedIcon: Icon(Icons.build),
+                label: Text('Manutenções'),
+              ),
+              NavigationRailDestination(
+                icon: Icon(Icons.settings_outlined),
+                selectedIcon: Icon(Icons.settings),
+                label: Text('Configurações'),
+              ),
+            ],
+          ),
+          const VerticalDivider(thickness: 1, width: 1),
+          Expanded(child: widget.navigationShell),
+        ],
       ),
     );
   }

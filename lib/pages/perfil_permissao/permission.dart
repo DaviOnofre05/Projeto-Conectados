@@ -16,10 +16,10 @@ class Permission extends StatefulWidget {
   final String? idProfile;
 
   @override
-  State<Permission> createState() => _Persontate();
+  State<Permission> createState() => _PermissionState();
 }
 
-class _Persontate extends State<Permission> {
+class _PermissionState extends State<Permission> {
   bool isLoading = false;
   bool _isNew = false;
 
@@ -130,7 +130,7 @@ class _Persontate extends State<Permission> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text("Erro ao carregar o pessoa"),
+              content: Text("Erro ao carregar o perfil"),
               backgroundColor: Colors.red,
             ),
           );
@@ -155,56 +155,70 @@ class _Persontate extends State<Permission> {
 
   @override
   Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 800) {
+          return _buildDesktopView(context);
+        } else {
+          return _buildMobileView(context);
+        }
+      },
+    );
+  }
+
+  Widget _buildMobileView(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final buttonWidth = repository.name.text.isNotEmpty
         ? screenWidth * 0.7
         : screenWidth * 0.3;
     return Scaffold(
       appBar: AppBar(
-        title: Text("Adicionar Permissão"),
-        backgroundColor: Color(0x27002AFF),
+        title: const Text("Adicionar Permissão"),
+        backgroundColor: const Color(0x27002AFF),
       ),
       body: Column(
-        spacing: 8,
+        // spacing: 8,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          const SizedBox(height: 8),
           CustomTextInput(controller: repository.name, label: "Nome"),
-          Text("Selecione as permissões abaixo:"),
-          Padding(
-            padding: const .symmetric(horizontal: 16),
-            child: const Divider(),
+          const SizedBox(height: 8),
+          const Text("Selecione as permissões abaixo:"),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16),
+            child: Divider(),
           ),
           Expanded(
             child: ListView.separated(
               itemCount: repository.listPermissions.length,
-              separatorBuilder: (context, index) => Padding(
-                padding: const .symmetric(horizontal: 16),
-                child: const Divider(),
+              separatorBuilder: (context, index) => const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: Divider(),
               ),
               itemBuilder: (context, index) {
                 Map item = repository.listPermissions[index];
 
                 return Padding(
-                  padding: const .symmetric(horizontal: 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
                   child: ChamadoModel(
                     hasBorder: false,
-                    borderRadius: .all(.circular(16)),
-                    backgroudColor: Color(0x27002AFF),
+                    borderRadius: const BorderRadius.all(Radius.circular(16)),
+                    backgroudColor: const Color(0x27002AFF),
                     child: SizedBox(
                       height: 50,
                       child: Padding(
-                        padding: const .symmetric(horizontal: 8),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                         child: Row(
-                          crossAxisAlignment: .center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             Expanded(
                               child: ListTile(
                                 title: Text(
                                   getValueOrDefault(item["nome"].toString()),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 20,
                                     color: Color(0xAE002AFF),
-                                    fontWeight: .bold,
+                                    fontWeight: FontWeight.bold,
                                   ),
                                 ),
                                 trailing: Checkbox(
@@ -231,6 +245,7 @@ class _Persontate extends State<Permission> {
         curve: Curves.easeOut,
         width: buttonWidth,
         height: 48,
+        margin: const EdgeInsets.only(bottom: 16),
         child: ElevatedButton(
           onPressed: isLoading ? null : () => _add(repository.name.text),
           style: ElevatedButton.styleFrom(
@@ -253,6 +268,108 @@ class _Persontate extends State<Permission> {
                   "Gravar",
                   style: TextStyle(fontSize: 16, color: Color(0xFF2148C0)),
                 ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopView(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text("Adicionar Permissão"),
+        backgroundColor: const Color(0x27002AFF),
+      ),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 800),
+          padding: const EdgeInsets.all(32),
+          child: Card(
+            elevation: 4,
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomTextInput(
+                    controller: repository.name,
+                    label: "Nome",
+                    padding: EdgeInsets.zero,
+                  ),
+                  const SizedBox(height: 24),
+                  const Text(
+                    "Selecione as permissões abaixo:",
+                    style: TextStyle(fontSize: 16),
+                  ),
+                  const Divider(),
+                  Expanded(
+                    child: ListView.separated(
+                      itemCount: repository.listPermissions.length,
+                      separatorBuilder: (context, index) => const Divider(),
+                      itemBuilder: (context, index) {
+                        Map item = repository.listPermissions[index];
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          child: CheckboxListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(
+                              getValueOrDefault(item["nome"].toString()),
+                              style: const TextStyle(
+                                fontSize: 18,
+                                color: Color(0xAE002AFF),
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            value: item["selecionado"],
+                            onChanged: (value) => setState(() {
+                              item["selecionado"] = value!;
+                            }),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: SizedBox(
+                      width: 200,
+                      height: 48,
+                      child: ElevatedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () => _add(repository.name.text),
+                        style: ElevatedButton.styleFrom(
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          backgroundColor: Colors.white.withOpacityValue(0.7),
+                          foregroundColor: Theme.of(
+                            context,
+                          ).colorScheme.onPrimary,
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 24,
+                                width: 24,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 3,
+                                ),
+                              )
+                            : const Text(
+                                "Gravar",
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: Color(0xFF2148C0),
+                                ),
+                              ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -58,209 +58,243 @@ class _ListModelState extends State<ListModel> {
           ),
           body: widget.isLoading
               ? const Center(child: CircularProgressIndicator())
-              : widget.list.isEmpty
-              ? _onListEmpty(message: widget.emptyMessage)
-              : Column(
-                  children: [
-                    Container(
-                      margin: const .only(
-                        left: 8,
-                        right: 8,
-                        bottom: 8,
-                        top: 16,
-                      ),
-                      child: TextFormField(
-                        cursorColor: Colors.black,
-                        decoration: InputDecoration(
-                          labelText: "Pesquisar",
-                          border: const UnderlineInputBorder(),
-                          filled: true,
-                          contentPadding: const .symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          suffixIcon: IconButton(
-                            onPressed: () {},
-                            icon: const Icon(Icons.search),
-                          ),
-                        ),
-                        textInputAction: .search,
-                        onChanged: widget.onSearch,
-                        autofocus: false,
-                      ),
-                    ),
-                    Expanded(
-                      child: widget.filteredList == null
-                          ? ListView.builder(
-                              itemCount: widget.list.length,
-                              itemBuilder: (context, index) {
-                                Map item = widget.list[index];
-
-                                return Padding(
-                                  padding: .only(
-                                    left: 8,
-                                    right: 8,
-                                    bottom: 8,
-                                    top: 16,
+              : Center(
+                  child: Container(
+                    constraints: const BoxConstraints(maxWidth: 800),
+                    child: widget.list.isEmpty
+                        ? _onListEmpty(message: widget.emptyMessage)
+                        : Column(
+                            children: [
+                              Container(
+                                margin: const .only(
+                                  left: 8,
+                                  right: 8,
+                                  bottom: 8,
+                                  top: 16,
+                                ),
+                                child: TextFormField(
+                                  cursorColor: Colors.black,
+                                  decoration: InputDecoration(
+                                    labelText: "Pesquisar",
+                                    border: const UnderlineInputBorder(),
+                                    filled: true,
+                                    contentPadding: const .symmetric(
+                                      horizontal: 16,
+                                      vertical: 8,
+                                    ),
+                                    suffixIcon: IconButton(
+                                      onPressed: () {},
+                                      icon: const Icon(Icons.search),
+                                    ),
                                   ),
-                                  child: InkWell(
-                                    onTap: () => widget.onEdit(item["id"]),
-                                    child: ChamadoModel(
-                                      hasBorder: false,
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(16),
-                                      ),
-                                      backgroudColor: Color(0x27002AFF),
-                                      child: SizedBox(
-                                        height: 50,
-                                        child: Padding(
-                                          padding: .symmetric(horizontal: 8),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Expanded(
-                                                child: ListTile(
-                                                  title: Text(
-                                                    getValueOrDefault(
-                                                      item["nome"].toString(),
+                                  textInputAction: .search,
+                                  onChanged: widget.onSearch,
+                                  autofocus: false,
+                                ),
+                              ),
+                              Expanded(
+                                child: widget.filteredList == null
+                                    ? ListView.builder(
+                                        itemCount: widget.list.length,
+                                        itemBuilder: (context, index) {
+                                          Map item = widget.list[index];
+
+                                          return Padding(
+                                            padding: .only(
+                                              left: 8,
+                                              right: 8,
+                                              bottom: 8,
+                                              top: 16,
+                                            ),
+                                            child: InkWell(
+                                              onTap: () =>
+                                                  widget.onEdit(item["id"]),
+                                              child: ChamadoModel(
+                                                hasBorder: false,
+                                                borderRadius: BorderRadius.all(
+                                                  Radius.circular(16),
+                                                ),
+                                                backgroudColor: Color(
+                                                  0x27002AFF,
+                                                ),
+                                                child: SizedBox(
+                                                  height: 50,
+                                                  child: Padding(
+                                                    padding: .symmetric(
+                                                      horizontal: 8,
                                                     ),
-                                                    style: TextStyle(
-                                                      fontSize: 20,
-                                                      color: Color(0xAE002AFF),
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                  trailing: PopupMenuButton(
-                                                    itemBuilder: (context) => [
-                                                      PopupMenuItem(
-                                                        value: "edit",
-                                                        onTap: () {
-                                                          Future.microtask(
-                                                            () => widget.onEdit(
-                                                              item["id"],
+                                                    child: Row(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Expanded(
+                                                          child: ListTile(
+                                                            title: Text(
+                                                              getValueOrDefault(
+                                                                item["nome"]
+                                                                    .toString(),
+                                                              ),
+                                                              style: TextStyle(
+                                                                fontSize: 20,
+                                                                color: Color(
+                                                                  0xAE002AFF,
+                                                                ),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                              ),
                                                             ),
-                                                          );
-                                                        },
-                                                        child: Text("Editar"),
-                                                      ),
-                                                      if (widget
-                                                          .showDeleteButton)
-                                                        PopupMenuItem(
-                                                          value: "delete",
-                                                          onTap: () {
-                                                            Future.microtask(
-                                                              () =>
-                                                                  widget
-                                                                      .onDelete!(
-                                                                    item["id"],
+                                                            trailing: PopupMenuButton(
+                                                              itemBuilder: (context) => [
+                                                                PopupMenuItem(
+                                                                  value: "edit",
+                                                                  onTap: () {
+                                                                    Future.microtask(
+                                                                      () => widget
+                                                                          .onEdit(
+                                                                            item["id"],
+                                                                          ),
+                                                                    );
+                                                                  },
+                                                                  child: Text(
+                                                                    "Editar",
                                                                   ),
-                                                            );
-                                                          },
-                                                          child: Text(
-                                                            "Deletar",
+                                                                ),
+                                                                if (widget
+                                                                    .showDeleteButton)
+                                                                  PopupMenuItem(
+                                                                    value:
+                                                                        "delete",
+                                                                    onTap: () {
+                                                                      Future.microtask(
+                                                                        () => widget.onDelete!(
+                                                                          item["id"],
+                                                                        ),
+                                                                      );
+                                                                    },
+                                                                    child: Text(
+                                                                      "Deletar",
+                                                                    ),
+                                                                  ),
+                                                              ],
+                                                            ),
                                                           ),
                                                         ),
-                                                    ],
+                                                      ],
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
-                          : widget.filteredList?.isNotEmpty == true
-                          ? ListView.builder(
-                              itemCount: widget.filteredList!.length,
-                              itemBuilder: (context, index) {
-                                Map item = widget.filteredList![index];
+                                            ),
+                                          );
+                                        },
+                                      )
+                                    : widget.filteredList?.isNotEmpty == true
+                                    ? ListView.builder(
+                                        itemCount: widget.filteredList!.length,
+                                        itemBuilder: (context, index) {
+                                          Map item =
+                                              widget.filteredList![index];
 
-                                return Padding(
-                                  padding: .only(
-                                    left: 8,
-                                    right: 8,
-                                    bottom: 8,
-                                    top: 16,
-                                  ),
-                                  child: InkWell(
-                                    onTap: () => widget.onEdit(item["id"]),
-                                    child: ChamadoModel(
-                                      hasBorder: false,
-                                      borderRadius: .all(.circular(16)),
-                                      backgroudColor: Color(0x27002AFF),
-                                      child: SizedBox(
-                                        height: 50,
-                                        child: Padding(
-                                          padding: .symmetric(horizontal: 8),
-                                          child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.center,
-                                            children: [
-                                              Expanded(
-                                                child: ListTile(
-                                                  title: Text(
-                                                    getValueOrDefault(
-                                                      item["nome"].toString(),
+                                          return Padding(
+                                            padding: .only(
+                                              left: 8,
+                                              right: 8,
+                                              bottom: 8,
+                                              top: 16,
+                                            ),
+                                            child: InkWell(
+                                              onTap: () =>
+                                                  widget.onEdit(item["id"]),
+                                              child: ChamadoModel(
+                                                hasBorder: false,
+                                                borderRadius: .all(
+                                                  .circular(16),
+                                                ),
+                                                backgroudColor: Color(
+                                                  0x27002AFF,
+                                                ),
+                                                child: SizedBox(
+                                                  height: 50,
+                                                  child: Padding(
+                                                    padding: .symmetric(
+                                                      horizontal: 8,
                                                     ),
-                                                    style: TextStyle(
-                                                      fontSize: 20,
-                                                      color: Color(0xAE002AFF),
-                                                      fontWeight:
-                                                          FontWeight.bold,
-                                                    ),
-                                                  ),
-                                                  trailing: PopupMenuButton(
-                                                    itemBuilder: (context) => [
-                                                      PopupMenuItem(
-                                                        value: "edit",
-                                                        onTap: () {
-                                                          Future.microtask(
-                                                            () => widget.onEdit(
-                                                              item["id"],
+                                                    child: Row(
+                                                      crossAxisAlignment:
+                                                          CrossAxisAlignment
+                                                              .center,
+                                                      children: [
+                                                        Expanded(
+                                                          child: ListTile(
+                                                            title: Text(
+                                                              getValueOrDefault(
+                                                                item["nome"]
+                                                                    .toString(),
+                                                              ),
+                                                              style: TextStyle(
+                                                                fontSize: 20,
+                                                                color: Color(
+                                                                  0xAE002AFF,
+                                                                ),
+                                                                fontWeight:
+                                                                    FontWeight
+                                                                        .bold,
+                                                              ),
                                                             ),
-                                                          );
-                                                        },
-                                                        child: Text("Editar"),
-                                                      ),
-                                                      if (widget
-                                                          .showDeleteButton)
-                                                        PopupMenuItem(
-                                                          value: "delete",
-                                                          onTap: () {
-                                                            Future.microtask(
-                                                              () =>
-                                                                  widget
-                                                                      .onDelete!(
-                                                                    item["id"],
+                                                            trailing: PopupMenuButton(
+                                                              itemBuilder: (context) => [
+                                                                PopupMenuItem(
+                                                                  value: "edit",
+                                                                  onTap: () {
+                                                                    Future.microtask(
+                                                                      () => widget
+                                                                          .onEdit(
+                                                                            item["id"],
+                                                                          ),
+                                                                    );
+                                                                  },
+                                                                  child: Text(
+                                                                    "Editar",
                                                                   ),
-                                                            );
-                                                          },
-                                                          child: Text(
-                                                            "Deletar",
+                                                                ),
+                                                                if (widget
+                                                                    .showDeleteButton)
+                                                                  PopupMenuItem(
+                                                                    value:
+                                                                        "delete",
+                                                                    onTap: () {
+                                                                      Future.microtask(
+                                                                        () => widget.onDelete!(
+                                                                          item["id"],
+                                                                        ),
+                                                                      );
+                                                                    },
+                                                                    child: Text(
+                                                                      "Deletar",
+                                                                    ),
+                                                                  ),
+                                                              ],
+                                                            ),
                                                           ),
                                                         ),
-                                                    ],
+                                                      ],
+                                                    ),
                                                   ),
                                                 ),
                                               ),
-                                            ],
-                                          ),
-                                        ),
+                                            ),
+                                          );
+                                        },
+                                      )
+                                    : _onListEmpty(
+                                        message: widget.emptyMessage,
                                       ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            )
-                          : _onListEmpty(message: widget.emptyMessage),
-                    ),
-                  ],
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
           floatingActionButton: Column(
             mainAxisAlignment: .end,

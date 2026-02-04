@@ -92,13 +92,20 @@ class _UpdatePasswordState extends State<UpdatePassword> {
 
   @override
   Widget build(BuildContext context) {
-    return UpdatePasswordModel(
-      onUpdate: _requestPasswordReset,
-      isLoading: _isLoading,
-      hidePass: true,
-      onTogglePassword: () {},
-      password: password,
-      passwordCopy: passwordCopy,
+    return Scaffold(
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: UpdatePasswordModel(
+            onUpdate: _requestPasswordReset,
+            isLoading: _isLoading,
+            hidePass: true,
+            onTogglePassword: () {},
+            password: password,
+            passwordCopy: passwordCopy,
+          ),
+        ),
+      ),
     );
   }
 }
