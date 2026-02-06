@@ -1,5 +1,7 @@
 import 'package:app_conectados/pages/config/settings.dart';
 import 'package:app_conectados/pages/login/forgot_password.dart';
+import 'package:app_conectados/pages/about/about.dart';
+
 import 'package:app_conectados/pages/chamados/list_chamado.dart';
 import 'package:app_conectados/pages/chamados/chamado.dart';
 import 'package:app_conectados/pages/login/login.dart';
@@ -62,6 +64,10 @@ abstract final class Routes {
   static const permission = 'permission/:id';
   static String permissionPath([String? id = "Novo Perfil"]) =>
       '$config/$permissions/permission/$id';
+
+  //About
+  static const about = 'about';
+  static String aboutPath() => '$config/$about';
 }
 
 final router = GoRouter(
@@ -207,6 +213,12 @@ final router = GoRouter(
                       },
                     ),
                   ],
+                ),
+                GoRoute(
+                  path: Routes.about,
+                  builder: (BuildContext context, GoRouterState state) {
+                    return const AboutPage();
+                  },
                 ),
               ],
             ),
