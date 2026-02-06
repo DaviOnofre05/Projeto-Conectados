@@ -40,6 +40,9 @@ class _SettingsState extends State<Settings> {
       case 'sair':
         _logout();
         break;
+      case 'sobre':
+        context.go(Routes.aboutPath());
+        break;
     }
   }
 
@@ -70,6 +73,16 @@ class _SettingsState extends State<Settings> {
                       Icon(Icons.logout, color: Colors.black54),
                       SizedBox(width: 10),
                       Text('Sair'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'sobre',
+                  child: Row(
+                    children: [
+                      Icon(Icons.info_outline, color: Colors.black54),
+                      SizedBox(width: 10),
+                      Text('Sobre'),
                     ],
                   ),
                 ),
