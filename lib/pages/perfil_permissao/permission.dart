@@ -167,39 +167,30 @@ class _PermissionState extends State<Permission> {
   }
 
   Widget _buildMobileView(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final buttonWidth = repository.name.text.isNotEmpty
-        ? screenWidth * 0.7
-        : screenWidth * 0.3;
     return Scaffold(
       appBar: AppBar(
         title: const Text("Adicionar Permissão"),
         backgroundColor: const Color(0x27002AFF),
       ),
       body: Column(
-        // spacing: 8,
-        crossAxisAlignment: CrossAxisAlignment.center,
+        spacing: 8,
+        crossAxisAlignment: .center,
         children: [
-          const SizedBox(height: 8),
           CustomTextInput(controller: repository.name, label: "Nome"),
-          const SizedBox(height: 8),
           const Text("Selecione as permissões abaixo:"),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16),
-            child: Divider(),
-          ),
+          const Padding(padding: .symmetric(horizontal: 16), child: Divider()),
           Expanded(
             child: ListView.separated(
               itemCount: repository.listPermissions.length,
               separatorBuilder: (context, index) => const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+                padding: .symmetric(horizontal: 16),
                 child: Divider(),
               ),
               itemBuilder: (context, index) {
                 Map item = repository.listPermissions[index];
 
                 return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const .symmetric(horizontal: 32),
                   child: ChamadoModel(
                     hasBorder: false,
                     borderRadius: const BorderRadius.all(Radius.circular(16)),
@@ -207,9 +198,9 @@ class _PermissionState extends State<Permission> {
                     child: SizedBox(
                       height: 50,
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: const .symmetric(horizontal: 8),
                         child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
+                          crossAxisAlignment: .center,
                           children: [
                             Expanded(
                               child: ListTile(
@@ -218,7 +209,7 @@ class _PermissionState extends State<Permission> {
                                   style: const TextStyle(
                                     fontSize: 20,
                                     color: Color(0xAE002AFF),
-                                    fontWeight: FontWeight.bold,
+                                    fontWeight: .bold,
                                   ),
                                 ),
                                 trailing: Checkbox(
@@ -243,15 +234,12 @@ class _PermissionState extends State<Permission> {
       bottomSheet: AnimatedContainer(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeOut,
-        width: buttonWidth,
         height: 48,
-        margin: const EdgeInsets.only(bottom: 16),
+        margin: const .only(bottom: 16),
         child: ElevatedButton(
           onPressed: isLoading ? null : () => _add(repository.name.text),
           style: ElevatedButton.styleFrom(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: .circular(8)),
             backgroundColor: Colors.white.withOpacityValue(0.7),
             foregroundColor: Theme.of(context).colorScheme.onPrimary,
           ),
@@ -282,20 +270,20 @@ class _PermissionState extends State<Permission> {
       body: Center(
         child: Container(
           constraints: const BoxConstraints(maxWidth: 800),
-          padding: const EdgeInsets.all(32),
+          padding: const .all(32),
           child: Card(
             elevation: 4,
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const .all(32),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 24,
+                crossAxisAlignment: .start,
                 children: [
                   CustomTextInput(
                     controller: repository.name,
                     label: "Nome",
-                    padding: EdgeInsets.zero,
+                    padding: .zero,
                   ),
-                  const SizedBox(height: 24),
                   const Text(
                     "Selecione as permissões abaixo:",
                     style: TextStyle(fontSize: 16),
@@ -308,15 +296,15 @@ class _PermissionState extends State<Permission> {
                       itemBuilder: (context, index) {
                         Map item = repository.listPermissions[index];
                         return Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 4),
+                          padding: const .symmetric(vertical: 4),
                           child: CheckboxListTile(
-                            contentPadding: EdgeInsets.zero,
+                            contentPadding: .zero,
                             title: Text(
                               getValueOrDefault(item["nome"].toString()),
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Color(0xAE002AFF),
-                                fontWeight: FontWeight.bold,
+                                fontWeight: .bold,
                               ),
                             ),
                             value: item["selecionado"],
@@ -328,9 +316,8 @@ class _PermissionState extends State<Permission> {
                       },
                     ),
                   ),
-                  const SizedBox(height: 24),
                   Align(
-                    alignment: Alignment.centerRight,
+                    alignment: .center,
                     child: SizedBox(
                       width: 200,
                       height: 48,
@@ -340,7 +327,7 @@ class _PermissionState extends State<Permission> {
                             : () => _add(repository.name.text),
                         style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: .circular(8),
                           ),
                           backgroundColor: Colors.white.withOpacityValue(0.7),
                           foregroundColor: Theme.of(

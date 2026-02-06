@@ -298,105 +298,100 @@ class _ChamadoState extends State<Chamado> {
       body: _isLoading && optionsPlace.isEmpty
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              child: Column(
-                // spacing: 16, // Assuming spacing property
-                children: [
-                  const SizedBox(height: 16),
-                  CustomSelectorInput(
-                    enabled: !isClosed,
-                    borderRadius: const BorderRadius.all(Radius.circular(16)),
-                    underline: SizedBox(),
-                    padding: const EdgeInsets.all(8),
-                    value: selectedPlace,
-                    hint: const Text("Selecione o local"),
-                    isExpanded: true,
-                    items: optionsPlace.map((Map option) {
-                      return DropdownMenuItem<String>(
-                        value: option["id"],
-                        child: Text(option["nome"]),
-                      );
-                    }).toList(),
-                    onChanged: (String? value) {
-                      setState(() {
-                        selectedPlace = value!;
-                      });
-                    },
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32),
-                    child: Divider(),
-                  ),
-                  CustomSelectorInput(
-                    enabled: !isClosed,
-                    borderRadius: const BorderRadius.all(Radius.circular(16)),
-                    underline: SizedBox(),
-                    padding: const EdgeInsets.all(8),
-                    value: selectedUrgency,
-                    hint: const Text("Selecione a urgência"),
-                    isExpanded: true,
-                    items: urgencyLevel.map((Map option) {
-                      return DropdownMenuItem<String>(
-                        value: option["id"],
-                        child: Text(option["nome"]),
-                      );
-                    }).toList(),
-                    onChanged: (value) {
-                      setState(() {
-                        selectedUrgency = value!;
-                      });
-                    },
-                  ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 32),
-                    child: Divider(),
-                  ),
-                  CustomTextInput(
-                    enabled: !isClosed,
-                    cursorColor: Colors.black,
-                    label: "Observação",
-                    minLines: 3,
-                    maxLines: 15,
-                    maxLength: 500,
-                    controller: observation,
-                  ),
-                  const SizedBox(height: 16),
-                  CustomDatePicker(
-                    enabled: !isClosed,
-                    cursorColor: Colors.black,
-                    textAlign: TextAlign.left,
-                    label: "Quando aconteceu",
-                    controller: date,
-                    lastDate: DateTime.now(),
-                  ),
-                  const SizedBox(height: 16),
-                  CustomImagePicker(
-                    enabled: !isClosed,
-                    height: 300,
-                    onImageSelected: _handleImageSelection,
-                    initialValue: imagemUrl?.isEmpty ?? true ? null : imagemUrl,
-                  ),
-                  const SizedBox(height: 16),
-                ],
+              child: Padding(
+                padding: const .all(32),
+                child: Column(
+                  spacing: 16,
+                  children: [
+                    CustomSelectorInput(
+                      padding: .zero,
+                      enabled: !isClosed,
+                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                      underline: SizedBox(),
+                      value: selectedPlace,
+                      hint: const Text("Selecione o local"),
+                      isExpanded: true,
+                      items: optionsPlace.map((Map option) {
+                        return DropdownMenuItem<String>(
+                          value: option["id"],
+                          child: Text(option["nome"]),
+                        );
+                      }).toList(),
+                      onChanged: (String? value) {
+                        setState(() {
+                          selectedPlace = value!;
+                        });
+                      },
+                    ),
+                    Divider(),
+                    CustomSelectorInput(
+                      padding: .zero,
+                      enabled: !isClosed,
+                      borderRadius: const BorderRadius.all(Radius.circular(16)),
+                      underline: SizedBox(),
+                      value: selectedUrgency,
+                      hint: const Text("Selecione a urgência"),
+                      isExpanded: true,
+                      items: urgencyLevel.map((Map option) {
+                        return DropdownMenuItem<String>(
+                          value: option["id"],
+                          child: Text(option["nome"]),
+                        );
+                      }).toList(),
+                      onChanged: (value) {
+                        setState(() {
+                          selectedUrgency = value!;
+                        });
+                      },
+                    ),
+                    Divider(),
+                    CustomTextInput(
+                      padding: .zero,
+                      enabled: !isClosed,
+                      cursorColor: Colors.black,
+                      label: "Observação",
+                      minLines: 3,
+                      maxLines: 15,
+                      maxLength: 500,
+                      controller: observation,
+                    ),
+                    Divider(),
+                    CustomDatePicker(
+                      padding: .zero,
+                      enabled: !isClosed,
+                      cursorColor: Colors.black,
+                      textAlign: TextAlign.left,
+                      label: "Quando aconteceu",
+                      controller: date,
+                      lastDate: DateTime.now(),
+                    ),
+                    Divider(),
+                    CustomImagePicker(
+                      padding: .zero,
+                      enabled: !isClosed,
+                      height: 300,
+                      onImageSelected: _handleImageSelection,
+                      initialValue: imagemUrl?.isEmpty ?? true
+                          ? null
+                          : imagemUrl,
+                    ),
+                  ],
+                ),
               ),
             ),
       bottomNavigationBar: !isClosed
           ? Padding(
-              padding: const EdgeInsets.all(8.0),
+              padding: const .all(8.0),
               child: widget.id == "Novo Item"
                   ? ElevatedButton(
                       style: ButtonStyle(
-                        backgroundColor: MaterialStateProperty.all(
-                          const Color(0x27002AFF),
+                        backgroundColor: .all(const Color(0x27002AFF)),
+                        shape: .all<RoundedRectangleBorder>(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                          ),
                         ),
-                        shape:
-                            MaterialStateProperty.all<RoundedRectangleBorder>(
-                              RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(16),
-                              ),
-                            ),
-                        minimumSize: MaterialStateProperty.all(
-                          const Size(double.infinity, 50),
-                        ),
+                        minimumSize: .all(const Size(.infinity, 50)),
                       ),
                       onPressed: (isClosed || _isLoading) ? null : _addChamado,
                       child: _isLoading
@@ -412,20 +407,13 @@ class _ChamadoState extends State<Chamado> {
                         Expanded(
                           child: ElevatedButton(
                             style: ButtonStyle(
-                              backgroundColor: MaterialStateProperty.all(
-                                const Color(0x27002AFF),
+                              backgroundColor: .all(const Color(0x27002AFF)),
+                              shape: .all<RoundedRectangleBorder>(
+                                RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
                               ),
-                              shape:
-                                  MaterialStateProperty.all<
-                                    RoundedRectangleBorder
-                                  >(
-                                    RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                  ),
-                              minimumSize: MaterialStateProperty.all(
-                                const Size(double.infinity, 50),
-                              ),
+                              minimumSize: .all(const Size(.infinity, 50)),
                             ),
                             onPressed: (isClosed || _isLoading)
                                 ? null
@@ -445,20 +433,13 @@ class _ChamadoState extends State<Chamado> {
                           Expanded(
                             child: ElevatedButton(
                               style: ButtonStyle(
-                                backgroundColor: MaterialStateProperty.all(
-                                  const Color(0x2700FF59),
+                                backgroundColor: .all(const Color(0x2700FF59)),
+                                shape: .all<RoundedRectangleBorder>(
+                                  RoundedRectangleBorder(
+                                    borderRadius: .circular(16),
+                                  ),
                                 ),
-                                shape:
-                                    MaterialStateProperty.all<
-                                      RoundedRectangleBorder
-                                    >(
-                                      RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(16),
-                                      ),
-                                    ),
-                                minimumSize: MaterialStateProperty.all(
-                                  const Size(double.infinity, 50),
-                                ),
+                                minimumSize: .all(const Size(.infinity, 50)),
                               ),
                               onPressed: (isClosed || _isLoading)
                                   ? null
@@ -495,208 +476,196 @@ class _ChamadoState extends State<Chamado> {
       body: Center(
         child: Container(
           constraints: const BoxConstraints(maxWidth: 800),
-          padding: const EdgeInsets.all(32),
+          padding: const .all(32),
           child: Card(
             elevation: 4,
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: _isLoading && optionsPlace.isEmpty
-                  ? const Center(child: CircularProgressIndicator())
-                  : SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: CustomSelectorInput(
-                                  enabled: !isClosed,
-                                  borderRadius: const BorderRadius.all(
-                                    Radius.circular(16),
-                                  ),
-                                  underline: SizedBox(),
-                                  padding: const EdgeInsets.all(8),
-                                  value: selectedPlace,
-                                  hint: const Text("Selecione o local"),
-                                  isExpanded: true,
-                                  items: optionsPlace.map((Map option) {
-                                    return DropdownMenuItem<String>(
-                                      value: option["id"],
-                                      child: Text(option["nome"]),
-                                    );
-                                  }).toList(),
-                                  onChanged: (String? value) {
-                                    setState(() {
-                                      selectedPlace = value!;
-                                    });
-                                  },
-                                ),
-                              ),
-                              const SizedBox(width: 32),
-                              Expanded(
-                                child: CustomSelectorInput(
-                                  enabled: !isClosed,
-                                  borderRadius: const BorderRadius.all(
-                                    Radius.circular(16),
-                                  ),
-                                  underline: SizedBox(),
-                                  padding: const EdgeInsets.all(8),
-                                  value: selectedUrgency,
-                                  hint: const Text("Selecione a urgência"),
-                                  isExpanded: true,
-                                  items: urgencyLevel.map((Map option) {
-                                    return DropdownMenuItem<String>(
-                                      value: option["id"],
-                                      child: Text(option["nome"]),
-                                    );
-                                  }).toList(),
-                                  onChanged: (value) {
-                                    setState(() {
-                                      selectedUrgency = value!;
-                                    });
-                                  },
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-                          Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                flex: 2,
-                                child: CustomTextInput(
-                                  enabled: !isClosed,
-                                  cursorColor: Colors.black,
-                                  label: "Observação",
-                                  minLines: 5,
-                                  maxLines: 15,
-                                  maxLength: 500,
-                                  controller: observation,
-                                ),
-                              ),
-                              const SizedBox(width: 32),
-                              Expanded(
-                                flex: 1,
-                                child: Column(
+            child: _isLoading && optionsPlace.isEmpty
+                ? const Center(child: CircularProgressIndicator())
+                : Column(
+                    children: [
+                      Expanded(
+                        child: SingleChildScrollView(
+                          child: Padding(
+                            padding: const .all(32),
+                            child: Column(
+                              spacing: 24,
+                              crossAxisAlignment: .start,
+                              children: [
+                                Row(
+                                  spacing: 32,
+                                  crossAxisAlignment: .start,
                                   children: [
-                                    CustomDatePicker(
-                                      enabled: !isClosed,
-                                      cursorColor: Colors.black,
-                                      textAlign: TextAlign.left,
-                                      label: "Quando aconteceu",
-                                      controller: date,
-                                      lastDate: DateTime.now(),
-                                    ),
-                                    const SizedBox(height: 24),
-                                    if (!isClosed) // Only show buttons if active
-                                      Column(
-                                        children: [
-                                          ElevatedButton(
-                                            style: ButtonStyle(
-                                              backgroundColor:
-                                                  MaterialStateProperty.all(
-                                                    const Color(0x27002AFF),
-                                                  ),
-                                              shape:
-                                                  MaterialStateProperty.all<
-                                                    RoundedRectangleBorder
-                                                  >(
-                                                    RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            16,
-                                                          ),
-                                                    ),
-                                                  ),
-                                              minimumSize:
-                                                  MaterialStateProperty.all(
-                                                    const Size(
-                                                      double.infinity,
-                                                      50,
-                                                    ),
-                                                  ),
-                                            ),
-                                            onPressed: (_isLoading)
-                                                ? null
-                                                : _addChamado,
-                                            child: _isLoading
-                                                ? const CircularProgressIndicator(
-                                                    color: Colors.black,
-                                                  )
-                                                : const Text(
-                                                    "Salvar",
-                                                    style: TextStyle(
-                                                      color: Colors.black,
-                                                    ),
-                                                  ),
-                                          ),
-                                          const SizedBox(height: 16),
-                                          if (widget.id != "Novo Item" &&
-                                              AuthProvider.instance
-                                                  .hasPermission(1006))
-                                            ElevatedButton(
-                                              style: ButtonStyle(
-                                                backgroundColor:
-                                                    MaterialStateProperty.all(
-                                                      const Color(0x2700FF59),
-                                                    ),
-                                                shape:
-                                                    MaterialStateProperty.all<
-                                                      RoundedRectangleBorder
-                                                    >(
-                                                      RoundedRectangleBorder(
-                                                        borderRadius:
-                                                            BorderRadius.circular(
-                                                              16,
-                                                            ),
-                                                      ),
-                                                    ),
-                                                minimumSize:
-                                                    MaterialStateProperty.all(
-                                                      const Size(
-                                                        double.infinity,
-                                                        50,
-                                                      ),
-                                                    ),
-                                              ),
-                                              onPressed: (_isLoading)
-                                                  ? null
-                                                  : _closeChamado,
-                                              child: _isLoading
-                                                  ? const CircularProgressIndicator(
-                                                      color: Colors.black,
-                                                    )
-                                                  : const Text(
-                                                      "Fechar Chamado",
-                                                      style: TextStyle(
-                                                        color: Colors.black,
-                                                      ),
-                                                    ),
-                                            ),
-                                        ],
+                                    Expanded(
+                                      child: CustomSelectorInput(
+                                        enabled: !isClosed,
+                                        borderRadius: const .all(.circular(16)),
+                                        underline: SizedBox(),
+                                        padding: const .all(8),
+                                        value: selectedPlace,
+                                        hint: const Text("Selecione o local"),
+                                        isExpanded: true,
+                                        items: optionsPlace.map((Map option) {
+                                          return DropdownMenuItem<String>(
+                                            value: option["id"],
+                                            child: Text(option["nome"]),
+                                          );
+                                        }).toList(),
+                                        onChanged: (String? value) {
+                                          setState(() {
+                                            selectedPlace = value!;
+                                          });
+                                        },
                                       ),
+                                    ),
+                                    Expanded(
+                                      child: CustomSelectorInput(
+                                        enabled: !isClosed,
+                                        borderRadius: const .all(.circular(16)),
+                                        underline: SizedBox(),
+                                        padding: const .all(8),
+                                        value: selectedUrgency,
+                                        hint: const Text(
+                                          "Selecione a urgência",
+                                        ),
+                                        isExpanded: true,
+                                        items: urgencyLevel.map((Map option) {
+                                          return DropdownMenuItem<String>(
+                                            value: option["id"],
+                                            child: Text(option["nome"]),
+                                          );
+                                        }).toList(),
+                                        onChanged: (value) {
+                                          setState(() {
+                                            selectedUrgency = value!;
+                                          });
+                                        },
+                                      ),
+                                    ),
                                   ],
                                 ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 24),
-                          Center(
-                            child: CustomImagePicker(
-                              enabled: !isClosed,
-                              height: 300,
-                              onImageSelected: _handleImageSelection,
-                              initialValue: imagemUrl?.isEmpty ?? true
-                                  ? null
-                                  : imagemUrl,
+                                Divider(),
+                                Row(
+                                  spacing: 32,
+                                  crossAxisAlignment: .start,
+                                  children: [
+                                    Expanded(
+                                      child: CustomTextInput(
+                                        padding: const .all(8),
+                                        enabled: !isClosed,
+                                        cursorColor: Colors.black,
+                                        label: "Observação",
+                                        minLines: 5,
+                                        maxLines: 15,
+                                        maxLength: 500,
+                                        controller: observation,
+                                      ),
+                                    ),
+                                    Expanded(
+                                      child: CustomDatePicker(
+                                        padding: const .all(8),
+                                        enabled: !isClosed,
+                                        cursorColor: Colors.black,
+                                        textAlign: .left,
+                                        label: "Quando aconteceu",
+                                        controller: date,
+                                        lastDate: DateTime.now(),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                                Divider(),
+                                Center(
+                                  child: CustomImagePicker(
+                                    padding: const .all(8),
+                                    enabled: !isClosed,
+                                    height: 300,
+                                    onImageSelected: _handleImageSelection,
+                                    initialValue: imagemUrl?.isEmpty ?? true
+                                        ? null
+                                        : imagemUrl,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
+                        ),
                       ),
-                    ),
-            ),
+                      if (!isClosed)
+                        Padding(
+                          padding: const .all(8.0),
+                          child: Row(
+                            mainAxisSize: .min,
+                            mainAxisAlignment: .center,
+                            spacing: 16,
+                            crossAxisAlignment: .center,
+                            children: [
+                              SizedBox(
+                                height: 40,
+                                width: 240,
+                                child: ElevatedButton(
+                                  style: ButtonStyle(
+                                    backgroundColor: .all(
+                                      const Color(0x27002AFF),
+                                    ),
+                                    shape: .all<RoundedRectangleBorder>(
+                                      RoundedRectangleBorder(
+                                        borderRadius: .circular(16),
+                                      ),
+                                    ),
+                                    minimumSize: .all(
+                                      const Size(.infinity, 50),
+                                    ),
+                                  ),
+                                  onPressed: (_isLoading) ? null : _addChamado,
+                                  child: _isLoading
+                                      ? const CircularProgressIndicator(
+                                          color: Colors.black,
+                                        )
+                                      : const Text(
+                                          "Salvar",
+                                          style: TextStyle(color: Colors.black),
+                                        ),
+                                ),
+                              ),
+                              if (widget.id != "Novo Item" &&
+                                  AuthProvider.instance.hasPermission(1006))
+                                SizedBox(
+                                  height: 40,
+                                  width: 240,
+                                  child: ElevatedButton(
+                                    style: ButtonStyle(
+                                      backgroundColor: .all(
+                                        const Color(0x2700FF59),
+                                      ),
+                                      shape: .all<RoundedRectangleBorder>(
+                                        RoundedRectangleBorder(
+                                          borderRadius: .circular(16),
+                                        ),
+                                      ),
+                                      minimumSize: .all(
+                                        const Size(.infinity, 50),
+                                      ),
+                                    ),
+                                    onPressed: (_isLoading)
+                                        ? null
+                                        : _closeChamado,
+                                    child: _isLoading
+                                        ? const CircularProgressIndicator(
+                                            color: Colors.black,
+                                          )
+                                        : const Text(
+                                            "Fechar Chamado",
+                                            style: TextStyle(
+                                              color: Colors.black,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
           ),
         ),
       ),

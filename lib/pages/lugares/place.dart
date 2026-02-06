@@ -136,31 +136,23 @@ class _PlaceState extends State<Place> {
   }
 
   Widget _buildMobileView(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final buttonWidth = repository.name.text.isNotEmpty
-        ? screenWidth * 0.7
-        : screenWidth * 0.3;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text("Adicionar local"),
         backgroundColor: const Color(0x27002AFF),
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: .center,
         children: [
           CustomTextInput(controller: repository.name, label: "Nome do local"),
           AnimatedContainer(
             duration: const Duration(milliseconds: 300),
             curve: Curves.easeOut,
-            width: buttonWidth,
             height: 48,
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _add(repository.name.text),
               style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
-                ),
+                shape: RoundedRectangleBorder(borderRadius: .circular(8)),
                 backgroundColor: Colors.white.withOpacityValue(0.7),
                 foregroundColor: Theme.of(context).colorScheme.onPrimary,
               ),
@@ -193,24 +185,23 @@ class _PlaceState extends State<Place> {
       body: Center(
         child: Container(
           constraints: const BoxConstraints(maxWidth: 800),
-          padding: const EdgeInsets.all(32),
+          padding: const .all(32),
           child: Card(
             elevation: 4,
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const .all(32),
               child: Column(
-                mainAxisSize: MainAxisSize.min, // Wrap content height
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: .min,
+                crossAxisAlignment: .start,
                 children: [
                   CustomTextInput(
                     controller: repository.name,
                     label: "Nome do local",
-                    padding: EdgeInsets
-                        .zero, // Remove logic padding if possible, or adjust
+                    padding: .zero,
                   ),
                   const SizedBox(height: 32),
                   Align(
-                    alignment: Alignment.centerRight,
+                    alignment: .center,
                     child: SizedBox(
                       width: 200,
                       height: 48,
@@ -220,7 +211,7 @@ class _PlaceState extends State<Place> {
                             : () => _add(repository.name.text),
                         style: ElevatedButton.styleFrom(
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                            borderRadius: .circular(8),
                           ),
                           backgroundColor: Colors.white.withOpacityValue(0.7),
                           foregroundColor: Theme.of(

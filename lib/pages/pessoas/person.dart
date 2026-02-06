@@ -106,11 +106,6 @@ class _PersonState extends State<Person> {
   }
 
   Widget _buildMobileView(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final buttonWidth = repository.name.text.isNotEmpty
-        ? screenWidth * 0.7
-        : screenWidth * 0.3;
-
     return Scaffold(
       appBar: AppBar(
         title: Text("Pessoa"),
@@ -130,22 +125,20 @@ class _PersonState extends State<Person> {
         child: Padding(
           padding: const EdgeInsets.only(left: 32, right: 32, top: 16),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            // spacing: 16, // spacing property in Column is available in newer Flutter / Dart. Assuming it works as it was in original.
+            crossAxisAlignment: .start,
+            spacing: 16,
             children: [
               CustomTextInput(
                 controller: repository.name,
                 label: "Nome",
                 padding: EdgeInsets.zero,
               ),
-              const SizedBox(height: 16),
               CustomTextInput(
                 readOnly: true,
                 controller: repository.email,
                 label: "Email",
                 padding: EdgeInsets.zero,
               ),
-              const SizedBox(height: 16),
               Padding(
                 padding: const EdgeInsets.only(left: 8),
                 child: Text('Permissões', style: TextStyle(fontSize: 16)),
@@ -168,9 +161,8 @@ class _PersonState extends State<Person> {
                   });
                 },
               ),
-              const SizedBox(height: 16),
               Padding(
-                padding: const EdgeInsets.only(left: 8),
+                padding: const .only(left: 8),
                 child: Text('Status', style: TextStyle(fontSize: 16)),
               ),
               CustomSwitchInput(
@@ -188,21 +180,17 @@ class _PersonState extends State<Person> {
                   });
                 },
               ),
-              const SizedBox(height: 16),
               Center(
                 child: AnimatedContainer(
                   duration: const Duration(milliseconds: 300),
                   curve: Curves.easeOut,
-                  width: buttonWidth,
                   height: 48,
                   child: ElevatedButton(
                     onPressed: isLoading
                         ? null
                         : () => _update(repository.name.text),
                     style: ElevatedButton.styleFrom(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                      shape: RoundedRectangleBorder(borderRadius: .circular(8)),
                       backgroundColor: Colors.white.withOpacityValue(0.7),
                       foregroundColor: Theme.of(context).colorScheme.onPrimary,
                     ),
@@ -282,24 +270,21 @@ class _PersonState extends State<Person> {
                     ),
                     const SizedBox(height: 32),
                     Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: .start,
                       children: [
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: .start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 8,
-                                  bottom: 8,
-                                ),
+                                padding: const .only(left: 8, bottom: 8),
                                 child: Text(
                                   'Permissões',
                                   style: TextStyle(fontSize: 16),
                                 ),
                               ),
                               CustomSelectorInput(
-                                padding: EdgeInsets.zero,
+                                padding: .zero,
                                 enabled: AuthProvider.instance.hasPermission(
                                   1004,
                                 ),

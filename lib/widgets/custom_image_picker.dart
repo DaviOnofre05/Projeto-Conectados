@@ -15,12 +15,14 @@ class CustomImagePicker extends StatefulWidget {
     this.enabled = true,
     this.onImageSelected,
     this.initialValue,
+    this.padding,
   });
 
   final ImageSelectedCallback? onImageSelected;
   final double height;
   final bool enabled;
   final String? initialValue;
+  final EdgeInsetsGeometry? padding;
 
   @override
   State<CustomImagePicker> createState() => _CustomImagePickerState();
@@ -33,13 +35,13 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
 
   void _showImageSourceSelection() {
     if (!widget.enabled) return;
-    bool isDesktopWeb = MediaQuery.of(context).size.width > 600;
+    bool isDesktopWeb = MediaQuery.of(context).size.width > 800;
     showModalBottomSheet(
       context: context,
       builder: (BuildContext context) {
         return SafeArea(
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               if (!isDesktopWeb)
                 ListTile(
@@ -47,7 +49,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                   title: const Text('Câmera'),
                   onTap: () {
                     Navigator.pop(context);
-                    _pickImage(ImageSourceType.camera);
+                    _pickImage(.camera);
                   },
                 ),
               ListTile(
@@ -55,7 +57,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                 title: const Text('Galeria'),
                 onTap: () {
                   Navigator.pop(context);
-                  _pickImage(ImageSourceType.gallery);
+                  _pickImage(.gallery);
                 },
               ),
             ],
@@ -68,10 +70,10 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
   Future<void> _pickImage(ImageSourceType sourceType) async {
     ImageSource source;
     switch (sourceType) {
-      case ImageSourceType.camera:
+      case .camera:
         source = ImageSource.camera;
         break;
-      case ImageSourceType.gallery:
+      case .gallery:
         source = ImageSource.gallery;
         break;
     }
@@ -99,11 +101,11 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
   Widget build(BuildContext context) {
     Widget content;
     if (_imageBytes != null) {
-      content = Image.memory(_imageBytes!, fit: BoxFit.cover);
+      content = Image.memory(_imageBytes!, fit: .cover);
     } else if (widget.initialValue != null) {
       content = Image.network(
         widget.initialValue!,
-        fit: BoxFit.cover,
+        fit: .cover,
         errorBuilder: (context, error, stackTrace) {
           return const Icon(Icons.image_not_supported_outlined, size: 48);
         },
@@ -112,22 +114,19 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
       content = const Icon(Icons.image_not_supported_outlined, size: 48);
     }
     return Padding(
-      padding: const EdgeInsets.all(32),
+      padding: widget.padding ?? const .all(32),
       child: InkWell(
         onTap: widget.enabled ? _showImageSourceSelection : null,
         child: Container(
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey),
-            borderRadius: BorderRadius.circular(8),
+            border: .all(color: Colors.grey),
+            borderRadius: .circular(8),
           ),
           width: MediaQuery.of(context).size.width,
           height: widget.height,
           child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: content,
-            ),
+            padding: const .all(4),
+            child: ClipRRect(borderRadius: .circular(4), child: content),
           ),
         ),
       ),
