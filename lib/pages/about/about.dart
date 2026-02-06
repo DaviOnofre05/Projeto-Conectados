@@ -105,19 +105,10 @@ class _AboutPageState extends State<AboutPage> {
           return Row(
             spacing: 16,
             crossAxisAlignment: .start,
-            children: [
-              Expanded(child: _buildSystemInfoCard(theme)),
-              Expanded(child: _buildTechnicalDetailsCard(theme)),
-            ],
+            children: [Expanded(child: _buildSystemInfoCard(theme))],
           );
         } else {
-          return Column(
-            spacing: 16,
-            children: [
-              _buildSystemInfoCard(theme),
-              _buildTechnicalDetailsCard(theme),
-            ],
-          );
+          return Column(spacing: 16, children: [_buildSystemInfoCard(theme)]);
         }
       },
     );
@@ -132,26 +123,6 @@ class _AboutPageState extends State<AboutPage> {
         _buildInfoRow('Versão', _packageInfo.version),
         _buildInfoRow('Build Number', _packageInfo.buildNumber),
         _buildInfoRow('Pacote', _packageInfo.packageName),
-      ],
-    );
-  }
-
-  Widget _buildTechnicalDetailsCard(ThemeData theme) {
-    return _buildCard(
-      theme,
-      title: 'Detalhes Técnicos',
-      icon: Icons.code,
-      children: [
-        _buildInfoRow(
-          'Plataforma',
-          kIsWeb ? 'WEB' : defaultTargetPlatform.name.toUpperCase(),
-        ),
-
-        _buildInfoRow(
-          'SDK Flutter',
-          '3.10.0+',
-        ), // Static as per pubspec, or could be dynamic if checking manually
-        _buildInfoRow('Desenolvido por', 'Davi Onofre'),
       ],
     );
   }
