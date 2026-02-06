@@ -180,12 +180,8 @@ class _ListUrgencyLevelState extends State<ListUrgencyLevel> {
                       height: 50,
                       child: ElevatedButton(
                         style: ButtonStyle(
-                          backgroundColor: WidgetStateProperty.all(
-                            const Color(0x27002AFF),
-                          ),
-                          minimumSize: WidgetStateProperty.all(
-                            const Size(double.infinity, 50),
-                          ),
+                          backgroundColor: .all(const Color(0x27002AFF)),
+                          minimumSize: .all(const Size(.infinity, 50)),
                         ),
                         onPressed: _updateOrder,
                         child: Text(

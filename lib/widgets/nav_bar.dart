@@ -37,8 +37,8 @@ class _NavBarState extends State<NavBar> {
   Widget _buildMobileNav(BuildContext context) {
     return Scaffold(
       body: SizedBox(
-        width: double.infinity,
-        height: double.infinity,
+        width: .infinity,
+        height: .infinity,
         child: widget.navigationShell,
       ),
       bottomNavigationBar: SlidingClippedNavBar(

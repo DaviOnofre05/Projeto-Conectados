@@ -179,22 +179,17 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
   }
 
   Widget _buildMobileView(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final buttonWidth = repository.name.text.isNotEmpty
-        ? screenWidth * 0.7
-        : screenWidth * 0.3;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text("Adicionar nível"),
         backgroundColor: const Color(0x27002AFF),
       ),
       body: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
+        crossAxisAlignment: .center,
         children: [
           CustomTextInput(controller: repository.name, label: "Nome do nível"),
           Padding(
-            padding: const EdgeInsets.all(32).copyWith(top: 16),
+            padding: const .only(left: 32, right: 32, top: 16, bottom: 32),
             child: ListenableBuilder(
               listenable: repository,
               builder: (context, _) {
@@ -218,33 +213,35 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
               },
             ),
           ),
-          AnimatedContainer(
-            duration: const Duration(milliseconds: 300),
-            curve: Curves.easeOut,
-            width: buttonWidth,
-            height: 48,
-            child: ElevatedButton(
-              onPressed: isLoading ? null : () => _add(repository.name.text),
-              style: ElevatedButton.styleFrom(
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+          Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeOut,
+              height: 48,
+              child: ElevatedButton(
+                onPressed: isLoading ? null : () => _add(repository.name.text),
+                style: ElevatedButton.styleFrom(
+                  shape: RoundedRectangleBorder(borderRadius: .circular(8)),
+                  backgroundColor: Colors.white.withOpacityValue(0.7),
+                  foregroundColor: Theme.of(context).colorScheme.onPrimary,
                 ),
-                backgroundColor: Colors.white.withOpacityValue(0.7),
-                foregroundColor: Theme.of(context).colorScheme.onPrimary,
-              ),
-              child: isLoading
-                  ? const SizedBox(
-                      height: 24,
-                      width: 24,
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                        strokeWidth: 3,
+                child: isLoading
+                    ? const SizedBox(
+                        height: 24,
+                        width: 24,
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 3,
+                        ),
+                      )
+                    : const Text(
+                        "Gravar",
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: Color(0xFF2148C0),
+                        ),
                       ),
-                    )
-                  : const Text(
-                      "Gravar",
-                      style: TextStyle(fontSize: 16, color: Color(0xFF2148C0)),
-                    ),
+              ),
             ),
           ),
         ],
@@ -261,32 +258,33 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
       body: Center(
         child: Container(
           constraints: const BoxConstraints(maxWidth: 800),
-          padding: const EdgeInsets.all(32),
+          padding: const .all(32),
           child: Card(
             elevation: 4,
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const .all(32),
               child: Column(
-                mainAxisSize: MainAxisSize.min, // Wrap content height
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: .min,
+                crossAxisAlignment: .start,
+                spacing: 16,
                 children: [
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 32,
+                    crossAxisAlignment: .start,
                     children: [
                       Expanded(
                         child: CustomTextInput(
                           controller: repository.name,
                           label: "Nome do nível",
-                          padding: EdgeInsets.zero,
+                          padding: .zero,
                         ),
                       ),
-                      const SizedBox(width: 32),
                       Expanded(
                         child: ListenableBuilder(
                           listenable: repository,
                           builder: (context, _) {
                             return Card(
-                              margin: EdgeInsets.zero, // Remove logic margin
+                              margin: .zero, // Remove logic margin
                               child: ListTile(
                                 leading: Container(
                                   width: 40,
@@ -303,7 +301,7 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
                                 ),
                                 trailing: const Icon(Icons.color_lens),
                                 onTap: _showColorPicker,
-                                contentPadding: const EdgeInsets.symmetric(
+                                contentPadding: const .symmetric(
                                   horizontal: 16,
                                   vertical: 0,
                                 ),
@@ -314,9 +312,8 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 32),
                   Align(
-                    alignment: Alignment.centerRight,
+                    alignment: .center,
                     child: SizedBox(
                       width: 200,
                       height: 48,
