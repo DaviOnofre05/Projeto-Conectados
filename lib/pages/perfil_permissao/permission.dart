@@ -1,7 +1,7 @@
 import 'package:app_conectados/config.dart';
-import 'package:app_conectados/models/chamado_model.dart';
+
 import 'package:app_conectados/repository/permissions_repository.dart';
-import 'package:app_conectados/util/color_extensions.dart';
+
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
@@ -168,143 +168,88 @@ class _PermissionState extends State<Permission> {
 
   Widget _buildMobileView(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text("Adicionar Permissão"),
-        backgroundColor: const Color(0x27002AFF),
-      ),
-      body: Column(
-        spacing: 8,
-        crossAxisAlignment: .center,
-        children: [
-          CustomTextInput(controller: repository.name, label: "Nome"),
-          const Text("Selecione as permissões abaixo:"),
-          const Padding(padding: .symmetric(horizontal: 16), child: Divider()),
-          Expanded(
-            child: ListView.separated(
-              itemCount: repository.listPermissions.length,
-              separatorBuilder: (context, index) => const Padding(
-                padding: .symmetric(horizontal: 16),
-                child: Divider(),
-              ),
-              itemBuilder: (context, index) {
-                Map item = repository.listPermissions[index];
-
-                return Padding(
-                  padding: const .symmetric(horizontal: 32),
-                  child: ChamadoModel(
-                    // hasBorder: false,
-                    // borderRadius: const BorderRadius.all(Radius.circular(16)),
-                    // backgroudColor: const Color(0x27002AFF),
-                    child: SizedBox(
-                      height: 50,
-                      child: Padding(
-                        padding: const .symmetric(horizontal: 8),
-                        child: Row(
-                          crossAxisAlignment: .center,
-                          children: [
-                            Expanded(
-                              child: ListTile(
-                                title: Text(
-                                  getValueOrDefault(item["nome"].toString()),
-                                  style: const TextStyle(
-                                    fontSize: 20,
-                                    color: Color(0xAE002AFF),
-                                    fontWeight: .bold,
-                                  ),
-                                ),
-                                trailing: Checkbox(
-                                  value: item["selecionado"],
-                                  onChanged: (value) => setState(() {
-                                    item["selecionado"] = value!;
-                                  }),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+        toolbarHeight: 120,
+        backgroundColor: const Color(0xFF2196F3),
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        flexibleSpace: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerLeft,
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  onPressed: () => context.pop(),
+                ),
+                const Text(
+                  "Adicionar Permissão",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
                   ),
-                );
-              },
+                ),
+              ],
             ),
           ),
-        ],
-      ),
-      bottomSheet: AnimatedContainer(
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeOut,
-        height: 48,
-        margin: const .only(bottom: 16),
-        child: ElevatedButton(
-          onPressed: isLoading ? null : () => _add(repository.name.text),
-          style: ElevatedButton.styleFrom(
-            shape: RoundedRectangleBorder(borderRadius: .circular(8)),
-            backgroundColor: Colors.white.withOpacityValue(0.7),
-            foregroundColor: Theme.of(context).colorScheme.onPrimary,
-          ),
-          child: isLoading
-              ? const SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 3,
-                  ),
-                )
-              : const Text(
-                  "Gravar",
-                  style: TextStyle(fontSize: 16, color: Color(0xFF2148C0)),
-                ),
         ),
       ),
-    );
-  }
-
-  Widget _buildDesktopView(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text("Adicionar Permissão"),
-        backgroundColor: const Color(0x27002AFF),
-      ),
-      body: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 800),
-          padding: const .all(32),
-          child: Card(
-            elevation: 4,
-            child: Padding(
-              padding: const .all(32),
-              child: Column(
-                spacing: 24,
-                crossAxisAlignment: .start,
-                children: [
-                  CustomTextInput(
-                    controller: repository.name,
-                    label: "Nome",
-                    padding: .zero,
-                  ),
-                  const Text(
-                    "Selecione as permissões abaixo:",
-                    style: TextStyle(fontSize: 16),
-                  ),
-                  const Divider(),
-                  Expanded(
-                    child: ListView.separated(
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CustomTextInput(
+                      controller: repository.name,
+                      label: "Nome",
+                      padding: EdgeInsets.zero,
+                    ),
+                    const SizedBox(height: 16),
+                    const Text(
+                      "Selecione as permissões abaixo:",
+                      style: TextStyle(fontSize: 16),
+                    ),
+                    const Divider(height: 32),
+                    ListView.separated(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                       itemCount: repository.listPermissions.length,
                       separatorBuilder: (context, index) => const Divider(),
                       itemBuilder: (context, index) {
                         Map item = repository.listPermissions[index];
                         return Padding(
-                          padding: const .symmetric(vertical: 4),
+                          padding: const EdgeInsets.symmetric(vertical: 4),
                           child: CheckboxListTile(
-                            contentPadding: .zero,
+                            contentPadding: EdgeInsets.zero,
                             title: Text(
                               getValueOrDefault(item["nome"].toString()),
                               style: const TextStyle(
                                 fontSize: 18,
                                 color: Color(0xAE002AFF),
-                                fontWeight: .bold,
+                                fontWeight: FontWeight.bold,
                               ),
                             ),
                             value: item["selecionado"],
@@ -315,24 +260,20 @@ class _PermissionState extends State<Permission> {
                         );
                       },
                     ),
-                  ),
-                  Align(
-                    alignment: .center,
-                    child: SizedBox(
-                      width: 200,
-                      height: 48,
+                    const SizedBox(height: 32),
+                    SizedBox(
+                      height: 50,
+                      width: double.infinity,
                       child: ElevatedButton(
                         onPressed: isLoading
                             ? null
                             : () => _add(repository.name.text),
                         style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF002AFF),
                           shape: RoundedRectangleBorder(
-                            borderRadius: .circular(8),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                          backgroundColor: Colors.white.withOpacityValue(0.7),
-                          foregroundColor: Theme.of(
-                            context,
-                          ).colorScheme.onPrimary,
+                          elevation: 0,
                         ),
                         child: isLoading
                             ? const SizedBox(
@@ -346,15 +287,156 @@ class _PermissionState extends State<Permission> {
                             : const Text(
                                 "Gravar",
                                 style: TextStyle(
-                                  fontSize: 16,
-                                  color: Color(0xFF2148C0),
+                                  fontSize: 18,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopView(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+      appBar: AppBar(
+        toolbarHeight: 120,
+        backgroundColor: const Color(0xFF2196F3),
+        elevation: 0,
+        automaticallyImplyLeading: false,
+        flexibleSpace: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                IconButton(
+                  padding: EdgeInsets.zero,
+                  alignment: Alignment.centerLeft,
+                  icon: const Icon(Icons.arrow_back, color: Colors.white),
+                  onPressed: () => context.pop(),
+                ),
+                const Text(
+                  "Adicionar Permissão",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 800),
+          padding: const EdgeInsets.all(32),
+          child: Container(
+            padding: const EdgeInsets.all(32),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomTextInput(
+                  controller: repository.name,
+                  label: "Nome",
+                  padding: EdgeInsets.zero,
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  "Selecione as permissões abaixo:",
+                  style: TextStyle(fontSize: 16),
+                ),
+                const Divider(height: 32),
+                Flexible(
+                  fit: FlexFit.loose,
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: repository.listPermissions.length,
+                    separatorBuilder: (context, index) => const Divider(),
+                    itemBuilder: (context, index) {
+                      Map item = repository.listPermissions[index];
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 4),
+                        child: CheckboxListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(
+                            getValueOrDefault(item["nome"].toString()),
+                            style: const TextStyle(
+                              fontSize: 18,
+                              color: Color(0xAE002AFF),
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          value: item["selecionado"],
+                          onChanged: (value) => setState(() {
+                            item["selecionado"] = value!;
+                          }),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 32),
+                Align(
+                  alignment: Alignment.center,
+                  child: SizedBox(
+                    width: 200,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: isLoading
+                          ? null
+                          : () => _add(repository.name.text),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF002AFF),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: isLoading
+                          ? const SizedBox(
+                              height: 24,
+                              width: 24,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 3,
+                              ),
+                            )
+                          : const Text(
+                              "Gravar",
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
