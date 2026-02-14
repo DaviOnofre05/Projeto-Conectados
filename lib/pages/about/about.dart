@@ -1,6 +1,5 @@
-import 'package:flutter/foundation.dart';
-
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
@@ -36,27 +35,105 @@ class _AboutPageState extends State<AboutPage> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final isDesktop = MediaQuery.of(context).size.width > 800;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth > 800) {
+          return _buildDesktopView(context);
+        } else {
+          return _buildMobileView(context);
+        }
+      },
+    );
+  }
 
+  Widget _buildMobileView(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Sobre'), centerTitle: true),
+      backgroundColor: const Color(0xFFF5F5F5),
+      appBar: _buildAppBar(context),
+      body: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: _buildContent(context),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDesktopView(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
+      appBar: _buildAppBar(context),
       body: Center(
-        child: ConstrainedBox(
+        child: Container(
           constraints: const BoxConstraints(maxWidth: 800),
-          child: ListView(
-            padding: const .all(24.0),
+          padding: const EdgeInsets.all(32),
+          child: _buildContent(context),
+        ),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return AppBar(
+      toolbarHeight: 120,
+      backgroundColor: const Color(0xFF2196F3),
+      elevation: 0,
+      automaticallyImplyLeading: false,
+      flexibleSpace: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const SizedBox(height: 32),
-              _buildHeader(theme),
-              const SizedBox(height: 48),
-              _buildInfoSection(theme, isDesktop),
-              const SizedBox(height: 48),
-              _buildFooter(theme),
-              const SizedBox(height: 24),
+              IconButton(
+                padding: EdgeInsets.zero,
+                alignment: Alignment.centerLeft,
+                icon: const Icon(Icons.arrow_back, color: Colors.white),
+                onPressed: () => context.pop(),
+              ),
+              const Text(
+                "Sobre",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const SizedBox(height: 16),
+          _buildHeader(theme),
+          const SizedBox(height: 32),
+          _buildSystemInfoCard(theme),
+          const SizedBox(height: 48),
+          _buildFooter(theme),
+          const SizedBox(height: 16),
+        ],
       ),
     );
   }
@@ -69,7 +146,7 @@ class _AboutPageState extends State<AboutPage> {
           height: 100,
           decoration: BoxDecoration(
             color: theme.colorScheme.primary.withValues(alpha: .1),
-            shape: .circle,
+            shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.connect_without_contact,
@@ -82,7 +159,7 @@ class _AboutPageState extends State<AboutPage> {
           'Conectados',
           style: GoogleFonts.outfit(
             fontSize: 32,
-            fontWeight: .bold,
+            fontWeight: FontWeight.bold,
             color: theme.colorScheme.onSurface,
           ),
         ),
@@ -98,93 +175,35 @@ class _AboutPageState extends State<AboutPage> {
     );
   }
 
-  Widget _buildInfoSection(ThemeData theme, bool isDesktop) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (isDesktop) {
-          return Row(
-            spacing: 16,
-            crossAxisAlignment: .start,
-            children: [
-              Expanded(child: _buildSystemInfoCard(theme)),
-              Expanded(child: _buildTechnicalDetailsCard(theme)),
-            ],
-          );
-        } else {
-          return Column(
-            spacing: 16,
-            children: [
-              _buildSystemInfoCard(theme),
-              _buildTechnicalDetailsCard(theme),
-            ],
-          );
-        }
-      },
-    );
-  }
-
   Widget _buildSystemInfoCard(ThemeData theme) {
-    return _buildCard(
-      theme,
-      title: 'Informações do Sistema',
-      icon: Icons.info_outline,
-      children: [
-        _buildInfoRow('Versão', _packageInfo.version),
-        _buildInfoRow('Build Number', _packageInfo.buildNumber),
-        _buildInfoRow('Pacote', _packageInfo.packageName),
-      ],
-    );
-  }
-
-  Widget _buildTechnicalDetailsCard(ThemeData theme) {
-    return _buildCard(
-      theme,
-      title: 'Detalhes Técnicos',
-      icon: Icons.code,
-      children: [
-        _buildInfoRow(
-          'Plataforma',
-          kIsWeb ? 'WEB' : defaultTargetPlatform.name.toUpperCase(),
-        ),
-
-        _buildInfoRow(
-          'SDK Flutter',
-          '3.10.0+',
-        ), // Static as per pubspec, or could be dynamic if checking manually
-        _buildInfoRow('Desenolvido por', 'Davi Onofre'),
-      ],
-    );
-  }
-
-  Widget _buildCard(
-    ThemeData theme, {
-    required String title,
-    required IconData icon,
-    required List<Widget> children,
-  }) {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: .circular(16),
+        borderRadius: BorderRadius.circular(16),
         side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
       child: Padding(
-        padding: const .all(20.0),
+        padding: const EdgeInsets.all(20.0),
         child: Column(
-          crossAxisAlignment: .start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, color: theme.colorScheme.primary),
+                Icon(Icons.info_outline, color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  title,
-                  style: GoogleFonts.outfit(fontSize: 18, fontWeight: .w600),
+                  'Informações do Sistema',
+                  style: GoogleFonts.outfit(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
             const Divider(height: 32),
-            ...children,
+            _buildInfoRow('Versão', _packageInfo.version),
+            _buildInfoRow('Build Number', _packageInfo.buildNumber),
+            _buildInfoRow('Pacote', _packageInfo.packageName),
           ],
         ),
       ),
@@ -193,9 +212,9 @@ class _AboutPageState extends State<AboutPage> {
 
   Widget _buildInfoRow(String label, String value) {
     return Padding(
-      padding: const .only(bottom: 12.0),
+      padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
-        mainAxisAlignment: .spaceBetween,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Text(
             label,
@@ -207,9 +226,9 @@ class _AboutPageState extends State<AboutPage> {
           Flexible(
             child: Text(
               value,
-              textAlign: .right,
-              style: const TextStyle(fontWeight: .w600),
-              overflow: .ellipsis,
+              textAlign: TextAlign.right,
+              style: const TextStyle(fontWeight: FontWeight.w600),
+              overflow: TextOverflow.ellipsis,
             ),
           ),
         ],

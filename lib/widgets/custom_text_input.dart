@@ -52,7 +52,6 @@ class CustomTextInput extends StatelessWidget {
     this.keyboardType,
     this.textCapitalization,
     this.textInputAction,
-    this.required = true,
     this.obscureText = false,
     this.padding,
     this.autofocus = false,
@@ -81,6 +80,7 @@ class CustomTextInput extends StatelessWidget {
     this.floatingLabelStyle,
     this.style,
     this.cursorColor,
+    this.required = true,
   });
 
   List<TextInputFormatter>? defaultInputFormatters() {
@@ -112,7 +112,7 @@ class CustomTextInput extends StatelessWidget {
         maxLength: maxLength,
         inputFormatters: inputFormatters ?? defaultInputFormatters(),
         onChanged: onChanged,
-        textAlign: textAlign ?? TextAlign.start,
+        textAlign: textAlign ?? .start,
         obscureText: obscureText,
         cursorColor: cursorColor ?? Colors.black,
         decoration: InputDecoration(
@@ -132,34 +132,32 @@ class CustomTextInput extends StatelessWidget {
               enabledBorder ??
               OutlineInputBorder(
                 borderSide: BorderSide(color: Colors.grey.shade400, width: 1.0),
-                borderRadius: BorderRadius.circular(8.0),
+                borderRadius: .circular(8.0),
               ),
           focusedBorder:
               focusedBorder ??
               OutlineInputBorder(
                 borderSide: const BorderSide(color: Colors.grey, width: 2.0),
-                borderRadius: BorderRadius.circular(8.0),
+                borderRadius: .circular(8.0),
               ),
           errorBorder:
               errorBorder ??
               OutlineInputBorder(
                 borderSide: const BorderSide(color: Colors.red, width: 1.0),
-                borderRadius: BorderRadius.circular(8.0),
+                borderRadius: .circular(8.0),
               ),
           focusedErrorBorder:
               focusedErrorBorder ??
               OutlineInputBorder(
                 borderSide: const BorderSide(color: Colors.red, width: 2.0),
-                borderRadius: BorderRadius.circular(8.0),
+                borderRadius: .circular(8.0),
               ),
         ),
         autofocus: autofocus,
-        autovalidateMode: validator != null
-            ? AutovalidateMode.onUserInteraction
-            : AutovalidateMode.disabled,
+        autovalidateMode: validator != null ? .onUserInteraction : .disabled,
         keyboardType: keyboardType,
-        textCapitalization: textCapitalization ?? TextCapitalization.none,
-        textInputAction: textInputAction ?? TextInputAction.next,
+        textCapitalization: textCapitalization ?? .none,
+        textInputAction: textInputAction ?? .next,
         onSaved: onSaved,
         validator: validator ?? _internalValidator,
         onFieldSubmitted: onFieldSubmitted,

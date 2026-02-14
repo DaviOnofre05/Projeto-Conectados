@@ -37,13 +37,13 @@ class _NavBarState extends State<NavBar> {
   Widget _buildMobileNav(BuildContext context) {
     return Scaffold(
       body: SizedBox(
-        width: .infinity,
-        height: .infinity,
+        width: double.infinity,
+        height: double.infinity,
         child: widget.navigationShell,
       ),
       bottomNavigationBar: SlidingClippedNavBar(
         barItems: [
-          BarItem(title: "Manutenções", icon: Icons.build),
+          BarItem(title: "Chamados", icon: Icons.build),
           BarItem(title: "Configurações", icon: Icons.settings),
         ],
         selectedIndex: selectedIndex,
@@ -54,7 +54,8 @@ class _NavBarState extends State<NavBar> {
           _goToBranch(selectedIndex);
         },
         backgroundColor: Colors.white,
-        activeColor: Colors.black,
+        activeColor: const Color(0xFF2196F3),
+        inactiveColor: Colors.grey,
         iconSize: 30,
       ),
     );
@@ -73,6 +74,15 @@ class _NavBarState extends State<NavBar> {
               _goToBranch(selectedIndex);
             },
             labelType: NavigationRailLabelType.all,
+            backgroundColor: Colors.white,
+            indicatorColor: const Color(0xFFE3F2FD),
+            selectedIconTheme: const IconThemeData(color: Color(0xFF2196F3)),
+            unselectedIconTheme: const IconThemeData(color: Colors.grey),
+            selectedLabelTextStyle: const TextStyle(
+              color: Color(0xFF2196F3),
+              fontWeight: FontWeight.bold,
+            ),
+            unselectedLabelTextStyle: const TextStyle(color: Colors.grey),
             destinations: const [
               NavigationRailDestination(
                 icon: Icon(Icons.build_outlined),

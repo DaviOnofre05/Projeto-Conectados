@@ -28,7 +28,6 @@ class CustomDatePicker extends StatefulWidget {
     this.label,
     this.onFieldSubmitted,
     this.padding,
-    this.required = false,
     this.autofocus = false,
     this.readOnly = false,
     this.enabled = true,
@@ -38,8 +37,9 @@ class CustomDatePicker extends StatefulWidget {
     this.validator,
     this.firstDate,
     this.lastDate,
-    required this.controller,
     this.cursorColor,
+    this.required = false,
+    required this.controller,
   });
 
   @override
@@ -88,7 +88,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
         final initialDate = str2Date(widget.controller.text);
         final newDate = await showDatePicker(
           context: context,
-          initialDate: initialDate ?? DateTime.now(),
+          initialDate: initialDate ?? .now(),
           firstDate: widget.firstDate ?? DateTime(1900),
           lastDate: widget.lastDate ?? DateTime(2100),
         );
@@ -108,7 +108,6 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
       label: widget.label,
       hint: widget.hint,
       padding: widget.padding,
-      required: widget.required,
       autofocus: widget.autofocus,
       readOnly: widget.readOnly,
       enabled: widget.enabled,
@@ -118,6 +117,7 @@ class _CustomDatePickerState extends State<CustomDatePicker> {
       onFieldSubmitted: widget.onFieldSubmitted,
       keyboardType: TextInputType.number,
       maxLength: 10,
+      required: widget.required,
       inputFormatters: [
         FilteringTextInputFormatter.digitsOnly,
         createDateInputFormatter(),

@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 class CustomSwitchInput extends StatelessWidget {
   const CustomSwitchInput({
     super.key,
-    required this.value,
-    required this.onChanged,
     this.enabled = true,
     this.trueLabel,
     this.falseLabel,
     this.padding,
     this.toolTip,
+    required this.value,
+    required this.onChanged,
   });
 
   final bool value;

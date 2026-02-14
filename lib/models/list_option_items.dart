@@ -15,8 +15,8 @@ class ListOptionItems extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF002AFF);
-    const backgroundColor = Color(0x27002AFF);
+    const primaryColor = Color(0xFF2196F3); // App Blue
+    const backgroundColor = Colors.white;
     const textColor = Color(0xAE002AFF);
 
     return GridView.builder(
@@ -33,25 +33,32 @@ class ListOptionItems extends StatelessWidget {
 
         return InkWell(
           onTap: option.onTap,
-          borderRadius: .circular(16.0),
+          borderRadius: BorderRadius.circular(20.0),
           child: Container(
             decoration: BoxDecoration(
               color: backgroundColor,
-              borderRadius: .circular(16.0),
+              borderRadius: BorderRadius.circular(20.0),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             child: Column(
-              mainAxisAlignment: .center,
-              crossAxisAlignment: .center,
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Icon(option.icon, size: 56.0, color: primaryColor),
                 const SizedBox(height: 8.0),
                 Text(
                   option.title,
-                  textAlign: .center,
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
                     color: textColor,
                     fontSize: 18,
-                    fontWeight: .bold,
+                    fontWeight: FontWeight.bold,
                   ),
                 ),
               ],
