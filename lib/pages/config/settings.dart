@@ -51,12 +51,33 @@ class _SettingsState extends State<Settings> {
     AuthProvider.instance.getListPermissions();
 
     return Scaffold(
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
-        title: const Text('Configurações'),
-        backgroundColor: const Color(0x27002AFF),
+        toolbarHeight: 120,
+        backgroundColor: const Color(0xFF2196F3),
+        elevation: 0,
+        flexibleSpace: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Text(
+                  "Configurações",
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
         actions: [
           Padding(
-            padding: const .all(8.0),
+            padding: const EdgeInsets.only(right: 24.0, top: 24.0),
             child: PopupMenuButton<String>(
               onSelected: _handleMenuSelection,
               tooltip: 'Menu de Opções',
@@ -87,10 +108,10 @@ class _SettingsState extends State<Settings> {
                   ),
                 ),
               ],
-              child: CircleAvatar(
+              child: const CircleAvatar(
                 radius: 24,
-                backgroundColor: Color(0xFF002AFF),
-                child: Icon(Icons.person, color: Colors.white, size: 20),
+                backgroundColor: Colors.white,
+                child: Icon(Icons.person, color: Color(0xFF2196F3), size: 24),
               ),
             ),
           ),

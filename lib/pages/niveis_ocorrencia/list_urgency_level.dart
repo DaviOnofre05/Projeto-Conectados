@@ -142,6 +142,7 @@ class _ListUrgencyLevelState extends State<ListUrgencyLevel> {
     showModalBottomSheet(
       useSafeArea: true,
       context: context,
+      isScrollControlled: true,
       enableDrag: false,
       builder: (BuildContext contextPopup) {
         return PopScope(
@@ -150,49 +151,126 @@ class _ListUrgencyLevelState extends State<ListUrgencyLevel> {
             if (didPop) return;
             _onPopInvokedWithResult(contextPopup);
           },
-          child: Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: StatefulBuilder(
-              builder: (context, setModalState) {
-                return Column(
-                  children: [
-                    Expanded(
-                      child: ReorderableListView.builder(
-                        itemCount: repository.orderUrgencyLevels.length,
-                        onReorder: _levelReorder,
-                        itemBuilder: (context, index) {
-                          final item = repository.orderUrgencyLevels[index];
-                          return Card(
-                            key: ValueKey(item),
-                            margin: const EdgeInsets.symmetric(vertical: 4),
-                            child: ListTile(
-                              title: Text(item["nome"] ?? "Parâmetro"),
-                              trailing: ReorderableDragStartListener(
-                                index: index,
-                                child: const Icon(Icons.drag_handle),
-                              ),
-                            ),
-                          );
+          child: Scaffold(
+            backgroundColor: const Color(0xFFF5F5F5),
+            appBar: AppBar(
+              toolbarHeight: 120,
+              backgroundColor: const Color(0xFF2196F3),
+              elevation: 0,
+              automaticallyImplyLeading: false,
+              flexibleSpace: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24.0,
+                    vertical: 16,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        alignment: Alignment.centerLeft,
+                        icon: const Icon(Icons.close, color: Colors.white),
+                        onPressed: () {
+                          if (contextPopup.mounted) {
+                            _onPopInvokedWithResult(contextPopup);
+                          }
                         },
                       ),
-                    ),
-                    SizedBox(
-                      height: 50,
-                      child: ElevatedButton(
-                        style: ButtonStyle(
-                          backgroundColor: .all(const Color(0x27002AFF)),
-                          minimumSize: .all(const Size(.infinity, 50)),
-                        ),
-                        onPressed: _updateOrder,
-                        child: Text(
-                          "Salvar",
-                          style: TextStyle(color: Colors.black),
+                      const Text(
+                        "Reordenar níveis",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 28,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
-                    ),
-                  ],
-                );
-              },
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            body: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: StatefulBuilder(
+                builder: (context, setModalState) {
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: ReorderableListView.builder(
+                          itemCount: repository.orderUrgencyLevels.length,
+                          onReorder: (oldIndex, newIndex) {
+                            _levelReorder(oldIndex, newIndex);
+                            setModalState(() {});
+                          },
+                          itemBuilder: (context, index) {
+                            final item = repository.orderUrgencyLevels[index];
+                            return Container(
+                              key: ValueKey(item),
+                              margin: const EdgeInsets.symmetric(vertical: 4),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.05),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: ListTile(
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 4,
+                                ),
+                                title: Text(
+                                  item["nome"] ?? "Parâmetro",
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xAE002AFF),
+                                  ),
+                                ),
+                                trailing: ReorderableDragStartListener(
+                                  index: index,
+                                  child: const Icon(
+                                    Icons.drag_handle,
+                                    color: Colors.grey,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        height: 50,
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: _updateOrder,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF002AFF),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            elevation: 0,
+                          ),
+                          child: const Text(
+                            "Salvar",
+                            style: TextStyle(
+                              fontSize: 18,
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
         );

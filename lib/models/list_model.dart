@@ -1,6 +1,7 @@
 import 'package:app_conectados/models/chamado_model.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 class ListModel extends StatefulWidget {
   const ListModel({
@@ -52,9 +53,43 @@ class _ListModelState extends State<ListModel> {
       listenable: widget.listNotifier,
       builder: (context, _) {
         return Scaffold(
+          backgroundColor: const Color(0xFFF5F5F5),
           appBar: AppBar(
-            title: Text(widget.title),
-            backgroundColor: Color(0x27002AFF),
+            toolbarHeight: 120,
+            backgroundColor: const Color(0xFF2196F3),
+            elevation: 0,
+            automaticallyImplyLeading: false,
+            flexibleSpace: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24.0,
+                  vertical: 16,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: context.canPop()
+                      ? MainAxisAlignment.spaceBetween
+                      : MainAxisAlignment.center,
+                  children: [
+                    if (context.canPop())
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        alignment: Alignment.centerLeft,
+                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        onPressed: () => context.pop(),
+                      ),
+                    Text(
+                      widget.title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
           body: widget.isLoading
               ? const Center(child: CircularProgressIndicator())
@@ -66,28 +101,38 @@ class _ListModelState extends State<ListModel> {
                         : Column(
                             children: [
                               Container(
-                                margin: const .only(
-                                  left: 8,
-                                  right: 8,
+                                margin: const EdgeInsets.only(
+                                  left: 16,
+                                  right: 16,
                                   bottom: 8,
                                   top: 16,
                                 ),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE3F2FD),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 child: TextFormField(
-                                  cursorColor: Colors.black,
+                                  cursorColor: const Color(0xFF002AFF),
                                   decoration: InputDecoration(
-                                    labelText: "Pesquisar",
-                                    border: const UnderlineInputBorder(),
-                                    filled: true,
-                                    contentPadding: const .symmetric(
-                                      horizontal: 16,
-                                      vertical: 8,
+                                    hintText: "Pesquisar...",
+                                    border: InputBorder.none,
+                                    prefixIcon: const Icon(
+                                      Icons.search,
+                                      color: Colors.grey,
                                     ),
                                     suffixIcon: IconButton(
                                       onPressed: () {},
-                                      icon: const Icon(Icons.search),
+                                      icon: const Icon(
+                                        Icons.filter_list,
+                                        color: Colors.grey,
+                                      ),
+                                    ),
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 12,
                                     ),
                                   ),
-                                  textInputAction: .search,
+                                  textInputAction: TextInputAction.search,
                                   onChanged: widget.onSearch,
                                   autofocus: false,
                                 ),
@@ -95,34 +140,30 @@ class _ListModelState extends State<ListModel> {
                               Expanded(
                                 child: widget.filteredList == null
                                     ? ListView.builder(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8,
+                                        ),
                                         itemCount: widget.list.length,
                                         itemBuilder: (context, index) {
                                           Map item = widget.list[index];
 
                                           return Padding(
-                                            padding: .only(
-                                              left: 8,
-                                              right: 8,
-                                              bottom: 8,
-                                              top: 16,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 6,
                                             ),
                                             child: InkWell(
                                               onTap: () =>
                                                   widget.onEdit(item["id"]),
                                               child: ChamadoModel(
-                                                // hasBorder: false,
-                                                // borderRadius: BorderRadius.all(
-                                                //   Radius.circular(16),
-                                                // ),
-                                                // backgroudColor: Color(
-                                                //   0x27002AFF,
-                                                // ),
+                                                backgroundColor: Colors.white,
                                                 child: SizedBox(
                                                   height: 50,
                                                   child: Padding(
-                                                    padding: .symmetric(
-                                                      horizontal: 8,
-                                                    ),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 8,
+                                                        ),
                                                     child: Row(
                                                       crossAxisAlignment:
                                                           CrossAxisAlignment
@@ -130,13 +171,15 @@ class _ListModelState extends State<ListModel> {
                                                       children: [
                                                         Expanded(
                                                           child: ListTile(
+                                                            contentPadding:
+                                                                EdgeInsets.zero,
                                                             title: Text(
                                                               getValueOrDefault(
                                                                 item["nome"]
                                                                     .toString(),
                                                               ),
-                                                              style: TextStyle(
-                                                                fontSize: 20,
+                                                              style: const TextStyle(
+                                                                fontSize: 18,
                                                                 color: Color(
                                                                   0xAE002AFF,
                                                                 ),
@@ -192,35 +235,31 @@ class _ListModelState extends State<ListModel> {
                                       )
                                     : widget.filteredList?.isNotEmpty == true
                                     ? ListView.builder(
+                                        padding: const EdgeInsets.symmetric(
+                                          vertical: 8,
+                                        ),
                                         itemCount: widget.filteredList!.length,
                                         itemBuilder: (context, index) {
                                           Map item =
                                               widget.filteredList![index];
 
                                           return Padding(
-                                            padding: .only(
-                                              left: 8,
-                                              right: 8,
-                                              bottom: 8,
-                                              top: 16,
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 16,
+                                              vertical: 6,
                                             ),
                                             child: InkWell(
                                               onTap: () =>
                                                   widget.onEdit(item["id"]),
                                               child: ChamadoModel(
-                                                // hasBorder: false,
-                                                // borderRadius: .all(
-                                                //   .circular(16),
-                                                // ),
-                                                // backgroudColor: Color(
-                                                //   0x27002AFF,
-                                                // ),
+                                                backgroundColor: Colors.white,
                                                 child: SizedBox(
                                                   height: 50,
                                                   child: Padding(
-                                                    padding: .symmetric(
-                                                      horizontal: 8,
-                                                    ),
+                                                    padding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 8,
+                                                        ),
                                                     child: Row(
                                                       crossAxisAlignment:
                                                           CrossAxisAlignment
@@ -228,13 +267,15 @@ class _ListModelState extends State<ListModel> {
                                                       children: [
                                                         Expanded(
                                                           child: ListTile(
+                                                            contentPadding:
+                                                                EdgeInsets.zero,
                                                             title: Text(
                                                               getValueOrDefault(
                                                                 item["nome"]
                                                                     .toString(),
                                                               ),
-                                                              style: TextStyle(
-                                                                fontSize: 20,
+                                                              style: const TextStyle(
+                                                                fontSize: 18,
                                                                 color: Color(
                                                                   0xAE002AFF,
                                                                 ),
@@ -255,9 +296,10 @@ class _ListModelState extends State<ListModel> {
                                                                           ),
                                                                     );
                                                                   },
-                                                                  child: Text(
-                                                                    "Editar",
-                                                                  ),
+                                                                  child:
+                                                                      const Text(
+                                                                        "Editar",
+                                                                      ),
                                                                 ),
                                                                 if (widget
                                                                     .showDeleteButton)
@@ -271,7 +313,7 @@ class _ListModelState extends State<ListModel> {
                                                                         ),
                                                                       );
                                                                     },
-                                                                    child: Text(
+                                                                    child: const Text(
                                                                       "Deletar",
                                                                     ),
                                                                   ),
