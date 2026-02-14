@@ -43,7 +43,7 @@ class _NavBarState extends State<NavBar> {
       ),
       bottomNavigationBar: SlidingClippedNavBar(
         barItems: [
-          BarItem(title: "Manutenções", icon: Icons.build),
+          BarItem(title: "Chamados", icon: Icons.build),
           BarItem(title: "Configurações", icon: Icons.settings),
         ],
         selectedIndex: selectedIndex,
@@ -72,7 +72,7 @@ class _NavBarState extends State<NavBar> {
               });
               _goToBranch(selectedIndex);
             },
-            labelType: NavigationRailLabelType.all,
+            labelType: .all,
             destinations: const [
               NavigationRailDestination(
                 icon: Icon(Icons.build_outlined),

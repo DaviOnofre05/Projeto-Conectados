@@ -1,5 +1,4 @@
 import 'package:app_conectados/config.dart';
-import 'package:app_conectados/models/tabs.dart';
 import 'package:app_conectados/repository/chamado_repository.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
@@ -36,8 +35,12 @@ class _ListChamadoState extends State<ListChamado> {
           final pessoa = getValueOrDefault(item["pessoas"]?["nome"]);
           final nivel = getValueOrDefault(item["nivel_ocorrencia"]?["nome"]);
           final dataOcorrido = getValueOrDefault(item["data_ocorrido"]);
-          final palavraChave = "$nrChamado $lugar $pessoa $dataOcorrido $nivel"
-              .toLowerCase();
+          final pessoaVisualizar = getValueOrDefault(
+            item["pessoa_visualizado"],
+          );
+          final palavraChave =
+              "$nrChamado $lugar $pessoa $dataOcorrido $nivel $pessoaVisualizar"
+                  .toLowerCase();
           return palavraChave.contains(value.toLowerCase());
         }).toList();
       });
@@ -49,8 +52,12 @@ class _ListChamadoState extends State<ListChamado> {
           final pessoa = getValueOrDefault(item["pessoas"]?["nome"]);
           final nivel = getValueOrDefault(item["nivel_ocorrencia"]?["nome"]);
           final dataOcorrido = getValueOrDefault(item["data_ocorrido"]);
-          final palavraChave = "$nrChamado $lugar $pessoa $dataOcorrido $nivel"
-              .toLowerCase();
+          final pessoaVisualizar = getValueOrDefault(
+            item["pessoa_visualizado"],
+          );
+          final palavraChave =
+              "$nrChamado $lugar $pessoa $dataOcorrido $nivel $pessoaVisualizar"
+                  .toLowerCase();
           return palavraChave.contains(value.toLowerCase());
         }).toList();
       });
@@ -86,65 +93,132 @@ class _ListChamadoState extends State<ListChamado> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: false,
-      child: ListenableBuilder(
-        listenable: repository,
-        builder: (context, _) {
-          return Tabs(
-            onTabChanged: (index) {
-              setState(() {
-                _abaAtual = index;
-              });
-            },
-            indicatorColor: Color(0xFF002AFF),
-            labelColor: Color(0xFF002AFF),
-            tabsNumbers: 2,
-            listTabs: [
-              Tab(
-                child: Text(
-                  "Em Aberto",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+      child: Scaffold(
+        appBar: AppBar(
+          toolbarHeight: 250,
+          backgroundColor: const Color(0xFF2196F3),
+          elevation: 0,
+          flexibleSpace: SafeArea(
+            child: Padding(
+              padding: const .symmetric(horizontal: 16.0),
+              child: Column(
+                crossAxisAlignment: .start,
+                spacing: 25,
+                children: [
+                  const SizedBox(height: 25),
+                  const Text(
+                    "Chamados",
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _buildFilterButton(
+                          "Abertos",
+                          isSelected: _abaAtual == 0,
+                          onTap: () => setState(() => _abaAtual = 0),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _buildFilterButton(
+                          "Fechados",
+                          isSelected: _abaAtual == 1,
+                          onTap: () => setState(() => _abaAtual = 1),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Container(
+                    height: 45,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE3F2FD),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: TextField(
+                      onChanged: (value) => _onSearch(_abaAtual == 0, value),
+                      decoration: const InputDecoration(
+                        hintText: "Buscar chamados...",
+                        border: InputBorder.none,
+                        prefixIcon: Icon(Icons.search, color: Colors.grey),
+                        contentPadding: EdgeInsets.symmetric(vertical: 10),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        body: ListenableBuilder(
+          listenable: repository,
+          builder: (context, _) {
+            return IndexedStack(
+              index: _abaAtual,
+              children: [
+                ChamadosList(
+                  onRefresh: repository.select,
+                  listaPrincipal: repository.listaChamadosAbertos,
+                  listaFiltrada: _listaFiltradaEmAberto,
+                  mensagemListaVazia: "Nenhum chamado aberto",
+                  onSearch: (value) => _onSearch(true, value),
+                  onEdit: (id) => _goTo(id),
+                  dateFormatter: _dateFormatter,
+                  hasSearch: false,
                 ),
-              ),
-              Tab(
-                child: Text(
-                  "Fechados",
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+                ChamadosList(
+                  onRefresh: repository.select,
+                  listaPrincipal: repository.listaChamadosFechados,
+                  listaFiltrada: _listaFiltradaFechado,
+                  mensagemListaVazia: "Nenhum chamado fechado",
+                  onSearch: (value) => _onSearch(false, value),
+                  onEdit: (id) => _goTo(id),
+                  dateFormatter: _dateFormatter,
+                  hasSearch: false,
                 ),
-              ),
-            ],
-            listBody: [
-              ChamadosList(
-                onRefresh: repository.select,
-                listaPrincipal: repository.listaChamadosAbertos,
-                listaFiltrada: _listaFiltradaEmAberto,
-                mensagemListaVazia: "Nenhum chamado aberto",
-                onSearch: (value) => _onSearch(true, value),
-                onEdit: (id) => _goTo(id),
-                dateFormatter: _dateFormatter,
-              ),
-              ChamadosList(
-                onRefresh: repository.select,
-                listaPrincipal: repository.listaChamadosFechados,
-                listaFiltrada: _listaFiltradaFechado,
-                mensagemListaVazia: "Nenhum chamado fechado",
-                onSearch: (value) => _onSearch(false, value),
-                onEdit: (id) => _goTo(id),
-                dateFormatter: _dateFormatter,
-              ),
-            ],
-            floatingActionButton: _abaAtual == 0
-                ? FloatingActionButton(
-                    heroTag: "btnAddChamado",
-                    backgroundColor: Color(0xFF002AFF),
-                    onPressed: () async {
-                      context.go(Routes.itemPath());
-                    },
-                    child: Icon(Icons.add, color: Colors.white, size: 32),
-                  )
-                : null,
-          );
-        },
+              ],
+            );
+          },
+        ),
+        floatingActionButton: _abaAtual == 0
+            ? FloatingActionButton(
+                heroTag: "btnAddChamado",
+                backgroundColor: const Color(0xFF002AFF),
+                onPressed: () => context.go(Routes.itemPath()),
+                child: const Icon(Icons.add, color: Colors.white, size: 32),
+              )
+            : null,
       ),
     );
   }
+}
+
+Widget _buildFilterButton(
+  String label, {
+  required bool isSelected,
+  required VoidCallback onTap,
+}) {
+  return GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: .symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.3),
+        borderRadius: .circular(10),
+      ),
+      child: Center(
+        child: Text(
+          label,
+          style: TextStyle(
+            color: isSelected ? const Color(0xFF2196F3) : Colors.white,
+            fontWeight: .bold,
+          ),
+        ),
+      ),
+    ),
+  );
 }

@@ -123,7 +123,7 @@ class _PersonState extends State<Person> {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.only(left: 32, right: 32, top: 16),
+          padding: const .only(left: 32, right: 32, top: 16),
           child: Column(
             crossAxisAlignment: .start,
             spacing: 16,
@@ -131,20 +131,20 @@ class _PersonState extends State<Person> {
               CustomTextInput(
                 controller: repository.name,
                 label: "Nome",
-                padding: EdgeInsets.zero,
+                padding: .zero,
               ),
               CustomTextInput(
                 readOnly: true,
                 controller: repository.email,
                 label: "Email",
-                padding: EdgeInsets.zero,
+                padding: .zero,
               ),
               Padding(
-                padding: const EdgeInsets.only(left: 8),
+                padding: const .only(left: 8),
                 child: Text('Permissões', style: TextStyle(fontSize: 16)),
               ),
               CustomSelectorInput(
-                padding: EdgeInsets.zero,
+                padding: .zero,
                 enabled: AuthProvider.instance.hasPermission(1004),
                 value: repository.groupPermission,
                 hint: Text("Selecione uma permissão"),
@@ -169,7 +169,7 @@ class _PersonState extends State<Person> {
                 toolTip: widget.idPerson == AuthProvider.instance.userId.text
                     ? "Você não pode alterar o status de si mesmo"
                     : null,
-                padding: EdgeInsets.zero,
+                padding: .zero,
                 value: repository.status.text == "A",
                 enabled:
                     (AuthProvider.instance.hasPermission(1004) &&
@@ -239,14 +239,14 @@ class _PersonState extends State<Person> {
       body: Center(
         child: Container(
           constraints: BoxConstraints(maxWidth: 800),
-          padding: const EdgeInsets.all(32),
+          padding: const .all(32),
           child: Card(
             elevation: 4,
             child: Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const .all(32),
               child: SingleChildScrollView(
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  crossAxisAlignment: .start,
                   children: [
                     Row(
                       children: [
@@ -254,7 +254,7 @@ class _PersonState extends State<Person> {
                           child: CustomTextInput(
                             controller: repository.name,
                             label: "Nome",
-                            padding: EdgeInsets.zero,
+                            padding: .zero,
                           ),
                         ),
                         const SizedBox(width: 32),
@@ -263,7 +263,7 @@ class _PersonState extends State<Person> {
                             readOnly: true,
                             controller: repository.email,
                             label: "Email",
-                            padding: EdgeInsets.zero,
+                            padding: .zero,
                           ),
                         ),
                       ],
@@ -311,13 +311,10 @@ class _PersonState extends State<Person> {
                         const SizedBox(width: 32),
                         Expanded(
                           child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                            crossAxisAlignment: .start,
                             children: [
                               Padding(
-                                padding: const EdgeInsets.only(
-                                  left: 8,
-                                  bottom: 8,
-                                ),
+                                padding: const .only(left: 8, bottom: 8),
                                 child: Text(
                                   'Status',
                                   style: TextStyle(fontSize: 16),
@@ -329,7 +326,7 @@ class _PersonState extends State<Person> {
                                         AuthProvider.instance.userId.text
                                     ? "Você não pode alterar o status de si mesmo"
                                     : null,
-                                padding: EdgeInsets.zero,
+                                padding: .zero,
                                 value: repository.status.text == "A",
                                 enabled:
                                     (AuthProvider.instance.hasPermission(
@@ -350,7 +347,7 @@ class _PersonState extends State<Person> {
                     ),
                     const SizedBox(height: 32),
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: .centerRight,
                       child: SizedBox(
                         width: 200,
                         height: 48,
@@ -360,7 +357,7 @@ class _PersonState extends State<Person> {
                               : () => _update(repository.name.text),
                           style: ElevatedButton.styleFrom(
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: .circular(8),
                             ),
                             backgroundColor: Colors.white.withOpacityValue(
                               0.7,

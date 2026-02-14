@@ -110,13 +110,13 @@ class _ListModelState extends State<ListModel> {
                                               onTap: () =>
                                                   widget.onEdit(item["id"]),
                                               child: ChamadoModel(
-                                                hasBorder: false,
-                                                borderRadius: BorderRadius.all(
-                                                  Radius.circular(16),
-                                                ),
-                                                backgroudColor: Color(
-                                                  0x27002AFF,
-                                                ),
+                                                // hasBorder: false,
+                                                // borderRadius: BorderRadius.all(
+                                                //   Radius.circular(16),
+                                                // ),
+                                                // backgroudColor: Color(
+                                                //   0x27002AFF,
+                                                // ),
                                                 child: SizedBox(
                                                   height: 50,
                                                   child: Padding(
@@ -208,13 +208,13 @@ class _ListModelState extends State<ListModel> {
                                               onTap: () =>
                                                   widget.onEdit(item["id"]),
                                               child: ChamadoModel(
-                                                hasBorder: false,
-                                                borderRadius: .all(
-                                                  .circular(16),
-                                                ),
-                                                backgroudColor: Color(
-                                                  0x27002AFF,
-                                                ),
+                                                // hasBorder: false,
+                                                // borderRadius: .all(
+                                                //   .circular(16),
+                                                // ),
+                                                // backgroudColor: Color(
+                                                //   0x27002AFF,
+                                                // ),
                                                 child: SizedBox(
                                                   height: 50,
                                                   child: Padding(

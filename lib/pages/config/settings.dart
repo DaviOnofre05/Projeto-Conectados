@@ -67,22 +67,22 @@ class _SettingsState extends State<Settings> {
                   child: Text(AuthProvider.instance.userName.text),
                 ),
                 const PopupMenuItem<String>(
-                  value: 'sair',
-                  child: Row(
-                    children: [
-                      Icon(Icons.logout, color: Colors.black54),
-                      SizedBox(width: 10),
-                      Text('Sair'),
-                    ],
-                  ),
-                ),
-                const PopupMenuItem<String>(
                   value: 'sobre',
                   child: Row(
                     children: [
                       Icon(Icons.info_outline, color: Colors.black54),
                       SizedBox(width: 10),
                       Text('Sobre'),
+                    ],
+                  ),
+                ),
+                const PopupMenuItem<String>(
+                  value: 'sair',
+                  child: Row(
+                    children: [
+                      Icon(Icons.logout, color: Colors.black54),
+                      SizedBox(width: 10),
+                      Text('Sair'),
                     ],
                   ),
                 ),

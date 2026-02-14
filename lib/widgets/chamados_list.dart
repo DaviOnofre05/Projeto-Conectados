@@ -10,16 +10,18 @@ class ChamadosList extends StatelessWidget {
   final Function(String) onSearch;
   final Function(String) onEdit;
   final Function(String) dateFormatter;
+  final bool hasSearch;
 
   const ChamadosList({
     super.key,
     required this.onRefresh,
     required this.listaPrincipal,
-    this.listaFiltrada,
     required this.mensagemListaVazia,
     required this.onSearch,
     required this.onEdit,
     required this.dateFormatter,
+    this.listaFiltrada,
+    this.hasSearch = true,
   });
 
   @override
@@ -35,31 +37,38 @@ class ChamadosList extends StatelessWidget {
                 constraints: const BoxConstraints(maxWidth: 800),
                 child: Column(
                   children: [
-                    Container(
-                      margin: const EdgeInsets.all(8).copyWith(top: 16),
-                      child: TextFormField(
-                        cursorColor: Colors.black,
-                        decoration: InputDecoration(
-                          labelText: "Pesquisar",
-                          border: const UnderlineInputBorder(),
-                          filled: true,
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-                          suffixIcon: IconButton(
-                            onPressed: () {},
-                            icon: const Icon(Icons.search),
-                          ),
-                        ),
-                        textInputAction: TextInputAction.search,
-                        onFieldSubmitted: (value) => {},
-                        onChanged: (value) {
-                          onSearch(value);
-                        },
-                        autofocus: false,
-                      ),
-                    ),
+                    hasSearch
+                        ? Container(
+                            margin: .only(
+                              top: 16,
+                              bottom: 8,
+                              left: 8,
+                              right: 8,
+                            ),
+                            child: TextFormField(
+                              cursorColor: Colors.black,
+                              decoration: InputDecoration(
+                                labelText: "Pesquisar",
+                                border: const UnderlineInputBorder(),
+                                filled: true,
+                                contentPadding: const .symmetric(
+                                  horizontal: 16,
+                                  vertical: 8,
+                                ),
+                                suffixIcon: IconButton(
+                                  onPressed: () {},
+                                  icon: const Icon(Icons.search),
+                                ),
+                              ),
+                              textInputAction: TextInputAction.search,
+                              onFieldSubmitted: (value) => {},
+                              onChanged: (value) {
+                                onSearch(value);
+                              },
+                              autofocus: false,
+                            ),
+                          )
+                        : SizedBox.shrink(),
                     Expanded(
                       child: listaFiltrada != null && listaParaExibir.isEmpty
                           ? _onListEmpty(message: "Nenhum resultado encontrado")
@@ -68,48 +77,51 @@ class ChamadosList extends StatelessWidget {
                               itemBuilder: (context, index) {
                                 final item = listaParaExibir[index];
                                 return Padding(
-                                  padding: const EdgeInsets.all(
-                                    8,
-                                  ).copyWith(top: 16),
+                                  padding: .only(
+                                    top: 16,
+                                    bottom: 8,
+                                    left: 8,
+                                    right: 8,
+                                  ),
                                   child: InkWell(
                                     onTap: () => onEdit(item["id"]),
                                     child: ChamadoModel(
-                                      hasBorder: true,
-                                      borderColor: hexToColor(
-                                        item["nivel_ocorrencia"]?["cor"],
-                                      ),
-                                      borderSize: 3,
-                                      borderRadius: BorderRadius.all(
-                                        Radius.circular(16),
-                                      ),
-                                      backgroudColor: Color(0x27002AFF),
                                       child: Stack(
                                         children: [
                                           Positioned(
                                             top: 3,
                                             right: 8,
                                             child: Container(
-                                              padding: EdgeInsets.all(6),
+                                              padding: .all(6),
                                               decoration: BoxDecoration(
                                                 color: hexToColor(
                                                   item["nivel_ocorrencia"]?["cor"],
+                                                ).withValues(alpha: 0.2),
+                                                shape: .rectangle,
+                                                borderRadius: .all(
+                                                  .circular(16),
                                                 ),
-                                                shape: BoxShape.circle,
+                                                border: .all(
+                                                  color: hexToColor(
+                                                    item["nivel_ocorrencia"]?["cor"],
+                                                  ).withValues(alpha: 0.2),
+                                                  width: 2,
+                                                ),
                                               ),
                                               child: Text(
-                                                '${item["nivel_ocorrencia"]?["prioridade"] ?? "?"}',
+                                                '${item["nivel_ocorrencia"]?["nome"] ?? "?"}',
                                                 style: TextStyle(
                                                   color: hexToColor(
                                                     item["nivel_ocorrencia"]?["cor"],
-                                                  ),
+                                                  ).darken(0.35),
                                                   fontSize: 14,
-                                                  fontWeight: FontWeight.bold,
+                                                  fontWeight: .bold,
                                                 ),
                                               ),
                                             ),
                                           ),
                                           Padding(
-                                            padding: const EdgeInsets.only(
+                                            padding: const .only(
                                               left: 16,
                                               top: 8,
                                               right: 8,
@@ -192,10 +204,9 @@ class ChamadosList extends StatelessWidget {
                                                     ),
                                                   ),
                                                   Padding(
-                                                    padding:
-                                                        const EdgeInsets.only(
-                                                          right: 40,
-                                                        ), // Espaço para o badge
+                                                    padding: const .only(
+                                                      right: 40,
+                                                    ),
                                                     child: Text(
                                                       getValueOrDefault(
                                                         item["lugares"]?["nome"],
@@ -230,7 +241,7 @@ class ChamadosList extends StatelessWidget {
   Widget _onListEmpty({String message = "Nenhum resultado encontrado."}) {
     return Center(
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: .center,
         children: [
           Icon(Icons.error_outline, size: 44),
           Text(message, style: TextStyle(fontSize: 20, color: Colors.grey)),

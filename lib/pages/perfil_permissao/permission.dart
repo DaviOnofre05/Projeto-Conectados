@@ -192,9 +192,9 @@ class _PermissionState extends State<Permission> {
                 return Padding(
                   padding: const .symmetric(horizontal: 32),
                   child: ChamadoModel(
-                    hasBorder: false,
-                    borderRadius: const BorderRadius.all(Radius.circular(16)),
-                    backgroudColor: const Color(0x27002AFF),
+                    // hasBorder: false,
+                    // borderRadius: const BorderRadius.all(Radius.circular(16)),
+                    // backgroudColor: const Color(0x27002AFF),
                     child: SizedBox(
                       height: 50,
                       child: Padding(
