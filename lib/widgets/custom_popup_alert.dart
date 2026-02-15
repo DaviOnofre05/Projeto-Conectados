@@ -9,7 +9,6 @@ class CustomPopupAlert {
     var context = navigatorKey.currentContext;
     var state = navigatorKey.currentState;
     if (context != null && state != null && state.mounted) {
-      // Somente tem contexto válido se state está montado
       return context;
     }
     return null;
@@ -59,7 +58,6 @@ class CustomPopupAlert {
     );
     t?.cancel();
     t = null;
-    // HardwareKeyboard.instance.removeHandler(keyHandler);
     return result;
   }
 
@@ -80,7 +78,7 @@ class CustomPopupAlert {
             : Row(
                 children: <Widget>[
                   Icon(
-                    icon, //?? Icons.check,
+                    icon,
                     color:
                         Theme.of(
                           context,
@@ -127,5 +125,4 @@ class CustomPopupAlert {
     );
     return result ?? false;
   }
-
 }

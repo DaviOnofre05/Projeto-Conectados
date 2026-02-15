@@ -15,7 +15,7 @@ class ListOptionItems extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF2196F3); // App Blue
+    const primaryColor = Color(0xFF2196F3);
     const backgroundColor = Colors.white;
     const textColor = Color(0xAE002AFF);
 

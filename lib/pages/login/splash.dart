@@ -11,20 +11,7 @@ class _SplashState extends State<Splash> {
   @override
   void initState() {
     super.initState();
-    // _setupAuthListener();
   }
-
-  // void _setupAuthListener() {
-  //   Supabase.instance.client.auth.onAuthStateChange.listen((data) {
-  //     final event = data.event;
-
-  //     if (event == AuthChangeEvent.passwordRecovery) {
-  //       if (mounted) {
-  //         // context.go(Routes.updatePass);
-  //       }
-  //     }
-  //   });
-  // }
 
   @override
   Widget build(BuildContext context) {

@@ -88,12 +88,12 @@ class CustomTextInput extends StatelessWidget {
   }
 
   String? _internalValidator(String? value) {
-    if (!enabled) return null; // Componente desabilitado não faz validação
+    if (!enabled) return null;
     return defaultValidator(value);
   }
 
   String? defaultValidator(String? value) {
-    if (!enabled) return null; // Componente desabilitado não faz validação
+    if (!enabled) return null;
     if (required && (value == null || value.isEmpty)) return "Obrigatório";
     return null;
   }
@@ -162,7 +162,6 @@ class CustomTextInput extends StatelessWidget {
         validator: validator ?? _internalValidator,
         onFieldSubmitted: onFieldSubmitted,
         minLines: minLines ?? 1,
-        // Padrão é 1 se não informado (para não expandir no enter)
         maxLines: max(minLines ?? 1, maxLines ?? 1),
       ),
     );

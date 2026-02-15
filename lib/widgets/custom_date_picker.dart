@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
 
 class CustomDatePicker extends StatefulWidget {
-  // ... (todas as suas propriedades permanecem as mesmas)
   final String? hint;
   final String? label;
   final ValueChanged<String>? onFieldSubmitted;

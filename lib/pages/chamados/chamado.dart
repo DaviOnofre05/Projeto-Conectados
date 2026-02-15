@@ -591,7 +591,6 @@ class _ChamadoState extends State<Chamado> {
   }
 
   Widget _buildDesktopView(BuildContext context) {
-    // Find urgency details
     final urgency = urgencyLevel.firstWhere(
       (element) => element['id'] == selectedUrgency,
       orElse: () => <String, dynamic>{'nome': 'Desconhecido', 'cor': '#000000'},
@@ -607,7 +606,7 @@ class _ChamadoState extends State<Chamado> {
     } catch (_) {}
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F5F5), // Light grey background
+      backgroundColor: const Color(0xFFF5F5F5),
       appBar: AppBar(
         backgroundColor: const Color(0xFF2196F3),
         title: const Text(
@@ -639,18 +638,15 @@ class _ChamadoState extends State<Chamado> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Title
                         Text(
                           "Chamado #${_isNew ? "Novo" : nrChamado.text}",
                           style: const TextStyle(
-                            fontSize: 28, // Larger for desktop
+                            fontSize: 28,
                             fontWeight: FontWeight.bold,
                             color: Colors.black,
                           ),
                         ),
                         const SizedBox(height: 32),
-
-                        // Urgency
                         const Text(
                           "Nível de Ocorrência",
                           style: TextStyle(
@@ -717,8 +713,6 @@ class _ChamadoState extends State<Chamado> {
                           ),
                         ),
                         const SizedBox(height: 32),
-
-                        // Description
                         const Text(
                           "Descrição",
                           style: TextStyle(
@@ -831,8 +825,6 @@ class _ChamadoState extends State<Chamado> {
                           ),
                         ),
                         const SizedBox(height: 48),
-
-                        // Actions Buttons
                         Row(
                           children: [
                             Expanded(
