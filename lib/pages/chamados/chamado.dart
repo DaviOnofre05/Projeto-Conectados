@@ -7,9 +7,7 @@ import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/custom_date_picker.dart';
 import 'package:app_conectados/widgets/custom_image_picker.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
-import 'package:app_conectados/widgets/custom_selector_input.dart';
 import 'package:app_conectados/widgets/custom_text_area.dart';
-import 'package:app_conectados/widgets/custom_text_input.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -35,7 +33,6 @@ class _ChamadoState extends State<Chamado> {
   Uint8List? _pickedBytes;
   String? imagemUrl;
   bool _isNew = false;
-  bool _isEditing = false;
   String? authorName;
   final TextEditingController date = TextEditingController();
   final TextEditingController observation = TextEditingController();
@@ -51,7 +48,6 @@ class _ChamadoState extends State<Chamado> {
   void initState() {
     super.initState();
     _isNew = widget.id == "Novo Item";
-    _isEditing = _isNew;
     _loadInitialData();
     if (AuthProvider.instance.hasPermission(1005) && !_isNew) _addVisualizado();
   }
