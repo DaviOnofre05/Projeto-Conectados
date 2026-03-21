@@ -32,9 +32,7 @@ class CustomTextArea extends StatelessWidget {
       minLines: minLines,
       maxLines: maxLines,
       onChanged: onChanged,
-      // Ensure vertical alignment for text area
       textAlign: TextAlign.start,
-      // We can add specific styling here if needed, but CustomTextInput defaults should work.
     );
   }
 }
