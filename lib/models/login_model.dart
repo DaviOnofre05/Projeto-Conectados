@@ -1,6 +1,5 @@
 import 'package:app_conectados/util/color_extensions.dart';
 import 'package:app_conectados/widgets/custom_text_input.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -8,7 +7,6 @@ class LoginModel extends StatelessWidget {
   final void Function()? onLogin;
   final VoidCallback onTogglePassword;
   final VoidCallback onForgotPassword;
-  final TapGestureRecognizer registerRecognizer;
   final bool hidePass;
   final bool isLoading;
   final TextEditingController user;
@@ -23,7 +21,6 @@ class LoginModel extends StatelessWidget {
     required this.user,
     required this.password,
     required this.onForgotPassword,
-    required this.registerRecognizer,
   });
 
   @override
@@ -72,7 +69,7 @@ class LoginModel extends StatelessWidget {
                           color: Colors.white,
                           width: 2.0,
                         ),
-                        borderRadius: BorderRadius.circular(8.0),
+                        borderRadius: .circular(8.0),
                       ),
                       labelStyle: TextStyle(
                         color: Colors.white.withOpacityValue(0.7),
@@ -94,7 +91,7 @@ class LoginModel extends StatelessWidget {
                           color: Colors.white,
                           width: 2.0,
                         ),
-                        borderRadius: BorderRadius.circular(8.0),
+                        borderRadius: .circular(8.0),
                       ),
                       labelStyle: TextStyle(
                         color: Colors.white.withOpacityValue(0.7),
@@ -116,9 +113,9 @@ class LoginModel extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     Padding(
-                      padding: const EdgeInsets.only(top: 8.0, right: 32),
+                      padding: const .only(top: 8.0, right: 32),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
+                        mainAxisAlignment: .end,
                         children: [
                           TextButton(
                             onPressed: onForgotPassword,
@@ -126,7 +123,7 @@ class LoginModel extends StatelessWidget {
                               "Esqueceu a senha?",
                               style: TextStyle(
                                 color: Colors.white.withOpacityValue(0.9),
-                                fontWeight: FontWeight.w500,
+                                fontWeight: .w500,
                               ),
                             ),
                           ),
@@ -165,27 +162,6 @@ class LoginModel extends StatelessWidget {
                                   color: Color(0xFF2148C0),
                                 ),
                               ),
-                      ),
-                    ),
-                    const SizedBox(height: 40),
-                    RichText(
-                      text: TextSpan(
-                        style: TextStyle(
-                          color: Colors.white.withOpacityValue(0.8),
-                          fontSize: 14,
-                        ),
-                        children: [
-                          const TextSpan(text: "Não tem uma conta? "),
-                          TextSpan(
-                            text: "Cadastre-se",
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontWeight: .bold,
-                              decoration: .underline,
-                            ),
-                            recognizer: registerRecognizer,
-                          ),
-                        ],
                       ),
                     ),
                   ],

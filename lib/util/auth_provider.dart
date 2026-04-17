@@ -1,7 +1,10 @@
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/util/user_preferences.dart';
+import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:path/path.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthProvider extends ChangeNotifier {
@@ -79,7 +82,7 @@ class AuthProvider extends ChangeNotifier {
         .toList();
   }
 
-  Future<bool> login(
+  Future<String?> login(
     BuildContext context,
     String email,
     String password,
@@ -89,28 +92,33 @@ class AuthProvider extends ChangeNotifier {
         email: email.trim(),
         password: password,
       );
+      final isFirstLogin = await AuthProvider.instance.checkFirstLogin(context);
+      if (isFirstLogin) {
+        return Routes.updatePass;
+      }
       await loadUserData();
       getListPermissions();
       _getUser();
       _verificaEmail(email);
       _verificaUserId(_supabase.auth.currentUser!.id);
-      return true;
+      await updateLastLogin();
+      return Routes.home;
     } on AuthException catch (e) {
-      if (!context.mounted) return false;
+      if (!context.mounted) return null;
       CustomPopupAlert.snackBar(
         e.message,
         backgroundColor: Theme.of(context).colorScheme.error,
         context: context,
       );
-      return false;
+      return null;
     } catch (e) {
-      if (!context.mounted) return false;
+      if (!context.mounted) return null;
       CustomPopupAlert.snackBar(
         "Ocorreu um erro inesperado. Tente novamente.",
         backgroundColor: Theme.of(context).colorScheme.error,
         context: context,
       );
-      return false;
+      return null;
     }
   }
 
@@ -184,5 +192,23 @@ class AuthProvider extends ChangeNotifier {
     _listPermissions = permission
         .map((e) => e["permissoes"]["id_permissao"])
         .toList();
+  }
+
+  Future<bool> checkFirstLogin(BuildContext context) async {
+    final lastLogin = await _supabase
+        .from('pessoas')
+        .select('data_ultimo_login')
+        .eq('id_auth', _supabase.auth.currentUser!.id)
+        .single();
+    return lastLogin['data_ultimo_login'] == null;
+  }
+
+  Future<void> updateLastLogin() async {
+    await _supabase
+        .from('pessoas')
+        .update({
+          'data_ultimo_login': formatDateToBD(DateTime.now().toString()),
+        })
+        .eq('id_auth', _supabase.auth.currentUser!.id);
   }
 }

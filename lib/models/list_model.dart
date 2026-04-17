@@ -61,20 +61,15 @@ class _ListModelState extends State<ListModel> {
             automaticallyImplyLeading: false,
             flexibleSpace: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 24.0,
-                  vertical: 16,
-                ),
+                padding: const .only(left: 24, right: 24, top: 16, bottom: 16),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: context.canPop()
-                      ? MainAxisAlignment.spaceBetween
-                      : MainAxisAlignment.center,
+                  crossAxisAlignment: .start,
+                  mainAxisAlignment: context.canPop() ? .spaceBetween : .center,
                   children: [
                     if (context.canPop())
                       IconButton(
-                        padding: EdgeInsets.zero,
-                        alignment: Alignment.centerLeft,
+                        padding: .zero,
+                        alignment: .centerLeft,
                         icon: const Icon(Icons.arrow_back, color: Colors.white),
                         onPressed: () => context.pop(),
                       ),
@@ -83,7 +78,7 @@ class _ListModelState extends State<ListModel> {
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 28,
-                        fontWeight: FontWeight.bold,
+                        fontWeight: .bold,
                       ),
                     ),
                   ],
@@ -101,7 +96,7 @@ class _ListModelState extends State<ListModel> {
                         : Column(
                             children: [
                               Container(
-                                margin: const EdgeInsets.only(
+                                margin: const .only(
                                   left: 16,
                                   right: 16,
                                   bottom: 8,
@@ -109,13 +104,13 @@ class _ListModelState extends State<ListModel> {
                                 ),
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFE3F2FD),
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: .circular(12),
                                 ),
                                 child: TextFormField(
                                   cursorColor: const Color(0xFF002AFF),
                                   decoration: InputDecoration(
                                     hintText: "Pesquisar...",
-                                    border: InputBorder.none,
+                                    border: .none,
                                     prefixIcon: const Icon(
                                       Icons.search,
                                       color: Colors.grey,
@@ -127,12 +122,12 @@ class _ListModelState extends State<ListModel> {
                                         color: Colors.grey,
                                       ),
                                     ),
-                                    contentPadding: const EdgeInsets.symmetric(
+                                    contentPadding: const .symmetric(
                                       horizontal: 16,
                                       vertical: 12,
                                     ),
                                   ),
-                                  textInputAction: TextInputAction.search,
+                                  textInputAction: .search,
                                   onChanged: widget.onSearch,
                                   autofocus: false,
                                 ),
@@ -140,15 +135,13 @@ class _ListModelState extends State<ListModel> {
                               Expanded(
                                 child: widget.filteredList == null
                                     ? ListView.builder(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 8,
-                                        ),
+                                        padding: const .symmetric(vertical: 8),
                                         itemCount: widget.list.length,
                                         itemBuilder: (context, index) {
                                           Map item = widget.list[index];
 
                                           return Padding(
-                                            padding: const EdgeInsets.symmetric(
+                                            padding: const .symmetric(
                                               horizontal: 16,
                                               vertical: 6,
                                             ),
@@ -160,19 +153,17 @@ class _ListModelState extends State<ListModel> {
                                                 child: SizedBox(
                                                   height: 50,
                                                   child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 8,
-                                                        ),
+                                                    padding: const .symmetric(
+                                                      horizontal: 8,
+                                                    ),
                                                     child: Row(
                                                       crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .center,
+                                                          .center,
                                                       children: [
                                                         Expanded(
                                                           child: ListTile(
                                                             contentPadding:
-                                                                EdgeInsets.zero,
+                                                                .zero,
                                                             title: Text(
                                                               getValueOrDefault(
                                                                 item["nome"]
@@ -235,16 +226,14 @@ class _ListModelState extends State<ListModel> {
                                       )
                                     : widget.filteredList?.isNotEmpty == true
                                     ? ListView.builder(
-                                        padding: const EdgeInsets.symmetric(
-                                          vertical: 8,
-                                        ),
+                                        padding: const .symmetric(vertical: 8),
                                         itemCount: widget.filteredList!.length,
                                         itemBuilder: (context, index) {
                                           Map item =
                                               widget.filteredList![index];
 
                                           return Padding(
-                                            padding: const EdgeInsets.symmetric(
+                                            padding: const .symmetric(
                                               horizontal: 16,
                                               vertical: 6,
                                             ),
@@ -256,19 +245,17 @@ class _ListModelState extends State<ListModel> {
                                                 child: SizedBox(
                                                   height: 50,
                                                   child: Padding(
-                                                    padding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 8,
-                                                        ),
+                                                    padding: const .symmetric(
+                                                      horizontal: 8,
+                                                    ),
                                                     child: Row(
                                                       crossAxisAlignment:
-                                                          CrossAxisAlignment
-                                                              .center,
+                                                          .center,
                                                       children: [
                                                         Expanded(
                                                           child: ListTile(
                                                             contentPadding:
-                                                                EdgeInsets.zero,
+                                                                .zero,
                                                             title: Text(
                                                               getValueOrDefault(
                                                                 item["nome"]

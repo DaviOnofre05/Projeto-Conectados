@@ -13,7 +13,7 @@ class ChamadoModel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      margin: const .symmetric(horizontal: 16, vertical: 8),
       padding: const .all(16),
       decoration: BoxDecoration(
         color: backgroundColor,

@@ -314,7 +314,7 @@ class _ChamadoState extends State<Chamado> {
         backgroundColor: const Color(0xFF2196F3),
         title: const Text(
           "Detalhes do Chamado",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: Colors.white, fontWeight: .bold),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
@@ -327,16 +327,16 @@ class _ChamadoState extends State<Chamado> {
       body: _isLoading
           ? const Center(child: CircularProgressIndicator())
           : SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
+              padding: const .all(24),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: .start,
+                mainAxisSize: .min,
                 children: [
                   Text(
                     "Chamado #${_isNew ? "Novo" : nrChamado.text}",
                     style: const TextStyle(
                       fontSize: 24,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: .bold,
                       color: Colors.black,
                     ),
                   ),
@@ -345,19 +345,16 @@ class _ChamadoState extends State<Chamado> {
                     "Nível de Ocorrência",
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: .bold,
                       color: Colors.grey,
                     ),
                   ),
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
+                    padding: const .symmetric(horizontal: 16, vertical: 4),
                     decoration: BoxDecoration(
                       color: urgencyColor.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: .circular(20),
                       border: Border.all(
                         color: urgencyColor.withValues(alpha: 0.5),
                       ),
@@ -391,7 +388,7 @@ class _ChamadoState extends State<Chamado> {
                                 option["nome"],
                                 style: TextStyle(
                                   color: itemColor,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: .bold,
                                 ),
                               ),
                             );
@@ -410,7 +407,7 @@ class _ChamadoState extends State<Chamado> {
                     "Descrição",
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: .bold,
                       color: Colors.grey,
                     ),
                   ),
@@ -430,13 +427,13 @@ class _ChamadoState extends State<Chamado> {
                     "Quando aconteceu",
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: .bold,
                       color: Colors.grey,
                     ),
                   ),
                   const SizedBox(height: 8),
                   CustomDatePicker(
-                    padding: EdgeInsets.zero,
+                    padding: .zero,
                     enabled: !isClosed,
                     cursorColor: Colors.black,
                     textAlign: TextAlign.left,
@@ -449,7 +446,7 @@ class _ChamadoState extends State<Chamado> {
                     "Lugar",
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: .bold,
                       color: Colors.grey,
                     ),
                   ),
@@ -457,13 +454,10 @@ class _ChamadoState extends State<Chamado> {
                   Container(
                     width: double.infinity,
                     height: 50,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 4,
-                    ),
+                    padding: const .symmetric(horizontal: 16, vertical: 4),
                     decoration: BoxDecoration(
                       color: const Color(0xFFE3F2FD),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: .circular(12),
                       border: Border.all(color: const Color(0xFFBBDEFB)),
                     ),
                     child: Row(
@@ -483,7 +477,7 @@ class _ChamadoState extends State<Chamado> {
                                 color: Colors.blue,
                               ),
                               hint: const Text("Selecione o local"),
-                              borderRadius: BorderRadius.circular(16),
+                              borderRadius: .circular(16),
                               items: optionsPlace.map((
                                 Map<String, dynamic> option,
                               ) {
@@ -494,7 +488,7 @@ class _ChamadoState extends State<Chamado> {
                                     style: const TextStyle(
                                       fontSize: 16,
                                       color: Colors.black87,
-                                      fontWeight: FontWeight.w500,
+                                      fontWeight: .w500,
                                     ),
                                   ),
                                 );
@@ -512,7 +506,7 @@ class _ChamadoState extends State<Chamado> {
                   ),
                   const SizedBox(height: 24),
                   CustomImagePicker(
-                    padding: EdgeInsets.zero,
+                    padding: .zero,
                     enabled: !isClosed,
                     height: 200,
                     onImageSelected: _handleImageSelection,
@@ -527,7 +521,7 @@ class _ChamadoState extends State<Chamado> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF2196F3),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: .circular(12),
                         ),
                         elevation: 0,
                       ),
@@ -540,7 +534,7 @@ class _ChamadoState extends State<Chamado> {
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 16,
-                                fontWeight: FontWeight.bold,
+                                fontWeight: .bold,
                               ),
                             ),
                     ),
@@ -562,7 +556,7 @@ class _ChamadoState extends State<Chamado> {
                             width: 0.5,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: .circular(12),
                           ),
                         ),
                         child: _isLoading
@@ -574,7 +568,7 @@ class _ChamadoState extends State<Chamado> {
                                 style: TextStyle(
                                   color: Colors.black87,
                                   fontSize: 16,
-                                  fontWeight: FontWeight.bold,
+                                  fontWeight: .bold,
                                 ),
                               ),
                       ),
@@ -607,7 +601,7 @@ class _ChamadoState extends State<Chamado> {
         backgroundColor: const Color(0xFF2196F3),
         title: const Text(
           "Detalhes do Chamado",
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          style: TextStyle(color: Colors.white, fontWeight: .bold),
         ),
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
@@ -620,25 +614,23 @@ class _ChamadoState extends State<Chamado> {
       body: Center(
         child: Container(
           constraints: const BoxConstraints(maxWidth: 800),
-          padding: const EdgeInsets.all(32),
+          padding: const .all(32),
           child: Card(
             elevation: 4,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+            shape: RoundedRectangleBorder(borderRadius: .circular(16)),
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : SingleChildScrollView(
-                    padding: const EdgeInsets.all(32),
+                    padding: const .all(32),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: .start,
+                      mainAxisSize: .min,
                       children: [
                         Text(
                           "Chamado #${_isNew ? "Novo" : nrChamado.text}",
                           style: const TextStyle(
                             fontSize: 28,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: .bold,
                             color: Colors.black,
                           ),
                         ),
@@ -647,19 +639,19 @@ class _ChamadoState extends State<Chamado> {
                           "Nível de Ocorrência",
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: .bold,
                             color: Colors.grey,
                           ),
                         ),
                         const SizedBox(height: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: const .symmetric(
                             horizontal: 16,
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: urgencyColor.withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(20),
+                            borderRadius: .circular(20),
                             border: Border.all(
                               color: urgencyColor.withValues(alpha: 0.5),
                             ),
@@ -680,7 +672,7 @@ class _ChamadoState extends State<Chamado> {
                                   color: urgencyColor,
                                 ),
                                 hint: const Text("Selecione a urgência"),
-                                borderRadius: BorderRadius.circular(16),
+                                borderRadius: .circular(16),
                                 items: urgencyLevel.map((
                                   Map<String, dynamic> option,
                                 ) {
@@ -693,7 +685,7 @@ class _ChamadoState extends State<Chamado> {
                                       option["nome"],
                                       style: TextStyle(
                                         color: itemColor,
-                                        fontWeight: FontWeight.bold,
+                                        fontWeight: .bold,
                                         fontSize: 16,
                                       ),
                                     ),
@@ -713,7 +705,7 @@ class _ChamadoState extends State<Chamado> {
                           "Descrição",
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: .bold,
                             color: Colors.grey,
                           ),
                         ),
@@ -728,7 +720,7 @@ class _ChamadoState extends State<Chamado> {
                           "Quando aconteceu",
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: .bold,
                             color: Colors.grey,
                           ),
                         ),
@@ -747,7 +739,7 @@ class _ChamadoState extends State<Chamado> {
                           "Lugar",
                           style: TextStyle(
                             fontSize: 16,
-                            fontWeight: FontWeight.bold,
+                            fontWeight: .bold,
                             color: Colors.grey,
                           ),
                         ),
@@ -755,13 +747,13 @@ class _ChamadoState extends State<Chamado> {
                         Container(
                           width: double.infinity,
                           height: 50,
-                          padding: const EdgeInsets.symmetric(
+                          padding: const .symmetric(
                             horizontal: 16,
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFE3F2FD),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: .circular(12),
                             border: Border.all(color: const Color(0xFFBBDEFB)),
                           ),
                           child: Row(
@@ -781,7 +773,7 @@ class _ChamadoState extends State<Chamado> {
                                       color: Colors.blue,
                                     ),
                                     hint: const Text("Selecione o local"),
-                                    borderRadius: BorderRadius.circular(16),
+                                    borderRadius: .circular(16),
                                     items: optionsPlace.map((
                                       Map<String, dynamic> option,
                                     ) {
@@ -792,7 +784,7 @@ class _ChamadoState extends State<Chamado> {
                                           style: const TextStyle(
                                             fontSize: 18,
                                             color: Colors.black87,
-                                            fontWeight: FontWeight.w500,
+                                            fontWeight: .w500,
                                           ),
                                         ),
                                       );
@@ -831,7 +823,7 @@ class _ChamadoState extends State<Chamado> {
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: const Color(0xFF2196F3),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: .circular(12),
                                     ),
                                     elevation: 0,
                                   ),
@@ -846,7 +838,7 @@ class _ChamadoState extends State<Chamado> {
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontSize: 16,
-                                            fontWeight: FontWeight.bold,
+                                            fontWeight: .bold,
                                           ),
                                         ),
                                 ),
@@ -871,7 +863,7 @@ class _ChamadoState extends State<Chamado> {
                                         width: 0.5,
                                       ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: .circular(12),
                                       ),
                                     ),
                                     child: _isLoading
@@ -883,7 +875,7 @@ class _ChamadoState extends State<Chamado> {
                                             style: TextStyle(
                                               color: Colors.black87,
                                               fontSize: 16,
-                                              fontWeight: FontWeight.bold,
+                                              fontWeight: .bold,
                                             ),
                                           ),
                                   ),

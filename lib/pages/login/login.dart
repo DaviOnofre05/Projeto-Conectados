@@ -4,7 +4,6 @@ import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/util/user_preferences.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -19,15 +18,12 @@ class _LoginState extends State<Login> {
   final TextEditingController user = TextEditingController();
   final TextEditingController password = TextEditingController();
 
-  late TapGestureRecognizer _registerRecognizer;
-
   bool hidePass = true;
   bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
-    _registerRecognizer = TapGestureRecognizer()..onTap = _register;
     _getUser.then((value) => user.text = value);
     password.text = DefaultSettings.defaultPassword;
   }
@@ -36,7 +32,6 @@ class _LoginState extends State<Login> {
   void dispose() {
     user.dispose();
     password.dispose();
-    _registerRecognizer.dispose();
     super.dispose();
   }
 
@@ -62,29 +57,26 @@ class _LoginState extends State<Login> {
     setState(() {
       _isLoading = true;
     });
-    final response = await AuthProvider.instance.login(
+    final route = await AuthProvider.instance.login(
       context,
       user.text,
       password.text,
     );
-    if (!mounted || !response) {
+    if (!mounted || route == null) {
       setState(() {
         _isLoading = false;
       });
       return;
     }
-    context.go(Routes.home);
+    context.go(route);
     setState(() {
       _isLoading = false;
     });
+    return;
   }
 
   void forgotPassword() {
     context.go(Routes.forgetPass);
-  }
-
-  void _register() {
-    context.go(Routes.register);
   }
 
   void togglePasswordVisibility() {
@@ -104,7 +96,6 @@ class _LoginState extends State<Login> {
         user: user,
         password: password,
         onForgotPassword: forgotPassword,
-        registerRecognizer: _registerRecognizer,
       ),
     );
   }
