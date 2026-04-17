@@ -24,8 +24,11 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
 
   final UrgencyLevelsRepository repository = getIt.get();
 
+  final formKey = GlobalKey<FormState>();
+  bool _hasChanges = false;
+
   Future<void> _add(String? name) async {
-    if (name?.isEmpty ?? true) return;
+    if (!formKey.currentState!.validate()) return;
     setState(() {
       isLoading = true;
     });
@@ -140,6 +143,7 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
               onPressed: () {
                 setState(() {
                   repository.colorSelected = tempColor;
+                  _hasChanges = true;
                 });
                 Navigator.pop(context);
               },
@@ -165,16 +169,60 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
     repository.colorSelected = Colors.grey;
   }
 
+  Future<bool> _showExitConfirmationDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Descartar alterações?'),
+        content: const Text(
+          'Você fez alterações que não foram salvas. Deseja realmente sair?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Sair sem salvar'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  Future<void> _handleBackNavigation() async {
+    if (_hasChanges) {
+      final confirm = await _showExitConfirmationDialog();
+      if (!confirm) return;
+    }
+    if (mounted) {
+      context.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth > 800) {
-          return _buildDesktopView(context);
-        } else {
-          return _buildMobileView(context);
-        }
+    return PopScope(
+      canPop: !_hasChanges,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        await _handleBackNavigation();
       },
+      child: Form(
+        key: formKey,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth > 800) {
+              return _buildDesktopView(context);
+            } else {
+              return _buildMobileView(context);
+            }
+          },
+        ),
+      ),
     );
   }
 
@@ -197,7 +245,7 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => context.pop(),
+                  onPressed: _handleBackNavigation,
                 ),
                 const Text(
                   "Adicionar nível",
@@ -238,6 +286,13 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
                       controller: repository.name,
                       label: "Nome do nível",
                       padding: EdgeInsets.zero,
+                      onChanged: (value) => _hasChanges = true,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Nome do nível é obrigatório";
+                        }
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 24),
                     ListenableBuilder(
@@ -362,7 +417,7 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => context.pop(),
+                  onPressed: _handleBackNavigation,
                 ),
                 const Text(
                   "Adicionar nível",
@@ -406,6 +461,13 @@ class _UrgencyLevelState extends State<UrgencyLevel> {
                         controller: repository.name,
                         label: "Nome do nível",
                         padding: EdgeInsets.zero,
+                        onChanged: (value) => _hasChanges = true,
+                        validator: (value) {
+                          if (value == null || value.isEmpty) {
+                            return "Nome do nível é obrigatório";
+                          }
+                          return null;
+                        },
                       ),
                     ),
                     const SizedBox(width: 32),

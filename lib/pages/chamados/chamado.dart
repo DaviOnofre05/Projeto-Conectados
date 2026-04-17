@@ -43,6 +43,7 @@ class _ChamadoState extends State<Chamado> {
 
   bool _isLoading = true;
   final ChamadoRepository repository = getIt.get();
+  bool _hasChanges = false;
 
   @override
   void initState() {
@@ -56,6 +57,7 @@ class _ChamadoState extends State<Chamado> {
     setState(() {
       _pickedFile = file;
       _pickedBytes = bytes;
+      _hasChanges = true;
     });
   }
 
@@ -280,16 +282,57 @@ class _ChamadoState extends State<Chamado> {
     }
   }
 
+  Future<bool> _showExitConfirmationDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Descartar alterações?'),
+        content: const Text(
+          'Você fez alterações que não foram salvas. Deseja realmente sair?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Sair sem salvar'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  Future<void> _handleBackNavigation() async {
+    if (_hasChanges) {
+      final confirm = await _showExitConfirmationDialog();
+      if (!confirm) return;
+    }
+    if (mounted) {
+      context.go(Routes.home);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth > 800) {
-          return _buildDesktopView(context);
-        } else {
-          return _buildMobileView(context);
-        }
+    return PopScope(
+      canPop: !_hasChanges,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        await _handleBackNavigation();
       },
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          if (constraints.maxWidth > 800) {
+            return _buildDesktopView(context);
+          } else {
+            return _buildMobileView(context);
+          }
+        },
+      ),
     );
   }
 
@@ -320,7 +363,7 @@ class _ChamadoState extends State<Chamado> {
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
-            onPressed: () => context.go(Routes.home),
+            onPressed: _handleBackNavigation,
           ),
         ],
       ),
@@ -396,6 +439,7 @@ class _ChamadoState extends State<Chamado> {
                           onChanged: (String? value) {
                             setState(() {
                               selectedUrgency = value;
+                              _hasChanges = true;
                             });
                           },
                         ),
@@ -419,6 +463,7 @@ class _ChamadoState extends State<Chamado> {
                     onChanged: (value) {
                       setState(() {
                         observation.text = value;
+                        _hasChanges = true;
                       });
                     },
                   ),
@@ -440,6 +485,11 @@ class _ChamadoState extends State<Chamado> {
                     hint: "Selecione a data",
                     controller: date,
                     lastDate: DateTime.now(),
+                    onChanged: (value) {
+                      setState(() {
+                        _hasChanges = true;
+                      });
+                    },
                   ),
                   const SizedBox(height: 24),
                   const Text(
@@ -496,6 +546,7 @@ class _ChamadoState extends State<Chamado> {
                               onChanged: (String? value) {
                                 setState(() {
                                   selectedPlace = value;
+                                  _hasChanges = true;
                                 });
                               },
                             ),
@@ -607,7 +658,7 @@ class _ChamadoState extends State<Chamado> {
         actions: [
           IconButton(
             icon: const Icon(Icons.close),
-            onPressed: () => context.go(Routes.home),
+            onPressed: _handleBackNavigation,
           ),
         ],
       ),
@@ -694,6 +745,7 @@ class _ChamadoState extends State<Chamado> {
                                 onChanged: (String? value) {
                                   setState(() {
                                     selectedUrgency = value;
+                                    _hasChanges = true;
                                   });
                                 },
                               ),
@@ -714,6 +766,12 @@ class _ChamadoState extends State<Chamado> {
                           controller: observation,
                           enabled: !isClosed,
                           hint: "Insira a descrição...",
+                          onChanged: (value) {
+                            setState(() {
+                              observation.text = value;
+                              _hasChanges = true;
+                            });
+                          },
                         ),
                         const SizedBox(height: 32),
                         const Text(
@@ -733,6 +791,11 @@ class _ChamadoState extends State<Chamado> {
                           hint: "Selecione a data",
                           controller: date,
                           lastDate: DateTime.now(),
+                          onChanged: (value) {
+                            setState(() {
+                              _hasChanges = true;
+                            });
+                          },
                         ),
                         const SizedBox(height: 32),
                         const Text(
@@ -792,6 +855,7 @@ class _ChamadoState extends State<Chamado> {
                                     onChanged: (String? value) {
                                       setState(() {
                                         selectedPlace = value;
+                                        _hasChanges = true;
                                       });
                                     },
                                   ),

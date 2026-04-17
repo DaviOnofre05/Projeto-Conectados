@@ -25,8 +25,11 @@ class _PermissionState extends State<Permission> {
 
   final PermissionsRepository repository = getIt.get();
 
+  final formKey = GlobalKey<FormState>();
+  bool _hasChanges = false;
+
   Future<void> _add(String? name) async {
-    if (name?.isEmpty ?? true) return;
+    if (!formKey.currentState!.validate()) return;
     setState(() {
       isLoading = true;
     });
@@ -153,16 +156,60 @@ class _PermissionState extends State<Permission> {
     repository.listPermissions = [];
   }
 
+  Future<bool> _showExitConfirmationDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Descartar alterações?'),
+        content: const Text(
+          'Você fez alterações que não foram salvas. Deseja realmente sair?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Sair sem salvar'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  Future<void> _handleBackNavigation() async {
+    if (_hasChanges) {
+      final confirm = await _showExitConfirmationDialog();
+      if (!confirm) return;
+    }
+    if (mounted) {
+      context.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth > 800) {
-          return _buildDesktopView(context);
-        } else {
-          return _buildMobileView(context);
-        }
+    return PopScope(
+      canPop: !_hasChanges,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        await _handleBackNavigation();
       },
+      child: Form(
+        key: formKey,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth > 800) {
+              return _buildDesktopView(context);
+            } else {
+              return _buildMobileView(context);
+            }
+          },
+        ),
+      ),
     );
   }
 
@@ -185,7 +232,7 @@ class _PermissionState extends State<Permission> {
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => context.pop(),
+                  onPressed: _handleBackNavigation,
                 ),
                 const Text(
                   "Adicionar Permissão",
@@ -226,6 +273,13 @@ class _PermissionState extends State<Permission> {
                       controller: repository.name,
                       label: "Nome",
                       padding: EdgeInsets.zero,
+                      onChanged: (value) => _hasChanges = true,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Nome é obrigatório";
+                        }
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 16),
                     const Text(
@@ -255,6 +309,7 @@ class _PermissionState extends State<Permission> {
                             value: item["selecionado"],
                             onChanged: (value) => setState(() {
                               item["selecionado"] = value!;
+                              _hasChanges = true;
                             }),
                           ),
                         );
@@ -323,7 +378,7 @@ class _PermissionState extends State<Permission> {
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => context.pop(),
+                  onPressed: _handleBackNavigation,
                 ),
                 const Text(
                   "Adicionar Permissão",
@@ -363,6 +418,13 @@ class _PermissionState extends State<Permission> {
                   controller: repository.name,
                   label: "Nome",
                   padding: EdgeInsets.zero,
+                  onChanged: (value) => _hasChanges = true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Nome é obrigatório";
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 16),
                 const Text(
@@ -393,6 +455,7 @@ class _PermissionState extends State<Permission> {
                           value: item["selecionado"],
                           onChanged: (value) => setState(() {
                             item["selecionado"] = value!;
+                            _hasChanges = true;
                           }),
                         ),
                       );
