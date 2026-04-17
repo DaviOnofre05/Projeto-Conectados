@@ -20,10 +20,13 @@ class _PlaceState extends State<Place> {
   bool isLoading = false;
   bool _isNew = false;
 
+  final formKey = GlobalKey<FormState>();
+  bool _hasChanges = false;
+
   final PlacesRepository repository = getIt.get();
 
   Future<void> _add(String? name) async {
-    if (name?.isEmpty ?? true) return;
+    if (!formKey.currentState!.validate()) return;
     setState(() {
       isLoading = true;
     });
@@ -121,16 +124,60 @@ class _PlaceState extends State<Place> {
     repository.name.clear();
   }
 
+  Future<bool> _showExitConfirmationDialog() async {
+    final result = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Descartar alterações?'),
+        content: const Text(
+          'Você fez alterações que não foram salvas. Deseja realmente sair?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Sair sem salvar'),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
+  Future<void> _handleBackNavigation() async {
+    if (_hasChanges) {
+      final confirm = await _showExitConfirmationDialog();
+      if (!confirm) return;
+    }
+    if (mounted) {
+      context.pop();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth > 800) {
-          return _buildDesktopView(context);
-        } else {
-          return _buildMobileView(context);
-        }
+    return PopScope(
+      canPop: !_hasChanges,
+      onPopInvokedWithResult: (didPop, result) async {
+        if (didPop) return;
+        await _handleBackNavigation();
       },
+      child: Form(
+        key: formKey,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            if (constraints.maxWidth > 800) {
+              return _buildDesktopView(context);
+            } else {
+              return _buildMobileView(context);
+            }
+          },
+        ),
+      ),
     );
   }
 
@@ -153,7 +200,7 @@ class _PlaceState extends State<Place> {
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => context.pop(),
+                  onPressed: _handleBackNavigation,
                 ),
                 const Text(
                   "Adicionar local",
@@ -194,6 +241,13 @@ class _PlaceState extends State<Place> {
                       controller: repository.name,
                       label: "Nome do local",
                       padding: EdgeInsets.zero,
+                      onChanged: (value) => _hasChanges = true,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return "Nome do local é obrigatório";
+                        }
+                        return null;
+                      },
                     ),
                     const SizedBox(height: 32),
                     SizedBox(
@@ -258,7 +312,7 @@ class _PlaceState extends State<Place> {
                   padding: EdgeInsets.zero,
                   alignment: Alignment.centerLeft,
                   icon: const Icon(Icons.arrow_back, color: Colors.white),
-                  onPressed: () => context.pop(),
+                  onPressed: _handleBackNavigation,
                 ),
                 const Text(
                   "Adicionar local",
@@ -298,6 +352,13 @@ class _PlaceState extends State<Place> {
                   controller: repository.name,
                   label: "Nome do local",
                   padding: EdgeInsets.zero,
+                  onChanged: (value) => _hasChanges = true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return "Nome do local é obrigatório";
+                    }
+                    return null;
+                  },
                 ),
                 const SizedBox(height: 32),
                 Align(

@@ -52,7 +52,7 @@ class _AboutPageState extends State<AboutPage> {
       appBar: _buildAppBar(context),
       body: SingleChildScrollView(
         child: Padding(
-          padding: const EdgeInsets.all(16.0),
+          padding: const .all(16.0),
           child: _buildContent(context),
         ),
       ),
@@ -66,7 +66,7 @@ class _AboutPageState extends State<AboutPage> {
       body: Center(
         child: Container(
           constraints: const BoxConstraints(maxWidth: 800),
-          padding: const EdgeInsets.all(32),
+          padding: const .all(32),
           child: _buildContent(context),
         ),
       ),
@@ -81,14 +81,14 @@ class _AboutPageState extends State<AboutPage> {
       automaticallyImplyLeading: false,
       flexibleSpace: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 16),
+          padding: const .symmetric(horizontal: 24.0, vertical: 16),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: .start,
+            mainAxisAlignment: .spaceBetween,
             children: [
               IconButton(
-                padding: EdgeInsets.zero,
-                alignment: Alignment.centerLeft,
+                padding: .zero,
+                alignment: .centerLeft,
                 icon: const Icon(Icons.arrow_back, color: Colors.white),
                 onPressed: () => context.pop(),
               ),
@@ -97,7 +97,7 @@ class _AboutPageState extends State<AboutPage> {
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 28,
-                  fontWeight: FontWeight.bold,
+                  fontWeight: .bold,
                 ),
               ),
             ],
@@ -110,10 +110,10 @@ class _AboutPageState extends State<AboutPage> {
   Widget _buildContent(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.all(24),
+      padding: const .all(24),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: .circular(20),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.05),
@@ -123,8 +123,8 @@ class _AboutPageState extends State<AboutPage> {
         ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
         children: [
           const SizedBox(height: 16),
           _buildHeader(theme),
@@ -146,7 +146,7 @@ class _AboutPageState extends State<AboutPage> {
           height: 100,
           decoration: BoxDecoration(
             color: theme.colorScheme.primary.withValues(alpha: .1),
-            shape: BoxShape.circle,
+            shape: .circle,
           ),
           child: Icon(
             Icons.connect_without_contact,
@@ -159,7 +159,7 @@ class _AboutPageState extends State<AboutPage> {
           'Conectados',
           style: GoogleFonts.outfit(
             fontSize: 32,
-            fontWeight: FontWeight.bold,
+            fontWeight: .bold,
             color: theme.colorScheme.onSurface,
           ),
         ),
@@ -179,13 +179,13 @@ class _AboutPageState extends State<AboutPage> {
     return Card(
       elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: .circular(16),
         side: BorderSide(color: theme.colorScheme.outlineVariant),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(20.0),
+        padding: const .all(20.0),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: .start,
           children: [
             Row(
               children: [
@@ -193,10 +193,7 @@ class _AboutPageState extends State<AboutPage> {
                 const SizedBox(width: 12),
                 Text(
                   'Informações do Sistema',
-                  style: GoogleFonts.outfit(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: GoogleFonts.outfit(fontSize: 18, fontWeight: .w600),
                 ),
               ],
             ),
@@ -212,23 +209,20 @@ class _AboutPageState extends State<AboutPage> {
 
   Widget _buildInfoRow(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12.0),
+      padding: const .only(bottom: 12.0),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        mainAxisAlignment: .spaceBetween,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: Colors.grey,
-              fontWeight: FontWeight.w500,
-            ),
+            style: const TextStyle(color: Colors.grey, fontWeight: .w500),
           ),
           Flexible(
             child: Text(
               value,
-              textAlign: TextAlign.right,
-              style: const TextStyle(fontWeight: FontWeight.w600),
-              overflow: TextOverflow.ellipsis,
+              textAlign: .right,
+              style: const TextStyle(fontWeight: .w600),
+              overflow: .ellipsis,
             ),
           ),
         ],

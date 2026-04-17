@@ -11,7 +11,6 @@ import 'package:app_conectados/pages/perfil_permissao/permission.dart';
 import 'package:app_conectados/pages/perfil_permissao/list_permission.dart';
 import 'package:app_conectados/pages/pessoas/person.dart';
 import 'package:app_conectados/pages/lugares/list_place.dart';
-import 'package:app_conectados/pages/login/register.dart';
 import 'package:app_conectados/pages/login/splash.dart';
 import 'package:app_conectados/pages/login/update_password.dart';
 import 'package:app_conectados/pages/niveis_ocorrencia/list_urgency_level.dart';
@@ -28,7 +27,6 @@ abstract final class Routes {
   static const login = '/login';
   static const forgetPass = '/forget-password';
   static const updatePass = '/update-password';
-  static const register = '/register';
 
   static const home = '/home';
   static const item = 'item/:id';
@@ -56,7 +54,8 @@ abstract final class Routes {
   static String peoplePath() => '$config/$people';
   static const person = 'person/:id';
 
-  static String personPath([String? id]) => '$config/$people/person/$id';
+  static String personPath([String? id = "Nova Pessoa"]) =>
+      '$config/$people/person/$id';
 
   //Permission
   static const permissions = 'permissions';
@@ -75,7 +74,8 @@ final router = GoRouter(
   initialLocation: Routes.splash,
   debugLogDiagnostics: true,
   refreshListenable: AuthProvider.instance,
-  redirect: (BuildContext context, GoRouterState state) {
+  redirect: (BuildContext context, GoRouterState state) async {
+    // <-- ADICIONE O ASYNC AQUI
     final authProvider = AuthProvider.instance;
     final bool isLoading = authProvider.isLoading;
     final bool isAuthenticated = authProvider.isAuthenticated;
@@ -85,11 +85,7 @@ final router = GoRouter(
       return location == Routes.splash ? null : Routes.splash;
     }
 
-    final unauthenticatedRoutes = [
-      Routes.login,
-      Routes.forgetPass,
-      Routes.register,
-    ];
+    final unauthenticatedRoutes = [Routes.login, Routes.forgetPass];
 
     final isGoingToUnauthenticatedRoute = unauthenticatedRoutes.contains(
       location,
@@ -102,6 +98,12 @@ final router = GoRouter(
 
     if (isAuthenticated) {
       if (isSplash || isGoingToUnauthenticatedRoute) {
+        final isFirstLogin = await authProvider.checkFirstLogin(context);
+
+        if (isFirstLogin) {
+          return Routes.updatePass;
+        }
+        authProvider.updateLastLogin();
         return Routes.home;
       }
     }
@@ -118,10 +120,6 @@ final router = GoRouter(
     GoRoute(
       path: Routes.updatePass,
       builder: (context, state) => const UpdatePassword(),
-    ),
-    GoRoute(
-      path: Routes.register,
-      builder: (context, state) => const Register(),
     ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {

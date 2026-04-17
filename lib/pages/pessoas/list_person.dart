@@ -1,6 +1,7 @@
 import 'package:app_conectados/config.dart';
 import 'package:app_conectados/models/list_model.dart';
 import 'package:app_conectados/repository/people_repository.dart';
+import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/util/format_things.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
@@ -79,8 +80,9 @@ class _ListPeopleState extends State<ListPeople> {
       onSearch: (value) => _onSearch(value),
       emptyMessage: "Nenhuma pessoa encontrada.",
       filteredList: filteredPeople,
-      showAddButton: false,
       showDeleteButton: false,
+      showAddButton: AuthProvider.instance.hasPermission(1007),
+      onAdd: () => _goTo(Routes.personPath()),
     );
   }
 }

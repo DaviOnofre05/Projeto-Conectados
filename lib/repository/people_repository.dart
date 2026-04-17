@@ -16,6 +16,10 @@ class PeopleRepository extends ChangeNotifier {
     if (response.isEmpty) return;
     people.clear();
     people.addAll(response);
+    final response2 = await _supabase
+        .from("grupo_permissao")
+        .select("id, nome");
+    listGroupPermissions.addAll(response2);
     notifyListeners();
   }
 
@@ -37,7 +41,21 @@ class PeopleRepository extends ChangeNotifier {
     email.text = data["email"];
     status.text = data["id_status"];
     groupPermission = data["id_grupo_permissao"];
-    final response = await _supabase.from("grupo_permissao").select("id, nome");
-    listGroupPermissions.addAll(response);
+  }
+
+  Future<void> insert(String password) async {
+    final response = await _supabase.auth.signUp(
+      email: email.text.trim(),
+      password: password,
+    );
+
+    if (response.user != null) {
+      String? id = response.user?.id;
+      await _supabase.from('pessoas').insert({
+        'nome': name.text.trim(),
+        'id_auth': id,
+        'email': email.text.trim(),
+      });
+    }
   }
 }

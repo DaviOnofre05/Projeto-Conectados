@@ -1,4 +1,5 @@
 import 'package:app_conectados/models/update_password_model.dart';
+import 'package:app_conectados/util/auth_provider.dart';
 import 'package:app_conectados/widgets/app_navigation.dart';
 import 'package:app_conectados/widgets/custom_popup_alert.dart';
 import 'package:flutter/material.dart';
@@ -57,9 +58,11 @@ class _UpdatePasswordState extends State<UpdatePassword> {
       if (!mounted) return;
       CustomPopupAlert.snackBar(
         "Senha atualizada com sucesso!",
-        backgroundColor: Theme.of(context).colorScheme.primary,
+        backgroundColor: Colors.green,
         context: context,
       );
+      await AuthProvider.instance.updateLastLogin();
+      await AuthProvider.instance.logout();
       context.go(Routes.login);
     } on AuthException catch (e) {
       if (!mounted) return;
@@ -93,18 +96,13 @@ class _UpdatePasswordState extends State<UpdatePassword> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Center(
-        child: Container(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: UpdatePasswordModel(
-            onUpdate: _requestPasswordReset,
-            isLoading: _isLoading,
-            hidePass: true,
-            onTogglePassword: () {},
-            password: password,
-            passwordCopy: passwordCopy,
-          ),
-        ),
+      body: UpdatePasswordModel(
+        onUpdate: _requestPasswordReset,
+        isLoading: _isLoading,
+        hidePass: hidePass,
+        onTogglePassword: togglePasswordVisibility,
+        password: password,
+        passwordCopy: passwordCopy,
       ),
     );
   }
